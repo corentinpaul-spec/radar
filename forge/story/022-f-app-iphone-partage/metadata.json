@@ -56,10 +56,15 @@
       "date": "2026-11-29",
       "type": "Livraison",
       "description": "App iPhone native de partage (Share Extension), liens « à classer » classés après coup, API dédiée et annonce au premier classement."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Release",
+      "description": "Publiée dans v1.6.0 — Partager depuis l'iPhone."
     }
   ],
   "delivery": {
     "date": "2026-11-29",
-    "release": null
+    "release": "v1.6.0"
   }
 }

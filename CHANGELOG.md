@@ -10,6 +10,19 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-29 — Partager depuis l'iPhone
+
+### ✨ Fonctionnel
+- **Partager vers Radar depuis l'iPhone** — une app Radar, installée hors App Store, ajoute Radar au menu Partager de Safari, YouTube, X et des autres apps : un geste envoie le lien, sans ouvrir Radar ni choisir de catégorie. L'app se configure une seule fois, en collant la clé personnelle de l'extension.
+- **Liens « à classer »** — un lien partagé depuis l'iPhone arrive sans catégorie, avec un badge « À classer » visible de tous, et un filtre « À classer » dans le fil.
+- **Classer un lien** — tout membre peut le classer en un clic (« Classer », une à trois catégories, création possible). Le lien est annoncé dans Google Chat à son premier classement, une seule fois.
+- **Doublon signalé** — un lien déjà dans Radar affiche « Déjà dans Radar » dans la feuille de partage, sans créer de carte.
+
+### 🔧 Technique
+- **API `POST /api/extension/shared-links`** — extraction du lien côté serveur, canal d'entrée « app iPhone » (`ios`).
+- **Verrou par lien (`symfony/lock`)** — le classement et la fin de l'aperçu ne peuvent plus se doubler : l'annonce part une seule fois. Le dossier `var/data/lock` doit être inscriptible en production.
+- **Projet Xcode `ios/`** — app SwiftUI et Share Extension, signées avec un compte Apple gratuit (réinstallation tous les 7 jours), adresse de Radar fixée par le build.
+
 ## [1.5.1] - 2026-11-22 — Fin du zoom parasite sur iPhone
 
 ### ✨ Fonctionnel
@@ -250,7 +263,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/gabrielmustiere/radar/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/gabrielmustiere/radar/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/gabrielmustiere/radar/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/gabrielmustiere/radar/compare/v1.3.0...v1.4.0
