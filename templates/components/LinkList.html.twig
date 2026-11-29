@@ -4,6 +4,7 @@
 {% set q_params = q is empty ? {} : {q: q} %}
 {% set team_params = team ? {team: team.value} : {} %}
 {% set type_params = type ? {type: type.value} : {} %}
+{% set unclassified_params = unclassified ? {'a-classer': 1} : {} %}
 {% set chip = 'filter-chip inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap sm:h-[34px]' %}
 {% set chip_idle = chip ~ ' border-gray-300 bg-white text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:border-gray-500' %}
 {% set chip_active = chip ~ ' border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900' %}
@@ -22,7 +23,7 @@
         <div class="{{ row }}">
             <span class="{{ row_label }}">1 · Équipe</span>
             {% for option in this.teamOptions %}
-                {% set params = q_params|merge(type_params)|merge(option.team ? {team: option.team.value} : {}) %}
+                {% set params = q_params|merge(type_params)|merge(unclassified_params)|merge(option.team ? {team: option.team.value} : {}) %}
                 {% set keep_category = category and (option.team is null or category.team is same as(option.team)) %}
                 {% set active = option.team is same as(team) %}
                 <a href="{{ keep_category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
@@ -47,7 +48,7 @@
         <div class="{{ row }}">
             <span class="{{ row_label }}">3 · Type</span>
             {% for option in this.typeOptions %}
-                {% set params = q_params|merge(team_params)|merge(option.type ? {type: option.type.value} : {}) %}
+                {% set params = q_params|merge(team_params)|merge(unclassified_params)|merge(option.type ? {type: option.type.value} : {}) %}
                 {% set active = option.type is same as(type) %}
                 <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
                    class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
@@ -57,10 +58,23 @@
                 </a>
             {% endfor %}
         </div>
+        {# Liens partagés depuis l'iPhone sans catégorie : jamais dans une catégorie, donc absents de sa page #}
+        {% set unclassified_count = category ? 0 : this.unclassifiedCount %}
+        {% if unclassified or unclassified_count > 0 %}
+            <div class="{{ row }}">
+                <span class="{{ row_label }}">4 · État</span>
+                <a href="{{ path('app_page', q_params|merge(team_params)|merge(type_params)|merge(unclassified ? {} : {'a-classer': 1})) }}"
+                   class="{{ unclassified ? chip_active : chip_idle }}"
+                   {% if unclassified %}aria-current="true"{% endif %} data-test="filter-unclassified">
+                    <twig:ux:icon name="tabler:tag-off" class="size-3.5"/>
+                    <span data-test="filter-label">À classer</span> {{ _self.count(unclassified_count) }}
+                </a>
+            </div>
+        {% endif %}
     </section>
 
     {# Le titre suit l'entonnoir : « Développement › Symfony › Dépôts GitHub » #}
-    {% set path_parts = [team ? team.label, category ? category.name, type ? type.label]|filter(part => part) %}
+    {% set path_parts = [team ? team.label, category ? category.name, type ? type.label, unclassified ? 'À classer']|filter(part => part) %}
     <div class="mt-6 flex flex-wrap items-center gap-3">
         <h1 class="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{{ path_parts is empty ? 'Tous les liens' : path_parts|join(' › ') }}</h1>
         {% if category and is_granted('RADAR_ADMIN') %}
@@ -117,7 +131,7 @@
         {# Rendu live, la requête courante est celle du composant : route et paramètres passés au pager #}
         {% include 'link/_pager.html.twig' with {
             pager_route: category ? 'app_category_show' : 'app_page',
-            pager_params: (category ? {id: category.id} : {})|merge(q_params)|merge(team_params)|merge(type_params),
+            pager_params: (category ? {id: category.id} : {})|merge(q_params)|merge(team_params)|merge(type_params)|merge(unclassified_params),
         } %}
     {% endif %}
 </div>

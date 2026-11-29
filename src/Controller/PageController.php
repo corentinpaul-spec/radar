@@ -19,9 +19,12 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class PageController extends AbstractController
 {
+    public function __construct(
+        private readonly LinkRepository $linkRepository,
+    ) {}
+
     #[Route(path: '/', name: 'app_page')]
     public function index(
-        LinkRepository $linkRepository,
         #[MapQueryParameter]
         string $q = '',
         #[MapQueryParameter(options: ['min_range' => 1])]
@@ -30,8 +33,13 @@ final class PageController extends AbstractController
         ?Team $team = null,
         #[MapQueryParameter]
         ?FeedType $type = null,
+        #[MapQueryParameter(name: 'a-classer')]
+        bool $unclassified = false,
     ): Response {
-        $links = $linkRepository->findFiltered(new LinkFilter(SearchQuery::fromString($q), $team, type: $type), $page);
+        $links = $this->linkRepository->findFiltered(
+            new LinkFilter(SearchQuery::fromString($q), $team, type: $type, unclassified: $unclassified),
+            $page,
+        );
         if ($links->getPageNumber() > 1 && 0 === $links->count()) {
             throw $this->createNotFoundException();
         }
@@ -42,6 +50,7 @@ final class PageController extends AbstractController
             'page' => $page,
             'team' => $team,
             'type' => $type,
+            'unclassified' => $unclassified,
         ]);
     }
 

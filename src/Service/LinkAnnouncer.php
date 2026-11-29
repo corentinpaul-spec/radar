@@ -11,6 +11,7 @@ use Symfony\Component\Notifier\ChatterInterface;
 
 /**
  * Annonce d'un nouveau lien dans l'espace Google Chat : une seule fois, jamais pour un lien repris (R5).
+ * Un lien partagé depuis l'iPhone arrive sans catégorie : il n'est annoncé qu'à son premier classement.
  */
 final readonly class LinkAnnouncer
 {
@@ -24,7 +25,7 @@ final readonly class LinkAnnouncer
     /** Le marquage est enregistré au flush de l'appelant, avec l'aperçu. */
     public function announce(Link $link): void
     {
-        if ($link->isSeeded() || null !== $link->getAnnouncedAt()) {
+        if ($link->isSeeded() || null !== $link->getAnnouncedAt() || $link->isUnclassified()) {
             return;
         }
 

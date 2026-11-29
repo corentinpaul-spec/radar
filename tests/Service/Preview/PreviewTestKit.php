@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Preview;
 
+use App\Entity\Category;
 use App\Entity\Link;
 use App\Entity\User;
 use App\Enum\Type\SourceType;
@@ -66,7 +67,7 @@ final class PreviewTestKit
         return new Link(
             $url,
             $url,
-            [],
+            [new Category('Veille', new \DateTimeImmutable())],
             new User()->setEmail('marie@example.com'),
             new \DateTimeImmutable(),
             $sourceType,

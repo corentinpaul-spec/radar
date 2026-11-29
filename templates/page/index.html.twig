@@ -3,5 +3,5 @@
 {% block title %}Tous les liens · Radar{% endblock %}
 
 {% block body %}
-    <twig:LinkList :links="links" :q="q" :page="page" :team="team" :type="type"/>
+    <twig:LinkList :links="links" :q="q" :page="page" :team="team" :type="type" :unclassified="unclassified ?: null"/>
 {% endblock %}

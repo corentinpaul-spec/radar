@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "title": "Partager un lien vers Radar en un geste depuis le menu Partager de l'iPhone, grâce à une app native",
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "tags": [
+    "mobile",
+    "ios",
+    "partage",
+    "contribution",
+    "classement"
+  ],
+  "backlog": "app-iphone-partage",
+  "changelog": [
+    {
+      "date": "2026-11-29",
+      "type": "Création",
+      "description": "Pitch initial : app iOS native hors store pour le porteur, partage en un geste sans catégorie, liens « à classer » classés après coup par tout membre, annonce au premier classement."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Vision",
+      "description": "Alignement vision réaligné sur la vision éditée (principes 4 et 5, anti-objectif « historique Chat », hypothèse 4)."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Planification",
+      "description": "Plan technique validé : « à classer » = aucune catégorie (sans migration), opération d'API dédiée, garde d'annonce, modale « Classer », app iOS SwiftUI + Share Extension avec prototype de la clé partagée en étape 1."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Implémentation",
+      "description": "Étapes 2 à 4 livrées, étape 1 partielle (build Simulateur OK, signature iPhone en attente d'un appareil branché), recette iOS interactive à faire ; QA verte (Mago, 517 PHPUnit, E2E ClassifyTest). Écarts : classify() dans LinkClassifier et non LinkManager (Mago : trop de méthodes) ; complete() annonce aussi un doublon à classer complété (premier classement par un autre chemin) ; LinkRepository injecté par constructeur dans PageController (Mago : liste de paramètres) ; LiveProp a-classer en ?bool (rester absent de l'URL) ; relance admin masquée dans admin_link/show et non _card_admin_trigger ; exception LinkUnclassifiedException ajoutée ; chemin API tranché /api/extension/shared-links ; liens de test sans catégorie dotés d'une catégorie (PreviewTestKit, AdminLinkWebTestCase, LinkManagerReannounceTest) ; E2E sur URL unique (catalogue épuisé)."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Recette",
+      "description": "Simulateur iPhone 17 Pro (iOS 26.5) vers radar.wip : clé collée et validée, Radar dans le menu Partager de Safari, « Envoyé à Radar » puis fermeture, lien « À classer » dans le fil (posteur admin, URL canonique), doublon « Déjà dans Radar. ». Partage de clé app → extension confirmé au Simulateur ; signature Personal Team sur iPhone réel et cas texte/sans lien/sans réseau restent à faire."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Review",
+      "description": "Prêt à commiter ; 0 bloquant, 0 important, 3 mineurs ouverts : [ROBUSTESSE] classements simultanés, [ROBUSTESSE] classement pendant la fin de l'aperçu, [TEST] branches admin et doublon à classer sans test fonctionnel."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Review",
+      "description": "Prêt à commiter ; 3 mineurs corrigés : [ROBUSTESSE] classements simultanés (symfony/lock, verrou flock par lien LinkLocks dans var/data/lock, compléments de doublon via LinkClassifier), [ROBUSTESSE] classement pendant la fin de l'aperçu (handler relit le lien sous le verrou), [TEST] relance admin d'un lien à classer et doublon à classer complété."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Sync",
+      "description": "14 écarts réalignés dans le plan, 9/16 critères d'acceptation et 4/7 critères de sortie cochés, recette iPhone non faite, 4 dettes dont 1 critique ; backlog (ligne app-iphone-partage, C1.12, C3.6, R4/R5/R7) et stack (symfony/lock, app iPhone) mis à jour."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Livraison",
+      "description": "App iPhone native de partage (Share Extension), liens « à classer » classés après coup, API dédiée et annonce au premier classement."
+    }
+  ],
+  "delivery": {
+    "date": "2026-11-29",
+    "release": null
+  }
+}

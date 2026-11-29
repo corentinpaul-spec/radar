@@ -9,6 +9,7 @@ use App\Entity\Link;
 use App\Enum\Type\SourceType;
 use App\Repository\LinkRepository;
 use App\Service\LinkManager;
+use App\Service\Preview\LinkPreview;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -50,6 +51,23 @@ final class LinkFormDuplicateTest extends LinkFormTestCase
                     ->toArray(),
             ),
         );
+    }
+
+    public function testCompletingAnUnclassifiedDuplicateClassifiesAndAnnouncesIt(): void
+    {
+        $link = $this->existingLink([]);
+        $link->applyPreview(new LinkPreview(), null, null, new \DateTimeImmutable());
+        $repository = self::getContainer()->get(LinkRepository::class);
+        self::assertInstanceOf(LinkRepository::class, $repository);
+        $repository->save($link);
+        $component = $this->component()->set('link.url', $link->getUrl())->set('link.categories', [
+            $this->category('Agents'),
+        ]);
+
+        $component->call('completeDuplicate');
+
+        self::assertResponseRedirects('/liens/' . (int) $link->getId());
+        self::assertNotificationCount(1);
     }
 
     public function testDuplicateAsksToUncheckWhenTheCategoriesDoNotFit(): void

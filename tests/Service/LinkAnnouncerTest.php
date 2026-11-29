@@ -40,6 +40,24 @@ final class LinkAnnouncerTest extends TestCase
         );
     }
 
+    public function testUnclassifiedLinkWaitsForItsFirstClassification(): void
+    {
+        $link = new Link(
+            'https://maestro.dev',
+            'https://maestro.dev',
+            [],
+            new User()->setEmail('marie@example.com'),
+            new \DateTimeImmutable(),
+            SourceType::Article,
+        );
+        $sent = [];
+
+        $this->announcer($sent)->announce($link);
+
+        self::assertSame([], $sent);
+        self::assertNull($link->getAnnouncedAt());
+    }
+
     public function testAnnouncementWritesNoBanner(): void
     {
         $link = $this->link();

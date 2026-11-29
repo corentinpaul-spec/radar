@@ -1,0 +1,16 @@
+<div {{ attributes }}>
+    {{ form_start(form, {action: path('app_link_classify', {id: link.id}), attr: {class: 'mt-6 space-y-6', 'data-test': 'classify-form', novalidate: 'novalidate'}}) }}
+        {% include 'components/_category_picker.html.twig' with {field: form.categories, test_id: 'classify-categories'} %}
+
+        <div class="flex items-center gap-3">
+            <button type="submit" data-test="classify-submit"
+                    class="inline-flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 focus:outline-none dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 dark:focus:ring-gray-700">
+                <twig:ux:icon name="tabler:tag" class="size-4"/> Classer
+            </button>
+            {# Dans la modale : la ferme ; sur la page dédiée : retour au fil #}
+            <a href="{{ path('app_page') }}" data-turbo-frame="_top" data-action="link-modal#close:prevent" data-test="classify-cancel"
+               class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Annuler</a>
+            <twig:ux:icon name="tabler:loader-2" class="size-4 animate-spin text-gray-900 dark:text-white" data-loading="delay|show" hidden/>
+        </div>
+    {{ form_end(form) }}
+</div>

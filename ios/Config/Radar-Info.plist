@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>RadarURL</key>
+	<string>$(RADAR_URL)</string>
+	<key>RadarKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(RADAR_KEYCHAIN_GROUP)</string>
+</dict>
+</plist>

@@ -8,10 +8,12 @@ use App\Entity\Category;
 use App\Entity\Link;
 use App\Entity\Source;
 use App\Entity\User;
+use App\Enum\Type\LinkChannel;
 use App\Enum\Type\PreviewStatus;
 use App\Exception\CategoryLimitException;
 use App\Exception\DuplicateLinkException;
 use App\Exception\LinkNotReadyException;
+use App\Exception\LinkUnclassifiedException;
 use App\Form\Model\HistoricalLinkSubmission;
 use App\Form\Model\LinkSubmission;
 use App\Message\FetchLinkPreview;
@@ -65,7 +67,22 @@ final readonly class LinkManager
     }
 
     /**
-     * Ajoute à un lien existant les catégories qu'il n'a pas encore, sans annonce (R5).
+     * Lien partagé en un geste depuis l'app iPhone : sans catégorie, « à classer » par n'importe quel membre.
+     *
+     * @throws DuplicateLinkException quand le lien existe déjà : rien n'est créé
+     */
+    public function collect(string $url, User $poster): Link
+    {
+        $submission = new LinkSubmission();
+        $submission->url = $url;
+        $submission->channel = LinkChannel::Ios;
+
+        return $this->create($submission, $poster, $this->clock->now(), seeded: false);
+    }
+
+    /**
+     * Ajoute à un lien existant les catégories qu'il n'a pas encore, sans annonce (R5), sauf s'il était à classer.
+     * À appeler par `LinkClassifier`, qui relit le lien sous son verrou.
      *
      * @param iterable<Category> $categories
      *
@@ -86,8 +103,14 @@ final readonly class LinkManager
             throw new CategoryLimitException();
         }
 
+        $firstClassification = $link->isUnclassified() && [] !== $missing;
         foreach ($missing as $category) {
             $link->addCategory($category);
+        }
+
+        // Aperçu en attente : le handler d'aperçu annoncera, le lien ayant désormais des catégories.
+        if ($firstClassification && PreviewStatus::Pending !== $link->getPreviewStatus()) {
+            $this->announcer->announce($link);
         }
 
         $this->linkRepository->save($link);
@@ -103,11 +126,16 @@ final readonly class LinkManager
      * Annonce à nouveau un lien, déjà annoncé ou non, repris compris.
      *
      * @throws LinkNotReadyException tant que l'aperçu est attendu : l'annonce automatique partirait aussi
+     * @throws LinkUnclassifiedException tant qu'il est à classer : il sera annoncé à son premier classement
      */
     public function reannounce(Link $link): void
     {
         if (PreviewStatus::Pending === $link->getPreviewStatus()) {
             throw new LinkNotReadyException();
+        }
+
+        if ($link->isUnclassified()) {
+            throw new LinkUnclassifiedException();
         }
 
         $this->announcer->reannounce($link);

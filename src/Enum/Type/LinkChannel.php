@@ -10,4 +10,5 @@ enum LinkChannel: string
     case Web = 'web';
     case Extension = 'extension';
     case Share = 'share';
+    case Ios = 'ios';
 }

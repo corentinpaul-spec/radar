@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\MessageHandler;
 
+use App\Entity\Category;
 use App\Entity\Link;
+use App\Entity\User;
 use App\Enum\Type\PreviewStatus;
 use App\Enum\Type\SourceType;
 use App\Message\FetchLinkPreview;
@@ -12,6 +14,7 @@ use App\MessageHandler\FetchLinkPreviewHandler;
 use App\Repository\LinkRepository;
 use App\Service\LinkAnnouncementCard;
 use App\Service\LinkAnnouncer;
+use App\Service\LinkLocks;
 use App\Service\Preview\LinkBannerStore;
 use App\Tests\Service\Preview\PreviewFixture;
 use App\Tests\Service\Preview\PreviewTestKit;
@@ -24,6 +27,8 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -66,6 +71,28 @@ final class FetchLinkPreviewHandlerTest extends TestCase
         self::assertCount(1, $sent);
     }
 
+    public function testUnclassifiedLinkIsAnnouncedOnceClassifiedDuringItsPreview(): void
+    {
+        $link = new Link(
+            'https://example.com/post',
+            'https://example.com/post',
+            [],
+            new User()->setEmail('marie@example.com'),
+            new \DateTimeImmutable(),
+            SourceType::Article,
+        );
+        $sent = [];
+
+        $this->handler($link, new MockHttpClient($this->html()), $sent)(new FetchLinkPreview(1));
+        self::assertSame([], $sent);
+
+        $link->addCategory(new Category('Veille', new \DateTimeImmutable()));
+        $this->handler($link, new MockHttpClient($this->html()), $sent)(new FetchLinkPreview(1));
+        $this->handler($link, new MockHttpClient($this->html()), $sent)(new FetchLinkPreview(1));
+
+        self::assertCount(1, $sent);
+    }
+
     public function testIgnoresDeletedLink(): void
     {
         $repository = $this->createStub(LinkRepository::class);
@@ -80,22 +107,53 @@ final class FetchLinkPreviewHandlerTest extends TestCase
             PreviewTestKit::enricher($client),
             $entityManager,
             $this->announcer($sent),
+            new LinkLocks(new LockFactory(new InMemoryStore())),
         )(new FetchLinkPreview(1));
 
         self::assertSame(0, $client->getRequestsCount());
     }
 
-    /** @param list<string> $sent */
-    private function handler(Link $link, MockHttpClient $client, array &$sent): FetchLinkPreviewHandler
+    public function testLinkClassifiedDuringEnrichmentIsAnnouncedOnceThePreviewIsSaved(): void
     {
+        $link = new Link(
+            'https://example.com/post',
+            'https://example.com/post',
+            [],
+            new User()->setEmail('marie@example.com'),
+            new \DateTimeImmutable(),
+            SourceType::Article,
+        );
+        // Classé par un membre pendant la construction de l'aperçu : la relecture sous verrou le voit.
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager
+            ->method('refresh')
+            ->willReturnCallback(static function (Link $refreshed): void {
+                $refreshed->addCategory(new Category('Veille', new \DateTimeImmutable()));
+            });
+        $sent = [];
+
+        $this->handler($link, new MockHttpClient($this->html()), $sent, $entityManager)(new FetchLinkPreview(1));
+
+        self::assertCount(1, $sent);
+        self::assertNotNull($link->getAnnouncedAt());
+    }
+
+    /** @param list<string> $sent */
+    private function handler(
+        Link $link,
+        MockHttpClient $client,
+        array &$sent,
+        ?EntityManagerInterface $entityManager = null,
+    ): FetchLinkPreviewHandler {
         $repository = $this->createStub(LinkRepository::class);
         $repository->method('find')->willReturn($link);
 
         return new FetchLinkPreviewHandler(
             $repository,
             PreviewTestKit::enricher($client),
-            $this->createStub(EntityManagerInterface::class),
+            $entityManager ?? $this->createStub(EntityManagerInterface::class),
             $this->announcer($sent),
+            new LinkLocks(new LockFactory(new InMemoryStore())),
         );
     }
 

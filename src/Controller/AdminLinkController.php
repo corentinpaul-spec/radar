@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Link;
 use App\Exception\LinkNotReadyException;
+use App\Exception\LinkUnclassifiedException;
 use App\Security\AdminVoter;
 use App\Service\LinkManager;
 use App\Twig\LinkExtension;
@@ -41,7 +42,7 @@ final class AdminLinkController extends AbstractController
         try {
             $linkManager->reannounce($link);
             $this->addFlash('success', sprintf('Annonce de « %s » mise en file.', $this->linkExtension->title($link)));
-        } catch (LinkNotReadyException $exception) {
+        } catch (LinkNotReadyException|LinkUnclassifiedException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }
 

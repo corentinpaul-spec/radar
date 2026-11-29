@@ -35,3 +35,8 @@ node_modules
 
 # macOS
 .DS_Store
+
+# App iOS : build local et réglages Xcode propres à chaque poste
+/ios/build/
+xcuserdata/
+*.xcuserstate

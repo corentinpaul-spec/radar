@@ -6,6 +6,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Link;
 use App\Enum\Type\SourceType;
+use App\Repository\CategoryRepository;
 use App\Repository\LinkRepository;
 use App\Repository\UserRepository;
 use App\Service\LinkManager;
@@ -64,8 +65,18 @@ abstract class AdminLinkWebTestCase extends LinkWebTestCase
         $poster = $users->findOneBy(['email' => 'admin@example.com']);
         self::assertNotNull($poster);
         $url = 'https://example.com/article-' . uniqid();
+        $categories = self::getContainer()->get(CategoryRepository::class);
+        self::assertInstanceOf(CategoryRepository::class, $categories);
 
-        return new Link($url, $url, [], $poster, new \DateTimeImmutable(), SourceType::Article, seeded: $seeded);
+        return new Link(
+            $url,
+            $url,
+            array_slice($categories->findAllOrderedByName(), offset: 0, length: 1),
+            $poster,
+            new \DateTimeImmutable(),
+            SourceType::Article,
+            seeded: $seeded,
+        );
     }
 
     private function persisted(Link $link): Link

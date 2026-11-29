@@ -1,0 +1,3 @@
+#include "Base.xcconfig"
+// Simulateur : serveur local de Symfony CLI. `$()` empêche `//` d'ouvrir un commentaire.
+RADAR_URL = https:/$()/radar.wip

@@ -1,0 +1,7 @@
+// Personal Team du porteur : compte Apple gratuit, profil valable 7 jours.
+DEVELOPMENT_TEAM = 2S4J753898
+CODE_SIGN_STYLE = Automatic
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
+SWIFT_VERSION = 6.0
+TARGETED_DEVICE_FAMILY = 1
+RADAR_KEYCHAIN_GROUP = fr.mustiere.radar.shared

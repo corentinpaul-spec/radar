@@ -2,7 +2,7 @@
 
 > Pitch en une phrase : un outil de veille partagé pour la cinquantaine de développeurs, producteurs, QA et managers de l'organisation, qui empêche les liens postés dans Google Chat de disparaître en quelques jours, en les transformant en cartes enrichies, classées par besoin et retrouvables des mois plus tard — chaque ajout restant annoncé dans Google Chat.
 
-_Document vivant — enrichi au fil du cycle de vie, refondu lors d'un pivot stratégique. Date de dernière mise à jour : 2026-11-02._
+_Document vivant — enrichi au fil du cycle de vie, refondu lors d'un pivot stratégique. Date de dernière mise à jour : 2026-11-29._
 
 ## Changelog
 
@@ -14,6 +14,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-10-29 | Éditer | — | Renommage du projet : Veille → Radar |
 | 2026-10-30 | Éditer | Principes produit | Principe 4 : un lien peut aussi entrer par une source suivie, classé d'office (story `012-f-sources-automatiques`) |
 | 2026-11-02 | Éditer | Principes produit | Principe 5 : une à trois catégories par lien — sync post-livraison de la story `013-f-saisie-categories-ajout` |
+| 2026-11-29 | Éditer | Principes produit, Anti-objectifs, Hypothèses critiques | Principes 4 et 5 et anti-objectif « historique Chat » : exception du partage en un geste depuis l'app iPhone (lien « à classer »), hypothèse 4 ajoutée — story `022-f-app-iphone-partage` |
 
 ## Le problème
 
@@ -89,8 +90,8 @@ Après 3 mois d'usage, l'un de ces constats déclenche un arrêt ou un pivot :
 1. **Ajouter un lien ne coûte pas plus qu'un post Chat** — coller l'URL, choisir une catégorie, moins de 15 secondes. Toute feature qui ajoute un champ obligatoire à l'ajout est refusée. Conséquence : la phrase de contexte du posteur (« pourquoi c'est utile ») est encouragée mais facultative.
 2. **Une carte se lit sans clic** — aperçu visuel, type de source, posteur, date : on décide si le lien vaut le clic sans quitter l'outil. C'est la traduction vérifiable de « esthétique et intéressant ». Une source qui ne fournit pas d'aperçu a quand même une carte de repli soignée.
 3. **Les catégories sont des besoins, pas des rubriques** — on classe par problème à résoudre (« tester une app mobile ») plutôt que par taxonomie de bibliothèque (« Mobile > QA »).
-4. **L'outil est la porte d'entrée, Google Chat est le haut-parleur** — un lien entre uniquement par l'outil, où il est classé ; l'outil l'annonce ensuite dans Google Chat, où la discussion continue. Un lien entre soit par un membre qui le classe, soit par une source suivie (flux choisi par un admin) qui le classe d'office dans ses catégories : choisir une source est une forme de sélection collective, et la carte signale qu'il est arrivé automatiquement.
-5. **Le classement est collectif** — le posteur choisit une à trois catégories en un clic ; n'importe qui peut ensuite reclasser ou compléter. Pas de curateur unique.
+4. **L'outil est la porte d'entrée, Google Chat est le haut-parleur** — un lien entre uniquement par l'outil, où il est classé ; l'outil l'annonce ensuite dans Google Chat, où la discussion continue. Un lien entre par un membre qui le classe, par une source suivie (flux choisi par un admin) qui le classe d'office dans ses catégories, ou par le partage en un geste de l'app iPhone, sans classement : il arrive alors visiblement « à classer », et il n'est annoncé dans Chat qu'à son premier classement. Choisir une source est une forme de sélection collective, et la carte signale qu'il est arrivé automatiquement.
+5. **Le classement est collectif** — le posteur choisit une à trois catégories en un clic. Seul le partage en un geste depuis l'app iPhone l'en dispense : le lien arrive « à classer », et n'importe quel membre le classe ensuite. N'importe qui peut ensuite reclasser ou compléter. Pas de curateur unique.
 
 ## Anti-objectifs
 
@@ -100,7 +101,7 @@ Ce qu'on **refuse explicitement** de faire, et pourquoi :
 - **Des signets privés façon read-later** — l'outil se fragmenterait en 50 collections personnelles.
 - **Un lieu de discussion** — le débat autour d'un lien reste dans Google Chat ; pas de fil de commentaires.
 - **Un outil de reporting** — le management ne s'en sert pas pour mesurer qui fait de la veille.
-- **Importer tout l'historique Chat** — des liens bruts, non classés, recréeraient le problème dans l'outil.
+- **Importer tout l'historique Chat** — des liens bruts, non classés, recréeraient le problème dans l'outil. Ce refus vise l'import en masse. Un lien partagé en un geste depuis l'iPhone peut arriver non classé, mais un par un, signalé « à classer » et classable par tous.
 
 ## Hypothèses critiques
 
@@ -109,6 +110,7 @@ Ce qu'on **refuse explicitement** de faire, et pourquoi :
 | 1 | Le besoin « retrouver par besoin » est partagé par l'équipe, pas seulement par le porteur du projet. | Interroger 5 personnes (2 devs, 1 producteur, 1 QA, 1 manager) sur leur dernier « on avait vu un truc là-dessus… ». | À tester |
 | 2 | Les contributeurs actuels migrent de Chat vers l'outil si l'ajout prend 15 secondes ou moins. | Mesurer la part de liens de veille postés directement dans Chat un mois après le lancement. | À tester |
 | 3 | Des catégories pensées comme des besoins restent cohérentes malgré le reclassement collectif. | Compter les catégories doublons ou quasi-doublons après l'amorçage, puis à 3 mois. | À tester |
+| 4 | Les liens arrivés « à classer » finissent classés plutôt que de s'accumuler. | Plus de la moitié des liens à classer le sont encore 7 jours après leur arrivée. | À tester |
 
 ## Risques externes
 

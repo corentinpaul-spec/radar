@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Entity\Category;
 use App\Entity\Link;
 use App\Entity\User;
 use App\Enum\Type\SourceType;
@@ -77,7 +78,7 @@ final class LinkManagerReannounceTest extends TestCase
         return new Link(
             'https://example.com/article',
             'https://example.com/article',
-            [],
+            [new Category('Veille', new \DateTimeImmutable())],
             new User()->setEmail('marie@example.com'),
             new \DateTimeImmutable(),
             SourceType::Article,

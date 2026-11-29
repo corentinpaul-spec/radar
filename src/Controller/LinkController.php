@@ -8,10 +8,14 @@ use App\Entity\Link;
 use App\Entity\User;
 use App\Enum\Type\LinkChannel;
 use App\Exception\DuplicateLinkException;
+use App\Exception\LinkAlreadyClassifiedException;
 use App\Form\HistoricalLinkType;
+use App\Form\LinkClassificationType;
 use App\Form\LinkType;
 use App\Form\Model\HistoricalLinkSubmission;
+use App\Form\Model\LinkClassification;
 use App\Form\Model\LinkSubmission;
+use App\Service\LinkClassifier;
 use App\Service\LinkManager;
 use App\Service\LinkOpeningRecorder;
 use App\Service\SharedLinkExtractor;
@@ -89,6 +93,44 @@ final class LinkController extends AbstractController
 
         return $this->render('link/seed.html.twig', [
             'form' => $form,
+        ]);
+    }
+
+    #[Route(
+        path: '/liens/{id}/classer',
+        name: 'app_link_classify',
+        requirements: ['id' => '\d+'],
+        methods: [
+            'GET',
+            'POST',
+        ],
+    )]
+    public function classify(Link $link, Request $request, LinkClassifier $linkClassifier): Response
+    {
+        if (!$link->isUnclassified()) {
+            $this->addFlash('success', 'Ce lien est déjà classé.');
+
+            return $this->redirectToRoute('app_page');
+        }
+
+        $classification = new LinkClassification();
+        $form = $this->createForm(LinkClassificationType::class, $classification);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $linkClassifier->classify($link, $classification->categories);
+                $this->addFlash('success', 'Lien classé.');
+            } catch (LinkAlreadyClassifiedException $exception) {
+                $this->addFlash('error', $exception->getMessage());
+            }
+
+            return $this->redirectToRoute('app_page');
+        }
+
+        return $this->render('link/classify.html.twig', [
+            'form' => $form,
+            'link' => $link,
         ]);
     }
 

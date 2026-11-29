@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Classer un lien · Radar{% endblock %}
+
+{% block body %}
+    {# Ouverte directement ou chargée dans la modale commune (même frame) #}
+    <twig:Turbo:Frame id="link-modal-frame" class="mx-auto block max-w-2xl rounded-[20px] bg-white p-6 ring-1 ring-gray-200/70 sm:p-8 dark:bg-gray-900 dark:ring-gray-800">
+        <h1 id="link-modal-title" class="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Classer ce lien</h1>
+        <p class="mt-1 break-words text-sm text-gray-700 dark:text-gray-300" data-test="classify-title">{{ link|link_title }}</p>
+        <p class="mt-0.5 break-all text-xs text-gray-500 dark:text-gray-400" data-test="classify-url">{{ link.url }}</p>
+        <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+            Partagé depuis l'iPhone par {{ link.postedBy.displayName }}, sans catégorie : une à trois catégories-besoins le rendent retrouvable, et il est alors annoncé dans Google Chat.
+        </p>
+
+        <twig:LinkClassificationForm :form="form" :link="link"/>
+    </twig:Turbo:Frame>
+{% endblock %}

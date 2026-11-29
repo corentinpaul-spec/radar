@@ -13,6 +13,7 @@ use App\Form\LinkType;
 use App\Form\Model\HistoricalLinkSubmission;
 use App\Form\Model\LinkSubmission;
 use App\Repository\CategoryRepository;
+use App\Service\LinkClassifier;
 use App\Service\LinkManager;
 use App\Service\LinkUrlAnalyzer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -41,6 +42,7 @@ final class LinkForm extends AbstractController
 
     public function __construct(
         private readonly LinkManager $linkManager,
+        private readonly LinkClassifier $linkClassifier,
         private readonly CategoryRepository $categoryRepository,
         private readonly LinkUrlAnalyzer $urlAnalyzer,
     ) {}
@@ -101,7 +103,7 @@ final class LinkForm extends AbstractController
         }
 
         try {
-            $this->linkManager->complete($duplicate, $this->getDuplicateCandidates($duplicate));
+            $this->linkClassifier->complete($duplicate, $this->getDuplicateCandidates($duplicate));
         } catch (CategoryLimitException) {
             $this->duplicateNotice = 'Ce lien vient d\'être complété par quelqu\'un d\'autre : vérifiez ses catégories.';
 

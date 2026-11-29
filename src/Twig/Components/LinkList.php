@@ -17,6 +17,7 @@ use Doctrine\ORM\Tools\Pagination\WindowPage;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
+use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
 /**
  * Liste de cartes (fil ou catégorie) filtrée en entonnoir : recherche de la topbar, équipe, catégorie (la route) et type.
@@ -43,6 +44,10 @@ final class LinkList
     #[LiveProp(url: true)]
     public ?FeedType $type = null;
 
+    /** Liens partagés depuis l'app iPhone et pas encore classés ; `null` plutôt que `false` pour rester absent de l'URL. */
+    #[LiveProp(url: new UrlMapping(as: 'a-classer'))]
+    public ?bool $unclassified = null;
+
     /**
      * Fournie au premier rendu par le contrôleur (qui a vérifié la page), recalculée aux rendus suivants.
      *
@@ -68,7 +73,13 @@ final class LinkList
 
     public function getFilter(): LinkFilter
     {
-        return new LinkFilter($this->getQuery(), $this->team, $this->category, $this->type);
+        return new LinkFilter(
+            $this->getQuery(),
+            $this->team,
+            $this->category,
+            $this->type,
+            true === $this->unclassified,
+        );
     }
 
     public function isFiltered(): bool
@@ -77,6 +88,7 @@ final class LinkList
             null !== $this->team
             || null !== $this->category
             || null !== $this->type
+            || true === $this->unclassified
             || !$this->getQuery()->isEmpty()
         );
     }
@@ -133,6 +145,12 @@ final class LinkList
         }
 
         return $options;
+    }
+
+    /** Liens à classer parmi ceux des autres filtres : la pastille ne s'affiche que s'il y en a. */
+    public function getUnclassifiedCount(): int
+    {
+        return $this->facetRepository->countMatching($this->getFilter()->onlyUnclassified());
     }
 
     /** @return list<array{type: ?FeedType, count: int}> */

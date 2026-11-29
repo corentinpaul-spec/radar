@@ -2,7 +2,7 @@
 
 > Carte des capacités fonctionnelles et backlog priorisé dérivé de `forge/vision.md`.
 
-_Document vivant — enrichi/édité au fil du cycle de vie, refondu lors d'un pivot. Date de dernière mise à jour : 2026-11-22._
+_Document vivant — enrichi/édité au fil du cycle de vie, refondu lors d'un pivot. Date de dernière mise à jour : 2026-11-29._
 
 ## Changelog
 
@@ -20,6 +20,8 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-11-03 | Éditer | C4.7, `gestion-comptes` | Sidebar « Mon équipe » remplacée par le filtre Équipe de la barre de filtres — sync post-livraison de la story 016-r-cartes-typees |
 | 2026-11-04 | Enrichir | C1.10, `telechargement-extension` | Téléchargement de l'extension depuis Radar, procédure d'installation, FAQ et alerte de nouvelle version — sync post-livraison de la story 019-f-telechargement-extension |
 | 2026-11-22 | Enrichir | C1.11, C6.3, P1, `app-mobile-installable` | Radar installable sur téléphone, partage Android vers le formulaire d'ajout prérempli, canal d'entrée de chaque ajout — sync post-livraison de la story 021-f-app-mobile-installable |
+| 2026-11-29 | Enrichir | C1.12, C3.6, P1, `app-iphone-partage` | Partage en un geste depuis le menu Partager de l'iPhone par une app native, lien « à classer » classé ensuite par tout membre — sync post-livraison de la story 022-f-app-iphone-partage |
+| 2026-11-29 | Éditer | C6.3, R4, R5, R7 | Exception du partage iPhone : un lien peut naître sans catégorie, il est annoncé à son premier classement ; canal « app iPhone » — sync post-livraison de la story 022-f-app-iphone-partage |
 
 ## Domaines fonctionnels
 
@@ -47,6 +49,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **C1.9** — Un membre peut ajouter la page qu'il lit depuis son navigateur (icône ou clic droit), avec les mêmes règles qu'un ajout dans Radar, grâce à une clé personnelle limitée à l'ajout, révocable et expirant après 90 jours sans usage.
 - **C1.10** — Un membre peut télécharger l'extension depuis Radar, suivre sa procédure d'installation, consulter une FAQ et être prévenu dans la bulle qu'une nouvelle version est disponible.
 - **C1.11** — Un membre peut installer Radar sur l'écran d'accueil de son téléphone (Android ou iPhone) et, sur Android, y partager un lien depuis n'importe quelle app : le formulaire d'ajout s'ouvre avec le lien prérempli, aux mêmes règles qu'un ajout dans Radar.
+- **C1.12** — Un membre peut envoyer un lien dans Radar en un geste depuis le menu Partager de n'importe quelle app de son iPhone, grâce à une app native installée hors App Store et à sa clé personnelle : le lien arrive « à classer », sans catégorie ni ouverture de Radar.
 
 ### D2 — Cartes
 
@@ -63,6 +66,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **C3.3** — Un membre peut décrire en une phrase le besoin que couvre une catégorie (pour que chacun classe de la même façon).
 - **C3.4** — Un membre peut renommer une catégorie ou en fusionner deux quasi-doublons.
 - **C3.5** — Le système peut attribuer à une nouvelle catégorie l'équipe de son créateur (Développement, Produit, QA ou Management) ; un admin peut la changer ou la retirer.
+- **C3.6** — Un membre peut repérer les liens « à classer » (badge sur la carte, filtre du fil) et classer l'un d'eux avec une à trois catégories, existantes ou créées sur le moment ; le lien est alors annoncé dans Chat.
 
 ### D4 — Exploration
 
@@ -83,7 +87,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 
 - **C6.1** — Le système peut enregistrer chaque ouverture d'un lien d'origine avec l'âge du lien à ce moment-là.
 - **C6.2** — L'équipe peut consulter les indicateurs agrégés du mois : liens de plus de 30 jours rouverts, visiteurs distincts, contributeurs distincts.
-- **C6.3** — Le système peut retenir par quel canal chaque nouveau lien est entré (Radar, extension, partage mobile), lu seulement en volumes agrégés (R9).
+- **C6.3** — Le système peut retenir par quel canal chaque nouveau lien est entré (Radar, extension, partage mobile, app iPhone), lu seulement en volumes agrégés (R9).
 
 ## Parcours utilisateurs principaux
 
@@ -91,7 +95,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 
 - **Acteur** : tout contributeur (développeur, producteur, QA, manager).
 - **Déclencheur** : il tombe sur un lien utile.
-- **Étapes** : C1.1, C1.9 depuis le navigateur ou C1.11 depuis le téléphone (+ C3.1 si aucune catégorie ne convient) → C1.3 si le lien existe déjà → C1.2 → C2.1 / C2.2 / C2.3 → C5.1.
+- **Étapes** : C1.1, C1.9 depuis le navigateur ou C1.11 depuis le téléphone (+ C3.1 si aucune catégorie ne convient), ou C1.12 depuis l'app iPhone sans catégorie, puis C3.6 par n'importe quel membre → C1.3 si le lien existe déjà → C1.2 → C2.1 / C2.2 / C2.3 → C5.1.
 - **État final** : le lien est classé, sa carte est enrichie et l'annonce est postée dans Chat.
 - **Fréquence** : 5 à 20 fois par semaine.
 
@@ -163,13 +167,13 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 
 ### Workflows et états
 
-- **R4 — Toujours classé** : un lien naît avec une à trois catégories et n'en a jamais zéro ; on peut en ajouter après coup.
-- **R5 — Une seule annonce** : un lien est annoncé une fois, à son ajout. Reclassements et corrections ne sont pas annoncés, et les liens d'amorçage ne le sont jamais.
+- **R4 — Toujours classé** : un lien naît avec une à trois catégories et n'en a jamais zéro ; on peut en ajouter après coup. Seule exception : un lien partagé depuis l'app iPhone naît sans catégorie, signalé « à classer », jusqu'à ce qu'un membre le classe.
+- **R5 — Une seule annonce** : un lien est annoncé une fois, à son ajout, ou à son premier classement s'il est arrivé « à classer » ; un lien jamais classé n'est jamais annoncé. Reclassements et corrections ne sont pas annoncés, et les liens d'amorçage ne le sont jamais.
 
 ### Contraintes de gestion
 
 - **R6 — Unicité** : un même lien n'existe qu'une fois dans Radar.
-- **R7 — Ajout minimal** : seuls l'URL et une catégorie sont obligatoires ; aucune feature n'ajoute de champ obligatoire à l'ajout (principe 1).
+- **R7 — Ajout minimal** : seuls l'URL et une catégorie sont obligatoires (l'URL seule pour le partage depuis l'app iPhone) ; aucune feature n'ajoute de champ obligatoire à l'ajout (principe 1).
 - **R8 — Tout est partagé** : pas de collection privée et pas de fil de commentaires (anti-objectifs).
 - **R9 — Mesure agrégée** : les indicateurs sont des volumes ; aucune vue « qui a contribué combien » (anti-objectif « outil de reporting »).
 
@@ -216,7 +220,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
   - Story `010-f-fil-derniers-ajouts` · **livrée** v0.2.0
   - C4.4 · P4 · dép. `carte-apercu` · Vision : « la curiosité est le moteur de l'usage »
 
-### V2 — Court terme post-lancement · `5/14 livrées`
+### V2 — Court terme post-lancement · `5/15 livrées`
 
 - [ ] `indicateurs-mensuels` — Permettre au porteur du projet de consulter les indicateurs agrégés du mois pour évaluer les seuils et le signal d'arrêt à 3 mois.
   - Pas encore cadrée
@@ -260,6 +264,9 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - [ ] `app-mobile-installable` — Permettre à un membre d'installer Radar sur son téléphone et, sur Android, d'y partager un lien depuis n'importe quelle app, pour que capter une trouvaille sur mobile coûte moins qu'un post Chat.
   - Story `021-f-app-mobile-installable` · **clôture en cours**
   - C1.11, C6.3 · P1, P7 · dép. `ajout-lien`, `doublon-lien` · Vision : principe 1 / hypothèse 2
+- [ ] `app-iphone-partage` — Permettre au porteur du projet d'envoyer un lien dans Radar en un geste depuis le menu Partager de son iPhone, et à tout membre de classer ensuite les liens arrivés « à classer », pour que capter une trouvaille sur iPhone coûte autant qu'un partage vers Chat.
+  - Story `022-f-app-iphone-partage` · **clôture en cours**
+  - C1.12, C3.6, C6.3 · P1 · dép. `extension-navigateur`, `app-mobile-installable` · Vision : principes 4 et 5 (édition du 2026-11-29) / hypothèses 2 et 4
 
 ### V3 — Long terme
 
@@ -272,7 +279,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 ### Capacités par horizon
 
 - **MVP** — livrées : C1.1, C1.2, C1.3, C1.4, C2.1, C2.3, C2.4, C3.1, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C6.1 · planifiées : —
-- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C2.2, C3.5, C4.7 · planifiées : C1.5, C1.11, C2.5, C3.2, C3.3, C3.4, C4.5, C4.6, C6.2, C6.3
+- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C2.2, C3.5, C4.7 · planifiées : C1.5, C1.11, C1.12, C2.5, C3.2, C3.3, C3.4, C3.6, C4.5, C4.6, C6.2, C6.3
 - **V3** — livrées : — · planifiées : —
 
 ### Capacités non couvertes (à challenger)
@@ -281,7 +288,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 
 ### Parcours supportés
 
-- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) en clôture en V2.
+- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) en clôture en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) en clôture en V2.
 - **P2** : entièrement supporté en MVP ; filtre par équipe (C4.7) livré en V2 (filtre par type de source C4.5 planifié en V2).
 - **P3** : partiellement supporté en MVP (reclassement C3.2 reporté en V2).
 - **P4** : entièrement supporté en MVP via le fil C4.4 (C4.6 en V2).

@@ -18,7 +18,9 @@
                     Jamais annoncé
                 {%- endif -%}
             </p>
-            {% if link.previewStatus is same as constant('App\\Enum\\Type\\PreviewStatus::Pending') %}
+            {% if link.unclassified %}
+                <p class="mt-3 text-sm text-gray-500 dark:text-gray-400" data-test="admin-link-unclassified">Lien à classer : il sera annoncé à son premier classement.</p>
+            {% elseif link.previewStatus is same as constant('App\\Enum\\Type\\PreviewStatus::Pending') %}
                 <p class="mt-3 text-sm text-gray-500 dark:text-gray-400" data-test="admin-link-pending">Aperçu en cours de construction : la relance sera possible ensuite.</p>
             {% else %}
                 <form method="post" action="{{ path('app_admin_link_reannounce', {id: link.id}) }}" data-turbo-frame="_top" data-test="admin-link-reannounce-form" class="mt-3">

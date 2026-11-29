@@ -164,6 +164,12 @@ class Link
         return $this->categories;
     }
 
+    /** Partagé depuis l'app iPhone et pas encore classé. */
+    public function isUnclassified(): bool
+    {
+        return $this->categories->isEmpty();
+    }
+
     public function addCategory(Category $category): void
     {
         if (!$this->categories->contains($category)) {

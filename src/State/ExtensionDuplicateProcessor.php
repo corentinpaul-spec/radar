@@ -10,7 +10,7 @@ use App\ApiResource\ExtensionCategorySelection;
 use App\ApiResource\ExtensionDuplicate;
 use App\Repository\CategoryRepository;
 use App\Repository\LinkRepository;
-use App\Service\LinkManager;
+use App\Service\LinkClassifier;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 final readonly class ExtensionDuplicateProcessor implements ProcessorInterface
 {
     public function __construct(
-        private LinkManager $linkManager,
+        private LinkClassifier $linkClassifier,
         private LinkRepository $linkRepository,
         private CategoryRepository $categoryRepository,
         private UrlGeneratorInterface $urlGenerator,
@@ -40,7 +40,7 @@ final readonly class ExtensionDuplicateProcessor implements ProcessorInterface
             throw new NotFoundHttpException('Ce lien n\'existe plus.');
         }
 
-        $this->linkManager->complete($link, $this->categoryRepository->findByIdsOrderedByName($data->categories));
+        $this->linkClassifier->complete($link, $this->categoryRepository->findByIdsOrderedByName($data->categories));
 
         return ExtensionDuplicate::fromLink($link, $this->urlGenerator);
     }

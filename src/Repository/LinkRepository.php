@@ -150,6 +150,10 @@ class LinkRepository extends ServiceEntityRepository
             $builder->andWhere(sprintf('EXISTS(%s)', $teamMatch))->setParameter('team', $filter->team);
         }
 
+        if ($filter->unclassified) {
+            $builder->andWhere('l.categories IS EMPTY');
+        }
+
         if (FeedType::Followed === $filter->type) {
             $builder->andWhere('l.source IS NOT NULL');
         }

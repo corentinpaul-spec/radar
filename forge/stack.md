@@ -1,6 +1,6 @@
 # Stack technique — Radar
 
-> Dernière mise à jour : 2026-11-22 — cartographie factuelle de la stack. Chaque entrée est prouvée par un fichier du dépôt (source entre parenthèses) ou marquée _non renseigné_. Les briques prévues mais pas encore en place figurent dans « Cible non encore en place ».
+> Dernière mise à jour : 2026-11-29 — cartographie factuelle de la stack. Chaque entrée est prouvée par un fichier du dépôt (source entre parenthèses) ou marquée _non renseigné_. Les briques prévues mais pas encore en place figurent dans « Cible non encore en place ».
 
 ## Vue d'ensemble
 
@@ -29,9 +29,10 @@ Monolithe Symfony 8.1 rendu côté serveur (Twig + Symfony UX : Live Components,
 - **Notifications** : Symfony Notifier, `ChatMessage` routé en `async` (`config/packages/messenger.yaml`) ; bridge Google Chat `symfony/google-chat-notifier` 8.1, transport `googlechat` sur `GOOGLE_CHAT_DSN` (`null://null` par défaut) (`composer.json`, `config/packages/notifier.yaml`, `.env`)
 - **HTTP sortant** : Symfony HttpClient `8.1.*`, résolu `v8.1.11` (`composer.lock`) ; client des aperçus `app.preview_http_client` = `NoPrivateNetworkHttpClient` + limiteur par hôte, composé par `App\HttpClient\PreviewHttpClientFactory` (`config/services.yaml`)
 - **Limitation de débit** : `symfony/rate-limiter` `8.1.*`, résolu `v8.1.11` — limiteurs `preview_host` (token bucket) et `extension_api_failure` (fenêtre glissante, clés refusées par IP) (`composer.json`, `config/packages/rate_limiter.yaml`)
+- **Verrous** : `symfony/lock` `8.1.*`, résolu `v8.1.12` — store flock dans `var/data/lock`, sur le volume `data` partagé par web et worker en prod ; verrou par lien (`App\Service\LinkLocks`) qui sérialise classement, complément de doublon et fin de l'aperçu. Le limiteur de connexion du framework y pose aussi ses verrous (`sf._login_*`) : le dossier doit être inscriptible par l'utilisateur du conteneur (`composer.json`, `composer.lock`, `config/packages/lock.yaml`)
 - **En-têtes de sécurité** : posés par `App\EventListener\SecurityHeadersListener` sur toute réponse principale — `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, HSTS d'un an en HTTPS ; `expose_php = Off` dans `php.ini`
 - **Auth** : Security bundle, `form_login` email / mot de passe, provider entité `User` ; pare-feu `api` sans état (`^/api/`) par `access_token` (clé d'extension, empreinte SHA-256 sur `User`, `App\Security\ExtensionKeyHandler`) (`config/packages/security.yaml`, `src/Entity/User.php`)
-- **API** : API Platform `^5.0`, résolu `v5.0.5` — ressources DTO de l'extension navigateur sous `/api/extension` (`src/ApiResource/`, `src/State/`), JSON-LD, sans intégration Doctrine ni documentation exposée (`composer.json`, `config/packages/api_platform.yaml`)
+- **API** : API Platform `^5.0`, résolu `v5.0.5` — ressources DTO de l'extension navigateur et de l'app iPhone sous `/api/extension` (`src/ApiResource/`, `src/State/`), JSON-LD, sans intégration Doctrine ni documentation exposée (`composer.json`, `config/packages/api_platform.yaml`)
 - **Mail** : Symfony Mailer (`composer.json`)
 
 ## Frontend
@@ -76,6 +77,7 @@ Monolithe Symfony 8.1 rendu côté serveur (Twig + Symfony UX : Live Components,
 
 - **Commandes** : `make init`, `make serve`, `make phpunit`, `make playwright`, `make lint`, `make quality`, `make db-reset`, `make extension`… (`Makefile`)
 - **Extension navigateur** : Manifest V3 en JS vanilla, sans build (`extension/`) ; le dossier du dépôt vise `https://radar.wip` (`extension/config.js`). Les membres téléchargent sur `/extension` un zip assemblé à la demande par `App\Service\ExtensionPackage` : adresse `DEFAULT_URI` et `key` publique fixe (`app.extension_public_key`, `config/services.yaml`), absente du dépôt. Clé privée conservée hors dépôt par le porteur. **Tout changement de `extension/` incrémente la version du manifest**, sinon l'alerte de la bulle ne se déclenche pas. `make extension` construit le paquet destiné au Chrome Web Store (`var/extension/`), non publié à ce jour (`extension/config.js`, `Makefile`)
+- **App iPhone** : projet Xcode `ios/Radar.xcodeproj`, Swift 6, SwiftUI, iOS 18 et plus, iPhone seulement — app `fr.mustiere.radar` (saisie et test de la clé) et Share Extension `fr.mustiere.radar.share`, qui partagent la clé par le groupe de trousseau `fr.mustiere.radar.shared`. Signée par la Personal Team du porteur (compte Apple gratuit, profil de 7 jours), sans App Store, hors QA PHP et sans XCTest. Adresse fixée par le build : `https://radar.wip` en Debug, `https://radar.mustiere.fr` en Release (`ios/Config/*.xcconfig`, `ios/README.md`)
 - **Serveur local** : Symfony CLI, proxy HTTPS `https://radar.wip`, workers Messenger (`async`, `scheduler_default`) + Tailwind watch (`.symfony.local.yaml`)
 - **Services de dev** : `docker compose up -d` → Mailpit (`compose.yaml`)
 - **Assistance IA** : Symfony AI Mate `^0.14` (`composer.json`, `mate/`), serveurs MCP (`.mcp.json`)
@@ -105,3 +107,4 @@ Briques décidées, à construire via `/tech-plan` (pas encore prouvées par un 
 - 2026-11-02 — Enrichir — Backend (API Platform, pare-feu `api`, limiteur `extension_api_failure`), Outillage (extension navigateur, `make extension`) — implémentation de la story 014-f-extension-navigateur
 - 2026-11-04 — Enrichir — Ops (extension PHP `zip`), Outillage (paquet de l'extension téléchargé depuis Radar, règle de version) — implémentation de la story 019-f-telechargement-extension
 - 2026-11-22 — Enrichir — Frontend (app installable : manifeste, service worker de repli hors ligne, règle de version du cache) — sync post-livraison de la story 021-f-app-mobile-installable
+- 2026-11-29 — Enrichir — Backend (verrous `symfony/lock`, API de l'app iPhone), Outillage (app iPhone native et Share Extension) — sync post-livraison de la story 022-f-app-iphone-partage
