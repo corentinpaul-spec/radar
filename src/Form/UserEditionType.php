@@ -35,8 +35,8 @@ final class UserEditionType extends AbstractType
             'required' => false,
             'disabled' => $adminLocked,
             'help' => $adminLocked
-                ? 'Ce statut ne peut pas être retiré ici : il s\'agit de votre compte ou de l\'admin permanent.'
-                : 'Gère les comptes, l\'équipe des catégories et les sources suivies.',
+                ? 'L\'admin permanent garde toujours ce statut.'
+                : 'Gère les sources suivies et l\'équipe des catégories, et peut supprimer un lien ou relancer son annonce.',
             'attr' => ['data-test' => 'user-admin'],
         ]);
     }

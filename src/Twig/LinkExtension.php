@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Twig;
 
 use App\Entity\Link;
+use App\Enum\Type\LinkOrigin;
 use App\Enum\Type\SourceType;
 use App\Service\Preview\GitHubRepository;
 use App\Service\Preview\YouTubeVideoId;
@@ -36,6 +37,17 @@ final readonly class LinkExtension
         };
 
         return $link->getTitle() ?? $fallback ?? $this->host($url);
+    }
+
+    /** Même règle que le filtre d'origine en DQL : `AdminLinkRepository::ORIGIN_CONDITIONS`. */
+    #[AsTwigFilter('link_origin')]
+    public function origin(Link $link): LinkOrigin
+    {
+        return match (true) {
+            null !== $link->getSource() => LinkOrigin::Followed,
+            $link->isSeeded() => LinkOrigin::Seeded,
+            default => LinkOrigin::Member,
+        };
     }
 
     #[AsTwigFilter('youtube_id')]

@@ -94,11 +94,18 @@
                                     <twig:ux:icon name="tabler:rss" class="size-4"/> Sources
                                 </a>
                             </li>
-                            <li>
-                                <a href="{{ path('app_admin_user_index') }}" data-test="nav-users" class="{{ admin_item }}{{ app.current_route starts with 'app_admin_user' ? admin_active }}">
-                                    <twig:ux:icon name="tabler:users" class="size-4"/> Comptes
-                                </a>
-                            </li>
+                            {% if is_granted('RADAR_PERMANENT_ADMIN') %}
+                                <li>
+                                    <a href="{{ path('app_admin_user_index') }}" data-test="nav-users" class="{{ admin_item }}{{ app.current_route starts with 'app_admin_user' ? admin_active }}">
+                                        <twig:ux:icon name="tabler:users" class="size-4"/> Comptes
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ path('app_admin_link_index') }}" data-test="nav-links" class="{{ admin_item }}{{ app.current_route == 'app_admin_link_index' ? admin_active }}">
+                                        <twig:ux:icon name="tabler:list-details" class="size-4"/> Liens
+                                    </a>
+                                </li>
+                            {% endif %}
                             <li>
                                 <a href="{{ path('app_admin_category_index') }}" data-test="nav-categories" class="{{ admin_item }}{{ app.current_route == 'app_admin_category_index' ? admin_active }}">
                                     <twig:ux:icon name="tabler:tags" class="size-4"/> Catégories

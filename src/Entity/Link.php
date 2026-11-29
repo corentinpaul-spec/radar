@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\Type\DescriptionOrigin;
 use App\Enum\Type\LinkChannel;
 use App\Enum\Type\PreviewStatus;
 use App\Enum\Type\SourceType;
@@ -52,6 +53,9 @@ class Link
 
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $description = null;
+
+    #[ORM\Column(name: 'description_origin', length: 20, nullable: true, enumType: DescriptionOrigin::class)]
+    private ?DescriptionOrigin $descriptionOrigin = null;
 
     #[ORM\Column(name: 'image_url', length: 2048, nullable: true)]
     private ?string $imageUrl = null;
@@ -223,6 +227,11 @@ class Link
         return $this->description;
     }
 
+    public function getDescriptionOrigin(): ?DescriptionOrigin
+    {
+        return $this->descriptionOrigin;
+    }
+
     public function getImageUrl(): ?string
     {
         return $this->imageUrl;
@@ -293,6 +302,7 @@ class Link
     ): void {
         $this->title = $preview->title;
         $this->description = $preview->description;
+        $this->descriptionOrigin = null === $preview->description ? null : DescriptionOrigin::Page;
         $this->imageUrl = $preview->imageUrl;
         $this->siteName = $preview->siteName;
         $this->author = $preview->author;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
-/** Statut admin et activation des comptes, avec les verrous sur soi-même et sur l'admin permanent. */
+/** Statut admin et activation des comptes, réservés à l'admin permanent, avec ses verrous. */
 final class AdminUserStatusTest extends AdminUserWebTestCase
 {
     public function testGrantedAdminReachesTheSourcesAtTheNextRequest(): void
@@ -88,9 +88,8 @@ final class AdminUserStatusTest extends AdminUserWebTestCase
     public function testReactivatedAccountLogsInAgainWithItsPassword(): void
     {
         $client = $this->loggedClient();
-        $actor = $this->user('admin@example.com');
         $account = $this->account();
-        $this->userManager()->deactivate($account, $actor);
+        $this->userManager()->deactivate($account);
 
         $client->submit($this->rowButton($client, $account, 'user-activate')->form());
         self::assertResponseRedirects('/admin/comptes');
@@ -99,40 +98,35 @@ final class AdminUserStatusTest extends AdminUserWebTestCase
         self::assertResponseRedirects('/');
     }
 
-    public function testAdminCanNeitherDeactivateThemselvesNorDropTheirAdminStatus(): void
+    public function testAdminWithStatusIsRefusedOnEveryAccountAction(): void
     {
         $client = self::createClient();
         $admin = $this->account(admin: true);
+        $other = $this->account();
         $this->logInAs($client, $admin->getUserIdentifier());
 
-        $crawler = $client->request('GET', '/admin/comptes');
-        self::assertCount(
-            0,
-            $this->row($crawler, $admin->getUserIdentifier())->filter('[data-test="user-deactivate"]'),
-        );
-        $client->request('POST', sprintf('/admin/comptes/%d/desactiver', (int) $admin->getId()), [
-            '_token' => $this->deactivateToken($crawler),
-        ]);
-        self::assertResponseRedirects('/admin/comptes');
-        $client->followRedirect();
-        self::assertSelectorTextContains('body', 'Vous ne pouvez pas désactiver votre propre compte.');
+        $client->request('GET', '/');
+        self::assertSelectorExists('[data-test="nav-sources"]');
+        self::assertSelectorNotExists('[data-test="nav-users"]');
 
-        $crawler = $client->request('GET', $this->editPath($admin));
-        self::assertNotNull($crawler->filter('[data-test="user-admin"]')->attr('disabled'));
-        $this->submit($client, ['email' => $admin->getUserIdentifier()], $this->editPath($admin), 'user_edition');
-        self::assertResponseRedirects('/admin/comptes');
+        foreach (['/admin/comptes', '/admin/comptes/nouveau', $this->editPath($other)] as $path) {
+            $client->request('GET', $path);
+            self::assertResponseStatusCodeSame(403);
+        }
 
-        $reloaded = $this->user($admin->getUserIdentifier());
-        self::assertTrue($reloaded->isActive());
-        self::assertTrue($reloaded->isAdmin());
+        foreach (['desactiver', 'reactiver'] as $action) {
+            $client->request('POST', sprintf('/admin/comptes/%d/%s', (int) $other->getId(), $action));
+            self::assertResponseStatusCodeSame(403);
+        }
+
+        self::assertTrue($this->user($other->getUserIdentifier())->isActive());
     }
 
     public function testPermanentAdminCanNeitherBeDeactivatedNorLoseTheAdminStatus(): void
     {
         $client = self::createClient();
-        $admin = $this->account(admin: true);
         $permanent = $this->user('admin@example.com');
-        $this->logInAs($client, $admin->getUserIdentifier());
+        $this->logInAs($client, 'admin@example.com');
 
         $crawler = $client->request('GET', '/admin/comptes');
         $row = $this->row($crawler, 'admin@example.com');

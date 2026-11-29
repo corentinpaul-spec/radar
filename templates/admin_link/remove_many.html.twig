@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supprimer des liens · Radar{% endblock %}
+
+{% block body %}
+    {% set count = links|length %}
+    <div class="mx-auto flex max-w-2xl flex-col gap-6 rounded-[20px] bg-white p-6 ring-1 ring-gray-200/70 sm:p-8 dark:bg-gray-900 dark:ring-gray-800">
+        <div class="flex flex-col gap-2">
+            <h1 class="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white" data-test="admin-link-remove-many-title">
+                Supprimer définitivement {{ count }} lien{{ count > 1 ? 's' }}
+            </h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Les liens et leurs ouvertures sont effacés de Radar. Leurs annonces restent dans Google Chat.</p>
+        </div>
+
+        <ul class="flex max-h-96 flex-col gap-2 overflow-y-auto text-sm" data-test="admin-link-remove-many-list">
+            {% for link in links %}
+                <li class="rounded-xl bg-gray-50 px-3 py-2 dark:bg-gray-800/60" data-test="admin-link-remove-many-item">
+                    <p class="break-words font-semibold text-gray-900 dark:text-white">{{ link.title ?? link.url }}</p>
+                    {% if link.title %}<p class="break-all text-xs text-gray-500 dark:text-gray-400">{{ link.url }}</p>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        <form method="post" action="{{ path('app_admin_link_remove_many') }}" data-test="admin-link-remove-many-form" class="flex flex-wrap items-center justify-end gap-2">
+            <input type="hidden" name="_token" value="{{ csrf_token('links-remove') }}">
+            {% for link in links %}
+                <input type="hidden" name="ids[]" value="{{ link.id }}">
+            {% endfor %}
+            {% for name, value in filter.toQuery %}
+                <input type="hidden" name="{{ name }}" value="{{ value }}">
+            {% endfor %}
+            <a href="{{ path('app_admin_link_index', filter.toQuery) }}" data-test="admin-link-remove-many-cancel"
+               class="inline-flex h-10 items-center rounded-[10px] px-3.5 text-sm font-semibold text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">Annuler</a>
+            <twig:Button type="submit" variant="danger" class="gap-2" data-test="admin-link-remove-many-submit">
+                <twig:ux:icon name="tabler:trash" class="size-4"/> Supprimer définitivement
+            </twig:Button>
+        </form>
+    </div>
+{% endblock %}

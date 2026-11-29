@@ -20,6 +20,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 final class AdminVoter extends Voter
 {
     public const string ADMIN = 'RADAR_ADMIN';
+    public const string PERMANENT_ADMIN = 'RADAR_PERMANENT_ADMIN';
 
     public function __construct(
         private readonly AdminManager $adminManager,
@@ -28,7 +29,7 @@ final class AdminVoter extends Voter
     #[\Override]
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::ADMIN === $attribute;
+        return self::ADMIN === $attribute || self::PERMANENT_ADMIN === $attribute;
     }
 
     #[\Override]
@@ -41,6 +42,12 @@ final class AdminVoter extends Voter
     ): bool {
         $user = $token->getUser();
 
-        return $user instanceof User && $this->adminManager->isAdmin($user);
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        return self::PERMANENT_ADMIN === $attribute
+            ? $this->adminManager->isPermanent($user)
+            : $this->adminManager->isAdmin($user);
     }
 }

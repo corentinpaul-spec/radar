@@ -45,9 +45,9 @@ final readonly class UserManager
 
     /**
      * @throws EmailAlreadyUsedException quand l'email est celui d'un autre compte, quelle que soit sa casse
-     * @throws ProtectedAccountException quand l'admin se retire le statut admin, ou le retire à l'admin permanent
+     * @throws ProtectedAccountException quand le statut admin est retiré à l'admin permanent
      */
-    public function update(User $user, UserEdition $edition, User $actor): void
+    public function update(User $user, UserEdition $edition): void
     {
         $email = $this->normalizeEmail((string) $edition->email);
 
@@ -58,10 +58,6 @@ final readonly class UserManager
 
         if (!$edition->admin && $this->adminManager->isPermanent($user)) {
             throw new ProtectedAccountException('L\'admin permanent garde toujours le statut admin.');
-        }
-
-        if (!$edition->admin && $this->isSelf($user, $actor) && $this->adminManager->isAdmin($user)) {
-            throw new ProtectedAccountException('Vous ne pouvez pas vous retirer le statut admin.');
         }
 
         $user->setEmail($email);
@@ -76,15 +72,11 @@ final readonly class UserManager
         $this->userRepository->save($user);
     }
 
-    /** @throws ProtectedAccountException quand l'admin se désactive lui-même, ou désactive l'admin permanent */
-    public function deactivate(User $user, User $actor): void
+    /** @throws ProtectedAccountException quand l'admin permanent est visé */
+    public function deactivate(User $user): void
     {
         if ($this->adminManager->isPermanent($user)) {
             throw new ProtectedAccountException('L\'admin permanent ne peut pas être désactivé.');
-        }
-
-        if ($this->isSelf($user, $actor)) {
-            throw new ProtectedAccountException('Vous ne pouvez pas désactiver votre propre compte.');
         }
 
         $user->deactivate();
@@ -106,10 +98,5 @@ final readonly class UserManager
         }
 
         return $email;
-    }
-
-    private function isSelf(User $user, User $actor): bool
-    {
-        return $user->getUserIdentifier() === $actor->getUserIdentifier();
     }
 }

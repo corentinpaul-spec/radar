@@ -22,6 +22,8 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-11-22 | Enrichir | C1.11, C6.3, P1, `app-mobile-installable` | Radar installable sur téléphone, partage Android vers le formulaire d'ajout prérempli, canal d'entrée de chaque ajout — sync post-livraison de la story 021-f-app-mobile-installable |
 | 2026-11-29 | Enrichir | C1.12, C3.6, P1, `app-iphone-partage` | Partage en un geste depuis le menu Partager de l'iPhone par une app native, lien « à classer » classé ensuite par tout membre — sync post-livraison de la story 022-f-app-iphone-partage |
 | 2026-11-29 | Éditer | C6.3, R4, R5, R7 | Exception du partage iPhone : un lien peut naître sans catégorie, il est annoncé à son premier classement ; canal « app iPhone » — sync post-livraison de la story 022-f-app-iphone-partage |
+| 2026-11-29 | Enrichir | C1.13, `vue-admin-liens` | Liste d'administration des liens (état, filtres, tri, suppression multiple) et provenance de la description, réservées à l'admin permanent — sync post-livraison de la story 023-f-vue-admin-liens |
+| 2026-11-29 | Éditer | C1.8, R13 | Gestion des comptes réservée à l'admin permanent, fin du verrou « soi-même » ; les admins par statut gardent sources, équipe des catégories, suppression et relance depuis la carte — sync post-livraison de la story 023-f-vue-admin-liens |
 
 ## Domaines fonctionnels
 
@@ -45,11 +47,12 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **C1.5** — Le posteur peut corriger le contexte de son lien ou retirer ce lien.
 - **C1.6** — Un admin peut enregistrer ou retirer une source (flux RSS ou Atom) avec une à trois catégories, consulter son état de relève et la relever à la demande (en reprenant au besoin les articles des dernières heures).
 - **C1.7** — Le système peut publier automatiquement, avec les catégories de la source et un marqueur « auto », chaque nouvel article d'une source suivie.
-- **C1.8** — Un admin peut créer un compte (email, équipe, mot de passe provisoire), le modifier, le désactiver puis le réactiver, et lui donner ou retirer le statut admin (pour ouvrir Radar à un collègue et partager l'administration sans passer par le serveur).
+- **C1.8** — L'admin permanent peut créer un compte (email, équipe, mot de passe provisoire), le modifier, le désactiver puis le réactiver, et lui donner ou retirer le statut admin (pour ouvrir Radar à un collègue et partager l'administration sans passer par le serveur, en gardant seul la main sur les comptes).
 - **C1.9** — Un membre peut ajouter la page qu'il lit depuis son navigateur (icône ou clic droit), avec les mêmes règles qu'un ajout dans Radar, grâce à une clé personnelle limitée à l'ajout, révocable et expirant après 90 jours sans usage.
 - **C1.10** — Un membre peut télécharger l'extension depuis Radar, suivre sa procédure d'installation, consulter une FAQ et être prévenu dans la bulle qu'une nouvelle version est disponible.
 - **C1.11** — Un membre peut installer Radar sur l'écran d'accueil de son téléphone (Android ou iPhone) et, sur Android, y partager un lien depuis n'importe quelle app : le formulaire d'ajout s'ouvre avec le lien prérempli, aux mêmes règles qu'un ajout dans Radar.
 - **C1.12** — Un membre peut envoyer un lien dans Radar en un geste depuis le menu Partager de n'importe quelle app de son iPhone, grâce à une app native installée hors App Store et à sa clé personnelle : le lien arrive « à classer », sans catégorie ni ouverture de Radar.
+- **C1.13** — L'admin permanent peut parcourir tous les liens et voir pour chacun son annonce, ses catégories, sa description et sa provenance (page, IA, saisie à la main), son contexte, son origine et l'état de son aperçu, les filtrer et les trier, et en supprimer une sélection (pour garder une base fiable).
 
 ### D2 — Cartes
 
@@ -163,7 +166,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **R2 — Pas de curateur** : tous les membres ont les mêmes droits pour ajouter, classer, reclasser, créer, renommer ou fusionner une catégorie. Seul l'admin change l'équipe d'une catégorie (R13).
 - **R3 — Attribution** : chaque lien porte son posteur, affiché sur la carte.
 - **R12 — Retrait réservé au posteur** : seul le posteur corrige ou retire son lien ; un lien problématique se signale au posteur dans Chat.
-- **R13 — Admins** : seuls les admins (comptes au statut admin, plus un admin permanent par configuration que l'interface ne peut ni désactiver ni priver du statut) gèrent les sources, les comptes et l'équipe des catégories ; ce sont les seules exceptions à R2. Un admin ne peut ni se désactiver ni se retirer le statut admin. Les liens des sources ont pour posteur le compte système « Radar » (R3).
+- **R13 — Admins** : seuls les admins (comptes au statut admin, plus un admin permanent par configuration que l'interface ne peut ni désactiver ni priver du statut) gèrent les sources et l'équipe des catégories, et suppriment un lien ou relancent son annonce depuis sa carte ; ce sont les seules exceptions à R2. Seul l'admin permanent gère les comptes et la liste d'administration des liens, avec sa suppression multiple. Les liens des sources ont pour posteur le compte système « Radar » (R3).
 
 ### Workflows et états
 
@@ -220,7 +223,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
   - Story `010-f-fil-derniers-ajouts` · **livrée** v0.2.0
   - C4.4 · P4 · dép. `carte-apercu` · Vision : « la curiosité est le moteur de l'usage »
 
-### V2 — Court terme post-lancement · `5/15 livrées`
+### V2 — Court terme post-lancement · `6/16 livrées`
 
 - [ ] `indicateurs-mensuels` — Permettre au porteur du projet de consulter les indicateurs agrégés du mois pour évaluer les seuils et le signal d'arrêt à 3 mois.
   - Pas encore cadrée
@@ -264,9 +267,12 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - [ ] `app-mobile-installable` — Permettre à un membre d'installer Radar sur son téléphone et, sur Android, d'y partager un lien depuis n'importe quelle app, pour que capter une trouvaille sur mobile coûte moins qu'un post Chat.
   - Story `021-f-app-mobile-installable` · **clôture en cours**
   - C1.11, C6.3 · P1, P7 · dép. `ajout-lien`, `doublon-lien` · Vision : principe 1 / hypothèse 2
-- [ ] `app-iphone-partage` — Permettre au porteur du projet d'envoyer un lien dans Radar en un geste depuis le menu Partager de son iPhone, et à tout membre de classer ensuite les liens arrivés « à classer », pour que capter une trouvaille sur iPhone coûte autant qu'un partage vers Chat.
-  - Story `022-f-app-iphone-partage` · **clôture en cours**
+- [x] `app-iphone-partage` — Permettre au porteur du projet d'envoyer un lien dans Radar en un geste depuis le menu Partager de son iPhone, et à tout membre de classer ensuite les liens arrivés « à classer », pour que capter une trouvaille sur iPhone coûte autant qu'un partage vers Chat.
+  - Story `022-f-app-iphone-partage` · **livrée** v1.6.0
   - C1.12, C3.6, C6.3 · P1 · dép. `extension-navigateur`, `app-mobile-installable` · Vision : principes 4 et 5 (édition du 2026-11-29) / hypothèses 2 et 4
+- [ ] `vue-admin-liens` — Permettre à l'admin permanent de juger d'un coup d'œil l'état de tous les liens, de les filtrer, les trier et d'en supprimer une sélection, et lui réserver la gestion des comptes, pour garder une base fiable et la main sur qui administre.
+  - Story `023-f-vue-admin-liens` · **clôture en cours**
+  - C1.8, C1.13 · — · dép. `gestion-comptes` · Vision : problème central (retrouver des mois plus tard) / hypothèse 4
 
 ### V3 — Long terme
 
@@ -279,7 +285,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 ### Capacités par horizon
 
 - **MVP** — livrées : C1.1, C1.2, C1.3, C1.4, C2.1, C2.3, C2.4, C3.1, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C6.1 · planifiées : —
-- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C2.2, C3.5, C4.7 · planifiées : C1.5, C1.11, C1.12, C2.5, C3.2, C3.3, C3.4, C3.6, C4.5, C4.6, C6.2, C6.3
+- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.12, C2.2, C3.5, C3.6, C4.7, C6.3 · planifiées : C1.5, C1.11, C1.13, C2.5, C3.2, C3.3, C3.4, C4.5, C4.6, C6.2
 - **V3** — livrées : — · planifiées : —
 
 ### Capacités non couvertes (à challenger)
@@ -288,7 +294,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 
 ### Parcours supportés
 
-- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) en clôture en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) en clôture en V2.
+- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) en clôture en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) livré en V2.
 - **P2** : entièrement supporté en MVP ; filtre par équipe (C4.7) livré en V2 (filtre par type de source C4.5 planifié en V2).
 - **P3** : partiellement supporté en MVP (reclassement C3.2 reporté en V2).
 - **P4** : entièrement supporté en MVP via le fil C4.4 (C4.6 en V2).

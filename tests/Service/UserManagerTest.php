@@ -41,12 +41,12 @@ final class UserManagerTest extends TestCase
     public function testEditionRefusesTheEmailOfAnotherAccountButNotItsOwn(): void
     {
         $user = $this->user('marie@example.com');
-        $this->manager(owner: $user)->update($user, self::edition('MARIE@example.com', Team::Product), $user);
+        $this->manager(owner: $user)->update($user, self::edition('MARIE@example.com', Team::Product));
         self::assertSame('marie@example.com', $user->getEmail());
         self::assertSame(Team::Product, $user->getTeam());
 
         $this->expectException(EmailAlreadyUsedException::class);
-        $this->manager(owner: new User())->update($user, self::edition('karim@example.com'), $user);
+        $this->manager(owner: new User())->update($user, self::edition('karim@example.com'));
     }
 
     /** @param \Closure(UserManager): void $action */
@@ -61,32 +61,17 @@ final class UserManagerTest extends TestCase
     /** @return \Generator<string, array{\Closure(UserManager): void, string}> */
     public static function protectedActions(): \Generator
     {
-        $actor = new User()
-            ->setEmail('chef@example.com')
-            ->setAdmin(true);
         $permanent = new User()->setEmail(self::PERMANENT);
 
-        yield 'se retirer le statut admin' => [
-            static function (UserManager $manager) use ($actor): void {
-                $manager->update($actor, self::edition('chef@example.com'), $actor);
-            },
-            'Vous ne pouvez pas vous retirer le statut admin.',
-        ];
         yield 'retirer le statut à l\'admin permanent' => [
-            static function (UserManager $manager) use ($actor, $permanent): void {
-                $manager->update($permanent, self::edition(self::PERMANENT), $actor);
+            static function (UserManager $manager) use ($permanent): void {
+                $manager->update($permanent, self::edition(self::PERMANENT));
             },
             'L\'admin permanent garde toujours le statut admin.',
         ];
-        yield 'se désactiver' => [
-            static function (UserManager $manager) use ($actor): void {
-                $manager->deactivate($actor, $actor);
-            },
-            'Vous ne pouvez pas désactiver votre propre compte.',
-        ];
         yield 'désactiver l\'admin permanent' => [
-            static function (UserManager $manager) use ($actor, $permanent): void {
-                $manager->deactivate($permanent, $actor);
+            static function (UserManager $manager) use ($permanent): void {
+                $manager->deactivate($permanent);
             },
             'L\'admin permanent ne peut pas être désactivé.',
         ];
@@ -97,7 +82,7 @@ final class UserManagerTest extends TestCase
         $user = $this->user('marie@example.com');
         $manager = $this->manager();
 
-        $manager->deactivate($user, $this->user('chef@example.com'));
+        $manager->deactivate($user);
         self::assertFalse($user->isActive());
 
         $manager->activate($user);

@@ -42,6 +42,38 @@ final class AdminVoterTest extends TestCase
         self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote('karim@example.com', permanent: '', admin: false));
     }
 
+    public function testOnlyThePermanentAdminIsGrantedThePermanentAttribute(): void
+    {
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $this->vote(
+            'Admin@Example.com',
+            permanent: 'admin@example.com',
+            admin: false,
+            attribute: AdminVoter::PERMANENT_ADMIN,
+        ));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote(
+            'marie@example.com',
+            permanent: 'admin@example.com',
+            admin: true,
+            attribute: AdminVoter::PERMANENT_ADMIN,
+        ));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote(
+            'karim@example.com',
+            permanent: 'admin@example.com',
+            admin: false,
+            attribute: AdminVoter::PERMANENT_ADMIN,
+        ));
+    }
+
+    public function testEmptyPermanentAdminGrantsThePermanentAttributeToNobody(): void
+    {
+        self::assertSame(VoterInterface::ACCESS_DENIED, $this->vote(
+            'marie@example.com',
+            permanent: '',
+            admin: true,
+            attribute: AdminVoter::PERMANENT_ADMIN,
+        ));
+    }
+
     public function testAnonymousIsDenied(): void
     {
         self::assertSame(VoterInterface::ACCESS_DENIED, $this->voter('admin@example.com')->vote(
@@ -61,7 +93,7 @@ final class AdminVoterTest extends TestCase
     }
 
     /** @param non-empty-string $email */
-    private function vote(string $email, string $permanent, bool $admin): int
+    private function vote(string $email, string $permanent, bool $admin, string $attribute = AdminVoter::ADMIN): int
     {
         $user = new User()
             ->setEmail($email)
@@ -69,7 +101,7 @@ final class AdminVoterTest extends TestCase
 
         $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
 
-        return $this->voter($permanent)->vote($token, null, [AdminVoter::ADMIN]);
+        return $this->voter($permanent)->vote($token, null, [$attribute]);
     }
 
     private function voter(string $permanent): AdminVoter

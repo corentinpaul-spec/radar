@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "title": "Donner à l'admin permanent une vue d'administration des liens et lui réserver la gestion des comptes",
+  "created": "2026-11-29",
+  "updated": "2026-11-29",
+  "tags": [
+    "admin",
+    "liens",
+    "moderation",
+    "droits"
+  ],
+  "backlog": "vue-admin-liens",
+  "changelog": [
+    {
+      "date": "2026-11-29",
+      "type": "Création",
+      "description": "Pitch rédigé : comptes et vue d'administration des liens réservés à l'admin permanent, filtres et tri, suppression multiple, provenance de la description prévue pour l'IA."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Planification",
+      "description": "Plan rédigé en 5 étapes : attribut RADAR_PERMANENT_ADMIN, colonne description_origin avec reprise SQL, liste paginée par 50, confirmation GET puis suppression POST d'un lot, E2E."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Implémentation",
+      "description": "Étapes 1 à 5 livrées ; make lint sans finding, schema:validate vert, PHPUnit 559 verts, E2E 43 verts, 16 ignorés, 1 échec hors périmètre (RichCardTest, aucune carte GitHub en 1re page du fil de dev). Écarts : (1) filtres lus par AdminLinkFilter::fromQuery() + InvalidFilterException → 404, et non MapQueryParameter/MapQueryString, car les listes « Tous » envoient des valeurs vides et la limite de paramètres de Mago ; (2) requêtes dans AdminLinkRepository (findFiltered, findByIds) et non LinkRepository, limite too-many-methods/kan-defect ; (3) suppression d'un lot dans LinkBulkRemover et non LinkManager::removeMany, même limite ; (4) tests découpés (AdminLinkListWebTestCase, AdminLinkAccessTest, AdminLinkSortTest), et droits des admins par statut testés dans AdminLinkAccessTest plutôt que dans AdminLinkControllerTest/AdminTabsTest ; (5) AdminUserStatusTest : le test « admin qui se désactive » devient un refus 403 de l'admin par statut ; (6) pagination propre à la liste, car les libellés de _pager.html.twig supposent un tri récent d'abord ; (7) signalé sans suppression : les branches isSelf de UserManager et la condition self d'admin_locked ne sont plus atteignables."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Implémentation",
+      "description": "Ajustement demandé : la liste des liens passe en max-w-3xl comme Sources, Comptes et Catégories, en lignes avec badges d'état colorés si action requise ; l'origine rejoint la ligne de méta. Écart : plus de tableau à défilement horizontal sur mobile."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Review",
+      "description": "Prêt à commiter : 0 bloquant, 0 important, 3 mineurs ouverts ([STYLE] affectations dans fromQuery, [ARCHI] verrous « soi-même » inaccessibles, [ARCHI] règle d'origine écrite deux fois)."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Review",
+      "description": "Prêt à commiter ; 4 mineurs corrigés : [STYLE] valeurs lues avant l'appel dans fromQuery, [ARCHI] verrous « soi-même » retirés avec le paramètre $actor, [ARCHI] renvoi croisé sur la règle d'origine, [DOC] aide de la case Admin réalignée."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Sync",
+      "description": "10 écarts réalignés dans le plan, 27/27 critères d'acceptation et 6/7 critères de sortie cochés, backlog enrichi (C1.13, vue-admin-liens) et réconcilié, 4 dettes ouvertes."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Livraison",
+      "description": "Vue d'administration des liens (filtres, tri, suppression multiple) et gestion des comptes réservées à l'admin permanent."
+    }
+  ],
+  "delivery": {
+    "date": "2026-11-29",
+    "release": null
+  }
+}

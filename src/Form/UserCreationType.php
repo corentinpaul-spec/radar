@@ -40,7 +40,7 @@ final class UserCreationType extends AbstractType
             ],
         ])->add('admin', CheckboxType::class, [
             'label' => 'Admin',
-            'help' => 'Gère les comptes, l\'équipe des catégories et les sources suivies.',
+            'help' => 'Gère les sources suivies et l\'équipe des catégories, et peut supprimer un lien ou relancer son annonce.',
             'required' => false,
             'attr' => ['data-test' => 'user-admin'],
         ]);

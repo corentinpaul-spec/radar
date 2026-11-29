@@ -25,7 +25,6 @@
         <ul class="divide-y divide-gray-100 overflow-hidden rounded-[20px] bg-white ring-1 ring-gray-200/70 dark:divide-gray-800 dark:bg-gray-900 dark:ring-gray-800" data-test="user-list">
             {% for account in accounts %}
                 {% set user = account.user %}
-                {% set locked = account.permanent or user.userIdentifier == app.user.userIdentifier %}
                 <li class="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-3 px-4.5 py-4 text-sm transition-colors hover:bg-gray-50/70 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto] dark:hover:bg-white/[0.03]" data-test="user-row">
                     <span class="grid size-11 place-items-center rounded-full bg-gray-900 font-bold text-white dark:bg-white dark:text-gray-900 {{ user.active ? '' : 'opacity-60' }}" aria-hidden="true">
                         {{- user.email|first|upper -}}
@@ -61,7 +60,7 @@
                                     <twig:ux:icon name="tabler:user-check" class="size-3.5"/> Réactiver
                                 </twig:Button>
                             </form>
-                        {% elseif not locked %}
+                        {% elseif not account.permanent %}
                             <form method="post" action="{{ path('app_admin_user_deactivate', {id: user.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('user-deactivate') }}">
                                 <twig:Button type="submit" variant="outline" size="sm" data-test="user-deactivate" class="h-[38px] gap-1.5 rounded-[10px] px-3.5 py-0 font-semibold shadow-none">

@@ -23,11 +23,10 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted(AdminVoter::ADMIN)]
+#[IsGranted(AdminVoter::PERMANENT_ADMIN)]
 #[Route(path: '/admin/comptes')]
 final class AdminUserController extends AbstractController
 {
@@ -79,7 +78,7 @@ final class AdminUserController extends AbstractController
     }
 
     #[Route(path: '/{id}', name: 'app_admin_user_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function edit(Request $request, User $user, #[CurrentUser] User $actor): Response
+    public function edit(Request $request, User $user): Response
     {
         $this->denyUnlessMember($user);
 
@@ -89,14 +88,13 @@ final class AdminUserController extends AbstractController
         // Statut effectif : l'admin permanent l'a même sans le booléen, et une case verrouillée garde cette valeur.
         $edition->admin = $this->adminManager->isAdmin($user);
         $form = $this->createForm(UserEditionType::class, $edition, [
-            'admin_locked' =>
-                $this->adminManager->isPermanent($user) || $user->getUserIdentifier() === $actor->getUserIdentifier(),
+            'admin_locked' => $this->adminManager->isPermanent($user),
         ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->userManager->update($user, $edition, $actor);
+                $this->userManager->update($user, $edition);
                 $this->addFlash('success', sprintf('Compte de %s mis à jour.', $user->getUserIdentifier()));
 
                 return $this->redirectToRoute('app_admin_user_index');
@@ -132,12 +130,12 @@ final class AdminUserController extends AbstractController
         methods: ['POST'],
     )]
     #[IsCsrfTokenValid('user-deactivate')]
-    public function deactivate(User $user, #[CurrentUser] User $actor): Response
+    public function deactivate(User $user): Response
     {
         $this->denyUnlessMember($user);
 
         try {
-            $this->userManager->deactivate($user, $actor);
+            $this->userManager->deactivate($user);
             $this->addFlash('success', sprintf('Compte de %s désactivé.', $user->getUserIdentifier()));
         } catch (ProtectedAccountException $exception) {
             $this->addFlash('error', $exception->getMessage());
