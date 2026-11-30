@@ -108,6 +108,25 @@ final readonly class WriteTools
         return McpPasses::outcome($pass, $before, $applied);
     }
 
+    /**
+     * Supprime une catégorie vide : sans lien ni source suivie (« linkCount » à 0 dans list_categories). Une
+     * catégorie qui porte encore des liens se fusionne.
+     *
+     * @param int $passId     identifiant rendu par start_pass
+     * @param int $categoryId identifiant rendu par list_categories
+     *
+     * @return array{applied: bool, journal: list<array{type: string, label: string, detail: string|null, at: string}>}
+     */
+    #[McpTool(name: 'delete_category')]
+    public function deleteCategory(int $passId, int $categoryId): array
+    {
+        $pass = $this->passes->open($passId);
+        $before = \count($pass->getEntries());
+        $applied = $this->categoryCurator->delete($pass, $this->category($categoryId));
+
+        return McpPasses::outcome($pass, $before, $applied);
+    }
+
     private function link(int $linkId): Link
     {
         return (

@@ -21,7 +21,9 @@ final readonly class PassTools
      * Ouvre un passage de curation. Chaque outil d'écriture exige son identifiant ; fermez-le avec finish_pass.
      * Radar applique ses règles : il ne classe que les liens « à classer » (une à trois catégories, de préférence
      * existantes, sinon une catégorie-besoin formulée avec un verbe à l'infinitif), ne décrit que les liens sans
-     * description (une phrase courte en français), et ne remplace jamais ce qu'un membre a posé.
+     * description (une phrase courte en français). Pour relire tout le stock : list_links, puis reclassify_link (erreurs
+     * nettes de classement), redescribe_link (descriptions de l'IA seulement) et delete_category (catégories vides).
+     * Seul classify_link annonce un lien, à son premier classement : rien d'autre n'annonce ni ne réannonce.
      *
      * @return array{passId: int}
      */

@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\AiPass;
+use App\Entity\Category;
+use App\Entity\Link;
+use App\Enum\Type\SourceType;
+use App\Repository\CategoryRepository;
+use App\Repository\UserRepository;
+use App\Service\Preview\LinkPreview;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -106,5 +112,61 @@ abstract class McpTestCase extends WebTestCase
         }
 
         $this->client->request('POST', '/mcp', server: $server, content: json_encode($message, \JSON_THROW_ON_ERROR));
+    }
+
+    protected function link(): Link
+    {
+        $url = sprintf('https://example.com/mcp/%s', uniqid());
+        $link = new Link(
+            $url,
+            $url,
+            [],
+            $this->service(UserRepository::class)->findOneByEmail('marie@example.com') ?? self::fail('Compte absent.'),
+            new \DateTimeImmutable(),
+            SourceType::Article,
+        );
+        $link->applyPreview(new LinkPreview(title: 'Maestro ' . uniqid()), null, null, new \DateTimeImmutable());
+        $this->entityManager()->persist($link);
+        $this->entityManager()->flush();
+
+        return $link;
+    }
+
+    protected function category(): Category
+    {
+        $category = new Category('Besoin MCP ' . uniqid(), new \DateTimeImmutable());
+        $this->service(CategoryRepository::class)->save($category);
+
+        return $category;
+    }
+
+    protected function entityManager(): EntityManagerInterface
+    {
+        return $this->service(EntityManagerInterface::class);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    protected function service(string $id): object
+    {
+        $service = self::getContainer()->get($id);
+        self::assertInstanceOf($id, $service);
+
+        return $service;
+    }
+
+    /** @return list<array<string, mixed>> */
+    protected static function listOf(mixed $value): array
+    {
+        self::assertIsList($value);
+        self::assertContainsOnlyArray($value);
+
+        /** @var list<array<string, mixed>> $value */
+        return $value;
     }
 }

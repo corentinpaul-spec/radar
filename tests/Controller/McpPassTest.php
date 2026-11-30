@@ -9,11 +9,6 @@ use App\Entity\Category;
 use App\Entity\Link;
 use App\Enum\Type\AiPassStatus;
 use App\Enum\Type\AiPassTrigger;
-use App\Enum\Type\SourceType;
-use App\Repository\CategoryRepository;
-use App\Repository\UserRepository;
-use App\Service\Preview\LinkPreview;
-use Doctrine\ORM\EntityManagerInterface;
 
 /** Passe complète de Claude Code : mêmes règles qu'un passage de Radar, même journal. */
 final class McpPassTest extends McpTestCase
@@ -21,7 +16,7 @@ final class McpPassTest extends McpTestCase
     public function testClaudeCodeRunsAFullPassUnderRadarRules(): void
     {
         $this->initialize();
-        self::assertCount(8, self::listOf($this->rpc('tools/list')['tools'] ?? null));
+        self::assertCount(12, self::listOf($this->rpc('tools/list')['tools'] ?? null));
 
         $absorbed = $this->category();
         $target = $this->category();
@@ -88,61 +83,5 @@ final class McpPassTest extends McpTestCase
             'start_pass',
             (string) json_encode($result['content'] ?? null, \JSON_UNESCAPED_UNICODE),
         );
-    }
-
-    private function link(): Link
-    {
-        $url = sprintf('https://example.com/mcp/%s', uniqid());
-        $link = new Link(
-            $url,
-            $url,
-            [],
-            $this->service(UserRepository::class)->findOneByEmail('marie@example.com') ?? self::fail('Compte absent.'),
-            new \DateTimeImmutable(),
-            SourceType::Article,
-        );
-        $link->applyPreview(new LinkPreview(title: 'Maestro ' . uniqid()), null, null, new \DateTimeImmutable());
-        $this->entityManager()->persist($link);
-        $this->entityManager()->flush();
-
-        return $link;
-    }
-
-    private function category(): Category
-    {
-        $category = new Category('Besoin MCP ' . uniqid(), new \DateTimeImmutable());
-        $this->service(CategoryRepository::class)->save($category);
-
-        return $category;
-    }
-
-    private function entityManager(): EntityManagerInterface
-    {
-        return $this->service(EntityManagerInterface::class);
-    }
-
-    /**
-     * @template T of object
-     *
-     * @param class-string<T> $id
-     *
-     * @return T
-     */
-    private function service(string $id): object
-    {
-        $service = self::getContainer()->get($id);
-        self::assertInstanceOf($id, $service);
-
-        return $service;
-    }
-
-    /** @return list<array<string, mixed>> */
-    private static function listOf(mixed $value): array
-    {
-        self::assertIsList($value);
-        self::assertContainsOnlyArray($value);
-
-        /** @var list<array<string, mixed>> $value */
-        return $value;
     }
 }

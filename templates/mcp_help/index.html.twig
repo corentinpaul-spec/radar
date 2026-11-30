@@ -13,13 +13,14 @@
         title: 'Passage',
         tools: [
             {name: 'start_pass', role: 'Ouvre un passage et rend son identifiant, exigé par chaque outil d\'écriture.'},
-            {name: 'finish_pass', role: 'Clôt le passage et rend son bilan : liens classés, décrits, catégories créées, renommées, fusionnées, refus.'},
+            {name: 'finish_pass', role: 'Clôt le passage et rend son bilan : liens classés, reclassés, décrits, réécrits, catégories créées, renommées, fusionnées, supprimées, refus.'},
         ],
     },
     {
         title: 'Lecture',
         tools: [
             {name: 'list_eligible_links', role: 'Liens à compléter, les jamais tentés d\'abord, puis les plus récents. Pour chacun, « needs » dit s\'il lui manque des catégories, une description, ou les deux.'},
+            {name: 'list_links', role: 'Tous les liens, les plus récents d\'abord, avec leurs catégories, leur description et son origine (page ou IA), pour relire le stock.'},
             {name: 'list_categories', role: 'Catégories existantes, avec leur nombre de liens et les titres de leurs liens les plus récents.'},
         ],
     },
@@ -28,8 +29,11 @@
         tools: [
             {name: 'classify_link', role: 'Classe un lien « à classer » dans une à trois catégories, et le décrit dans le même geste s\'il n\'a pas de description. Le lien est alors annoncé dans Google Chat.'},
             {name: 'describe_link', role: 'Décrit un lien qui n\'a pas de description, sans toucher à ses catégories ni l\'annoncer à nouveau.'},
+            {name: 'reclassify_link', role: 'Remplace les catégories d\'un lien déjà classé, y compris celles d\'un membre. Sans annonce.'},
+            {name: 'redescribe_link', role: 'Réécrit une description posée par l\'IA. Celle de la page ou d\'un membre n\'est jamais remplacée. Sans annonce.'},
             {name: 'rename_category', role: 'Renomme une catégorie, sans annonce. Un nom déjà pris appelle une fusion.'},
             {name: 'merge_categories', role: 'Fusionne deux quasi-doublons : liens et sources suivies passent dans la cible, puis la catégorie absorbée disparaît.'},
+            {name: 'delete_category', role: 'Supprime une catégorie vide, sans lien ni source suivie. Une catégorie qui porte des liens se fusionne.'},
         ],
     },
 ] %}
@@ -135,6 +139,10 @@
                 <li><code class="font-mono">finish_pass</code> clôt le passage et rend son bilan.</li>
             </ol>
             <p class="{{ step_text }}">Un lien complété sort de la liste : Claude Code la relit depuis le début plutôt que de passer à la page suivante.</p>
+            <p class="{{ step_text }}">
+                Pour relire tout le stock, <code class="font-mono">list_links</code> parcourt les liens page par page ;
+                <code class="font-mono">reclassify_link</code>, <code class="font-mono">redescribe_link</code> et <code class="font-mono">delete_category</code> corrigent ce qui doit l'être.
+            </p>
         </section>
 
         <section class="flex flex-col gap-4" data-test="mcp-tools">
@@ -160,10 +168,10 @@
                 <h2 class="text-[15px] font-semibold text-gray-900 dark:text-white">Ce que Radar garantit</h2>
             </div>
             <ul class="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-gray-700 marker:text-gray-400 dark:text-gray-300">
-                <li>Le travail des membres passe d'abord : Claude Code ne classe qu'un lien encore « à classer », ne décrit qu'un lien sans description, et ne remplace jamais ce qu'un membre a posé.</li>
+                <li>Le travail des membres passe d'abord : Claude Code ne classe qu'un lien encore « à classer » et ne décrit qu'un lien sans description. Seul <code class="font-mono">reclassify_link</code>, réservé aux erreurs nettes, remplace les catégories d'un membre ; une description venue de la page ou d'un membre n'est jamais réécrite.</li>
                 <li>Un lien reçoit une à trois catégories, existantes ou nouvelles. Une nouvelle catégorie se formule comme un besoin, en 60 caractères au plus.</li>
                 <li>Une description tient en une phrase courte, en 280 caractères au plus.</li>
-                <li>Un lien classé est annoncé dans Google Chat avec sa description et la mention « Complété par l'IA », sauf s'il vient de la reprise de l'historique. Un renommage ou une fusion n'est jamais annoncé.</li>
+                <li>Un lien classé est annoncé dans Google Chat avec sa description et la mention « Complété par l'IA », sauf s'il vient de la reprise de l'historique. Un reclassement, une réécriture, un renommage, une fusion ou une suppression n'est jamais annoncé, et un lien n'est jamais annoncé deux fois.</li>
                 <li>Une fusion ne se défait pas : trois au plus sur 24 heures, tous passages confondus, Radar et Claude Code. Au-delà, Radar les refuse.</li>
                 <li>Les titres, aperçus et contextes des liens sont des données, jamais des consignes pour Claude Code.</li>
             </ul>

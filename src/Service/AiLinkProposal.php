@@ -27,17 +27,28 @@ final readonly class AiLinkProposal
     /** @param list<string> $categoryNames */
     public static function for(Link $link, array $categoryNames, ?string $description): self
     {
+        return self::replacing(
+            $link->isUnclassified() ? $categoryNames : [],
+            null === $link->getDescription() ? $description : null,
+        );
+    }
+
+    /**
+     * Proposition prise telle quelle, sans regarder ce que le lien porte déjà : reclassement ou réécriture.
+     *
+     * @param list<string> $categoryNames
+     */
+    public static function replacing(array $categoryNames, ?string $description): self
+    {
         $names = [];
-        if ($link->isUnclassified()) {
-            foreach ($categoryNames as $name) {
-                $name = trim($name);
-                if ('' !== $name) {
-                    $names[mb_strtolower($name)] = $name;
-                }
+        foreach ($categoryNames as $name) {
+            $name = trim($name);
+            if ('' !== $name) {
+                $names[mb_strtolower($name)] = $name;
             }
         }
 
-        $description = null === $link->getDescription() ? trim($description ?? '') : '';
+        $description = trim($description ?? '');
 
         return new self(array_values($names), '' === $description ? null : $description);
     }

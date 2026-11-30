@@ -94,11 +94,13 @@ final readonly class AiLinkCurator
     }
 
     /**
+     * Catégories proposées, existantes ou créées sans équipe : chaque création s'inscrit au journal du passage.
+     *
      * @param list<string> $names
      *
      * @return list<Category>
      */
-    private function resolveCategories(AiPass $pass, array $names): array
+    public function resolveCategories(AiPass $pass, array $names): array
     {
         $categories = [];
         foreach ($this->categoryResolver->resolveAll($names, null) as $resolved) {

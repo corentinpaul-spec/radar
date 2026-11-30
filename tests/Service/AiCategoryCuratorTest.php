@@ -95,6 +95,32 @@ final class AiCategoryCuratorTest extends AiTestCase
         self::assertSame(['failure'], self::entryTypes($pass));
     }
 
+    public function testDeletesAnEmptyCategoryWithoutAnnouncing(): void
+    {
+        $category = $this->category();
+        $id = (int) $category->getId();
+        $pass = $this->pass();
+
+        self::assertTrue($this->curator()->delete($pass, $category));
+
+        self::assertNull($this->service(CategoryRepository::class)->find($id));
+        self::assertNotificationCount(0);
+        self::assertSame(['category_deleted'], self::entryTypes($pass));
+    }
+
+    public function testNeverDeletesACategoryThatStillHasLinks(): void
+    {
+        $category = $this->category();
+        $this->link([$category]);
+        $pass = $this->pass();
+
+        self::assertFalse($this->curator()->delete($pass, $category));
+
+        self::assertNotNull($this->service(CategoryRepository::class)->find((int) $category->getId()));
+        self::assertSame(['skipped'], self::entryTypes($pass));
+        self::assertStringContainsString('1 lien', $pass->getEntries()[0]['detail'] ?? '');
+    }
+
     public function testScheduledPassNeverReorganizes(): void
     {
         $this->expectException(\LogicException::class);

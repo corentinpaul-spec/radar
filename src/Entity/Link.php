@@ -227,6 +227,36 @@ class Link
         $this->descriptionOrigin = DescriptionOrigin::Ai;
     }
 
+    /**
+     * Reclassement par l'IA d'un lien déjà classé : ses catégories sont remplacées. Rien n'est annoncé, l'annonce
+     * ne suit que le premier classement.
+     *
+     * @param non-empty-list<Category> $categories
+     */
+    public function reclassifyByAi(array $categories, \DateTimeImmutable $classifiedAt): void
+    {
+        if ($this->isUnclassified()) {
+            throw new \LogicException('Un lien à classer se classe, il ne se reclasse pas.');
+        }
+
+        $this->categories->clear();
+        foreach ($categories as $category) {
+            $this->addCategory($category);
+        }
+
+        $this->aiClassifiedAt = $classifiedAt;
+    }
+
+    /** L'IA ne réécrit que ce qu'elle a écrit : une description venue de la page ou d'un membre reste intacte. */
+    public function redescribeByAi(string $description): void
+    {
+        if (DescriptionOrigin::Ai !== $this->descriptionOrigin) {
+            throw new \LogicException('La description ne vient pas de l\'IA : elle ne la réécrit pas.');
+        }
+
+        $this->description = $description;
+    }
+
     /** Classé ou décrit par l'IA : le lien porte le marqueur « IA ». */
     public function isMarkedAi(): bool
     {

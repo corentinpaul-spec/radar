@@ -9,7 +9,7 @@ use App\Entity\Category;
 use App\Entity\Link;
 use App\Enum\Type\PreviewStatus;
 
-/** Requêtes des passages de l'IA : liens à compléter, liens d'une catégorie, titres d'exemple par catégorie. */
+/** Requêtes des passages de l'IA : liens à compléter ou à relire, liens d'une catégorie, titres d'exemple par catégorie. */
 final readonly class AiLinkRepository
 {
     public function __construct(
@@ -39,18 +39,27 @@ final readonly class AiLinkRepository
             ->getQuery()
             ->getResult();
 
-        if ([] !== $links) {
-            $this->linkRepository
-                ->createQueryBuilder('l')
-                ->select('l', 'c')
-                ->leftJoin('l.categories', 'c')
-                ->where('l IN (:links)')
-                ->setParameter('links', $links)
-                ->getQuery()
-                ->getResult();
-        }
+        return $this->withCategories($links);
+    }
 
-        return $links;
+    /**
+     * Tous les liens, les plus récents d'abord, pour la relecture complète par Claude Code. Catégories chargées.
+     *
+     * @return list<Link>
+     */
+    public function findPage(int $limit, int $offset): array
+    {
+        /** @var list<Link> $links */
+        $links = $this->linkRepository
+            ->createQueryBuilder('l')
+            ->orderBy('l.postedAt', 'DESC')
+            ->addOrderBy('l.id', 'DESC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $this->withCategories($links);
     }
 
     /**
@@ -105,6 +114,29 @@ final readonly class AiLinkRepository
 
             return new CategorySummary($id, $category->getName(), $counts[$id] ?? 0, $titles[$id] ?? []);
         }, $categories);
+    }
+
+    /**
+     * Charge les catégories des liens en une requête, sans fausser la pagination par une jointure.
+     *
+     * @param list<Link> $links
+     *
+     * @return list<Link>
+     */
+    private function withCategories(array $links): array
+    {
+        if ([] !== $links) {
+            $this->linkRepository
+                ->createQueryBuilder('l')
+                ->select('l', 'c')
+                ->leftJoin('l.categories', 'c')
+                ->where('l IN (:links)')
+                ->setParameter('links', $links)
+                ->getQuery()
+                ->getResult();
+        }
+
+        return $links;
     }
 
     /** @return array<int, list<string>> titres des liens les plus récents, par identifiant de catégorie */

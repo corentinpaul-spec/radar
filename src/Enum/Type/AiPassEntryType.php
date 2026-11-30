@@ -9,9 +9,12 @@ enum AiPassEntryType: string
 {
     case Classified = 'classified';
     case Described = 'described';
+    case Reclassified = 'reclassified';
+    case Redescribed = 'redescribed';
     case CategoryCreated = 'category_created';
     case CategoryRenamed = 'category_renamed';
     case CategoriesMerged = 'categories_merged';
+    case CategoryDeleted = 'category_deleted';
     case Failure = 'failure';
     case Skipped = 'skipped';
 
@@ -20,9 +23,12 @@ enum AiPassEntryType: string
         return match ($this) {
             self::Classified => 'Lien classé',
             self::Described => 'Lien décrit',
+            self::Reclassified => 'Lien reclassé',
+            self::Redescribed => 'Description réécrite',
             self::CategoryCreated => 'Catégorie créée',
             self::CategoryRenamed => 'Catégorie renommée',
             self::CategoriesMerged => 'Catégories fusionnées',
+            self::CategoryDeleted => 'Catégorie supprimée',
             self::Failure => 'Échec',
             self::Skipped => 'Ignoré',
         };

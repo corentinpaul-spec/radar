@@ -9,6 +9,7 @@ use App\Entity\Category;
 use App\Enum\Type\AiPassEntryType;
 use App\Enum\Type\AiPassTrigger;
 use App\Exception\CategoryNameTakenException;
+use App\Exception\CategoryNotEmptyException;
 use App\Repository\AiPassRepository;
 use Psr\Clock\ClockInterface;
 
@@ -115,11 +116,29 @@ final readonly class AiCategoryCurator
         return true;
     }
 
+    /** @return bool `true` si la catégorie, vide, a été supprimée */
+    public function delete(AiPass $pass, Category $category): bool
+    {
+        self::assertMayReorganize($pass);
+        $name = $category->getName();
+        try {
+            $this->categoryManager->remove($category);
+        } catch (CategoryNotEmptyException $exception) {
+            $this->journal->record($pass, AiPassEntryType::Skipped, $name, $exception->getMessage());
+
+            return false;
+        }
+
+        $this->journal->record($pass, AiPassEntryType::CategoryDeleted, $name, null);
+
+        return true;
+    }
+
     private static function assertMayReorganize(AiPass $pass): void
     {
         AiPassJournal::assertRunning($pass);
         if (AiPassTrigger::Scheduled === $pass->getTrigger()) {
-            throw new \LogicException('Un passage planifié ne renomme ni ne fusionne de catégorie.');
+            throw new \LogicException('Un passage planifié ne renomme, ne fusionne ni ne supprime de catégorie.');
         }
     }
 }
