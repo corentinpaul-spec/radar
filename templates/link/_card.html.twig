@@ -70,7 +70,7 @@
 {% set type_label = kind == 'rss' ? 'Source suivie' : source.label %}
 {# La carte doublon s'affiche dans la modale d'ajout : pas de seconde modale depuis celle-ci #}
 {% set can_administer = (admin_actions ?? true) and is_granted('RADAR_ADMIN') %}
-<article id="link-card-{{ link.id }}" class="link-card relative flex gap-3 overflow-hidden p-3 sm:flex-col sm:gap-0 sm:p-0 rounded-2xl bg-white ring-1 {{ theme.ring }} dark:bg-gray-900"
+<article id="link-card-{{ link.id }}" class="link-card group/card relative flex gap-3 overflow-hidden p-3 sm:flex-col sm:gap-0 sm:p-0 rounded-2xl bg-white ring-1 {{ theme.ring }} dark:bg-gray-900"
          data-test="link-card" data-preview-status="{{ link.previewStatus.value }}">
     {# Sur téléphone, la carte se compacte : vignette du type à la place du visuel (donc sans façade), texte resserré #}
     <span class="grid size-16 shrink-0 place-items-center rounded-xl sm:hidden {{ theme.tint }}" data-test="link-thumb" aria-hidden="true">
@@ -160,6 +160,34 @@
             {{ link.siteName ?? host }} · <time datetime="{{ link.postedAt|date('c') }}">{{ link.postedAt|date('d/m/Y') }}</time>{% if link.skill %} · <span class="font-semibold text-gray-900 dark:text-white">Skill</span>{% endif %}
         </p>
 
+        {# Nature du lien, rangée avec ses catégories : tout membre tranche, le formulaire envoie l'état voulu, pas une bascule.
+           Sur un lien non marqué, la pastille n'apparaît qu'au survol de la carte (ou au clavier) là où le survol existe. #}
+        {% set skill_chip %}
+            {% if admin_actions ?? true %}
+                <form method="post" action="{{ path('app_link_skill', {id: link.id}) }}" class="relative z-10 inline-flex max-sm:hidden">
+                    <input type="hidden" name="_token" value="{{ csrf_token('link-skill') }}">
+                    <input type="hidden" name="skill" value="{{ link.skill ? 0 : 1 }}">
+                    {% if link.skill %}
+                        <button type="submit" data-test="link-skill-toggle" title="Ce n'est pas une skill"
+                                class="group/skill inline-flex items-center gap-1 rounded-full border border-gray-900 px-2 py-px text-xs font-semibold text-gray-900 hover:bg-gray-100 dark:border-white dark:text-white dark:hover:bg-gray-800">
+                            <span class="inline-flex items-center gap-1" data-test="link-skill"><twig:ux:icon name="tabler:puzzle" class="size-3.5"/>Skill</span>
+                            <twig:ux:icon name="tabler:x" class="size-3 text-gray-400 group-hover/skill:text-gray-900 dark:group-hover/skill:text-white"/>
+                            <span class="sr-only">Ce n'est pas une skill : « {{ title }} »</span>
+                        </button>
+                    {% else %}
+                        <button type="submit" data-test="link-skill-toggle" title="Marquer comme skill"
+                                class="inline-flex items-center gap-1 rounded-full border border-dashed border-gray-300 px-2 py-px text-xs font-semibold text-gray-500 transition-opacity hover:border-gray-900 hover:text-gray-900 focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:hover)]:opacity-0 dark:border-gray-700 dark:text-gray-400 dark:hover:border-white dark:hover:text-white">
+                            <twig:ux:icon name="tabler:plus" class="size-3"/>Skill
+                            <span class="sr-only">: marquer « {{ title }} » comme skill</span>
+                        </button>
+                    {% endif %}
+                </form>
+            {% elseif link.skill %}
+                <span class="inline-flex items-center gap-1 rounded-full border border-gray-900 px-2 py-px text-xs font-semibold text-gray-900 max-sm:hidden dark:border-white dark:text-white" title="S'installe dans un assistant IA" data-test="link-skill">
+                    <twig:ux:icon name="tabler:puzzle" class="size-3.5"/>Skill
+                </span>
+            {% endif %}
+        {% endset %}
         {% if link.unclassified %}
             {# Partagé depuis l'iPhone sans catégorie : visible aussi sur téléphone, pour être classé d'où qu'on lise #}
             <div class="mt-auto flex flex-wrap items-center gap-2 pt-3 sm:pt-4">
@@ -173,12 +201,16 @@
                         <twig:ux:icon name="tabler:tag" class="size-3.5"/> Classer
                     </a>
                 {% endif %}
+                {{ skill_chip }}
             </div>
         {% else %}
-            <div class="mt-auto flex flex-wrap gap-1.5 pt-4 max-sm:hidden">
+            <div class="mt-auto flex flex-wrap items-center gap-1.5 pt-4 max-sm:hidden">
+                {# Une skill se lit en premier ; la pastille pour marquer, invisible hors survol, ferme la rangée #}
+                {% if link.skill %}{{ skill_chip }}{% endif %}
                 {% for category in link.categories %}
                     <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-300" data-test="link-category">{{ category.name }}</span>
                 {% endfor %}
+                {% if not link.skill %}{{ skill_chip }}{% endif %}
             </div>
         {% endif %}
 
@@ -192,43 +224,25 @@
                     <span class="sr-only">Publié automatiquement depuis la source </span><span data-test="link-source-name">{{ link.source.name }}</span>
                 </span>
             {% else %}
-                <span class="grid size-6 place-items-center rounded-full bg-gray-100 text-[0.65rem] font-semibold uppercase dark:bg-gray-800 {{ theme.avatar }}">{{ link.postedBy.displayName|first }}</span>
-                <span data-test="link-poster">{{ link.postedBy.displayName }}</span>
+                <span class="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 text-[0.65rem] font-semibold uppercase dark:bg-gray-800 {{ theme.avatar }}">{{ link.postedBy.displayName|first }}</span>
+                <span class="min-w-0 truncate" data-test="link-poster">{{ link.postedBy.displayName }}</span>
             {% endif %}
-            <span class="size-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
-            <time datetime="{{ link.postedAt|date('c') }}" data-test="link-date">{{ link.postedAt|date('d/m/Y') }}</time>
+            <span class="size-1 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700"></span>
+            <time class="shrink-0" datetime="{{ link.postedAt|date('c') }}" data-test="link-date">{{ link.postedAt|date('d/m/Y') }}</time>
             {% if link.markedAi %}
-                <span class="inline-flex items-center gap-0.5 font-semibold {{ theme.avatar }}" title="Catégories ou description proposées par l'IA" data-test="link-ai">
-                    <twig:ux:icon name="tabler:sparkles" class="size-3.5"/>IA
-                    <span class="sr-only">: catégories ou description proposées par l'IA</span>
+                <span class="inline-flex shrink-0 items-center {{ theme.avatar }}" title="Catégories ou description proposées par l'IA" data-test="link-ai">
+                    <twig:ux:icon name="tabler:sparkles" class="size-3.5"/>
+                    <span class="sr-only">Catégories ou description proposées par l'IA</span>
                 </span>
             {% endif %}
             {% if link.seeded %}
-                <span class="inline-flex items-center" title="Repris de l'historique Google Chat" data-test="link-seeded">
+                <span class="inline-flex shrink-0 items-center" title="Repris de l'historique Google Chat" data-test="link-seeded">
                     <twig:ux:icon name="tabler:history" class="size-3.5"/>
                     <span class="sr-only">repris de Chat</span>
                 </span>
             {% endif %}
-            {% if link.skill %}
-                <span class="inline-flex items-center gap-0.5 rounded-full border border-gray-900 px-1.5 font-semibold text-gray-900 dark:border-white dark:text-white" title="S'installe dans un assistant IA" data-test="link-skill">
-                    <twig:ux:icon name="tabler:puzzle" class="size-3.5"/>Skill
-                </span>
-            {% endif %}
-            {# Tout membre tranche : le formulaire envoie l'état voulu, pas une bascule #}
-            {% if admin_actions ?? true %}
-                <form method="post" action="{{ path('app_link_skill', {id: link.id}) }}" class="relative z-10 ml-auto">
-                    <input type="hidden" name="_token" value="{{ csrf_token('link-skill') }}">
-                    <input type="hidden" name="skill" value="{{ link.skill ? 0 : 1 }}">
-                    <button type="submit" data-test="link-skill-toggle"
-                            title="{{ link.skill ? 'Ce n\'est pas une skill' : 'Marquer comme skill' }}"
-                            class="grid size-6 place-items-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white">
-                        <twig:ux:icon name="{{ link.skill ? 'tabler:puzzle-off' : 'tabler:puzzle' }}" class="size-3.5"/>
-                        <span class="sr-only">{{ link.skill ? 'Ce n\'est pas une skill' : 'Marquer comme skill' }} : « {{ title }} »</span>
-                    </button>
-                </form>
-            {% endif %}
             <a href="{{ path('app_link_open', {id: link.id}) }}" target="_blank" rel="noopener noreferrer" data-test="link-open" title="Ouvrir {{ link.url }}"
-               class="link-card-open relative z-10 {{ (admin_actions ?? true) ? '' : 'ml-auto ' }}inline-flex items-center font-bold {{ theme.open }}">
+               class="link-card-open relative z-10 ml-auto inline-flex shrink-0 items-center font-bold {{ theme.open }}">
                 Ouvrir <twig:ux:icon name="tabler:arrow-up-right" class="size-3.5"/>
             </a>
         </div>
