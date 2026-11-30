@@ -10,6 +10,20 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-11-30 — Familles de liens : flux RSS, skills IA, autres
+
+### ✨ Fonctionnel
+- **Filtre Famille** — le fil et la page d'une catégorie se filtrent par famille (Flux RSS, Skills IA, Autres), avec le nombre de liens de chaque option. Il se cumule avec l'équipe, la catégorie, le type, la recherche et « à classer », et se retrouve dans l'adresse de la page.
+- **« Sources suivies » n'est plus un type** — un article venu d'un flux apparaît sous « Articles », et « Flux RSS » devient une famille. Les anciennes adresses `?type=rss` redirigent vers `?famille=rss`.
+- **Skills marquées par les membres** — tout membre peut marquer un lien comme skill, ou retirer le marquage, depuis sa carte. La carte porte un badge « Skill » rangé avec ses catégories, et une pastille « + Skill » apparaît au survol.
+- **Skills repérées par l'IA** — chaque lien est examiné une fois lors des passages de Radar. L'IA ne revient jamais sur le choix d'un membre. Elle journalise ses marquages et ses corrections.
+- **Claude Code et les familles** — nouvel outil `set_skill` ; `list_links` indique la famille de chaque lien et se filtre par famille, type, équipe, catégorie, recherche et « à classer ». La page « Accès MCP » liste 13 outils.
+- **Pied de carte plus lisible** — il ne déborde plus sur les cartes étroites : le nom du posteur se tronque, « Ouvrir » reste visible et le marqueur « IA » devient une icône.
+
+### 🔧 Technique
+- **Famille déduite** — deux colonnes sur les liens (`is_skill`, `skill_origin`), le service `LinkSkillMarker` sous verrou, et `FeedQuery` et `LinkFacetOptions` pour les paramètres et pastilles du fil.
+- **Examen par l'IA** — le passage examine la famille « skill » dans le même appel que le classement, après les liens à classer ou sans description.
+
 ## [1.8.0] - 2026-11-30 — L'IA relit le stock de liens
 
 ### ✨ Fonctionnel
@@ -289,7 +303,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/gabrielmustiere/radar/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/gabrielmustiere/radar/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/gabrielmustiere/radar/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/gabrielmustiere/radar/compare/v1.5.1...v1.6.0
