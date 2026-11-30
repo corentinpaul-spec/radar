@@ -15,6 +15,8 @@ enum AiPassEntryType: string
     case CategoryRenamed = 'category_renamed';
     case CategoriesMerged = 'categories_merged';
     case CategoryDeleted = 'category_deleted';
+    case SkillMarked = 'skill_marked';
+    case SkillUnmarked = 'skill_unmarked';
     case Failure = 'failure';
     case Skipped = 'skipped';
 
@@ -29,6 +31,8 @@ enum AiPassEntryType: string
             self::CategoryRenamed => 'Catégorie renommée',
             self::CategoriesMerged => 'Catégories fusionnées',
             self::CategoryDeleted => 'Catégorie supprimée',
+            self::SkillMarked => 'Skill repérée',
+            self::SkillUnmarked => 'Skill retirée',
             self::Failure => 'Échec',
             self::Skipped => 'Ignoré',
         };

@@ -6,7 +6,9 @@ namespace App\Entity;
 
 use App\Enum\Type\DescriptionOrigin;
 use App\Enum\Type\LinkChannel;
+use App\Enum\Type\LinkFamily;
 use App\Enum\Type\PreviewStatus;
+use App\Enum\Type\SkillOrigin;
 use App\Enum\Type\SourceType;
 use App\Repository\LinkRepository;
 use App\Service\Preview\LinkPreview;
@@ -97,6 +99,13 @@ class Link
     /** Dernier envoi à l'IA d'un passage de Radar : les liens jamais tentés passent avant ceux qu'elle a manqués. */
     #[ORM\Column(name: 'ai_attempted_at', nullable: true)]
     private ?\DateTimeImmutable $aiAttemptedAt = null;
+
+    #[ORM\Column(name: 'is_skill', options: ['default' => false])]
+    private bool $skill = false;
+
+    /** `null` tant que personne n'a tranché : le lien attend l'examen de l'IA. */
+    #[ORM\Column(name: 'skill_origin', length: 20, nullable: true, enumType: SkillOrigin::class)]
+    private ?SkillOrigin $skillOrigin = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'source_id', nullable: true, onDelete: 'SET NULL')]
@@ -272,6 +281,37 @@ class Link
     public function getSource(): ?Source
     {
         return $this->source;
+    }
+
+    public function isSkill(): bool
+    {
+        return $this->skill;
+    }
+
+    public function getSkillOrigin(): ?SkillOrigin
+    {
+        return $this->skillOrigin;
+    }
+
+    public function markSkill(bool $skill, SkillOrigin $origin): void
+    {
+        $this->skill = $skill;
+        $this->skillOrigin = $origin;
+    }
+
+    /** @return non-empty-list<LinkFamily> */
+    public function getFamilies(): array
+    {
+        $families = [];
+        if (null !== $this->source) {
+            $families[] = LinkFamily::Rss;
+        }
+
+        if ($this->skill) {
+            $families[] = LinkFamily::Skill;
+        }
+
+        return [] === $families ? [LinkFamily::Other] : $families;
     }
 
     public function getChannel(): ?LinkChannel

@@ -157,7 +157,7 @@
         {% endif %}
 
         <p class="mt-1.5 truncate text-xs text-gray-500 sm:hidden dark:text-gray-400">
-            {{ link.siteName ?? host }} · <time datetime="{{ link.postedAt|date('c') }}">{{ link.postedAt|date('d/m/Y') }}</time>
+            {{ link.siteName ?? host }} · <time datetime="{{ link.postedAt|date('c') }}">{{ link.postedAt|date('d/m/Y') }}</time>{% if link.skill %} · <span class="font-semibold text-gray-900 dark:text-white">Skill</span>{% endif %}
         </p>
 
         {% if link.unclassified %}
@@ -209,8 +209,26 @@
                     <span class="sr-only">repris de Chat</span>
                 </span>
             {% endif %}
+            {% if link.skill %}
+                <span class="inline-flex items-center gap-0.5 rounded-full border border-gray-900 px-1.5 font-semibold text-gray-900 dark:border-white dark:text-white" title="S'installe dans un assistant IA" data-test="link-skill">
+                    <twig:ux:icon name="tabler:puzzle" class="size-3.5"/>Skill
+                </span>
+            {% endif %}
+            {# Tout membre tranche : le formulaire envoie l'état voulu, pas une bascule #}
+            {% if admin_actions ?? true %}
+                <form method="post" action="{{ path('app_link_skill', {id: link.id}) }}" class="relative z-10 ml-auto">
+                    <input type="hidden" name="_token" value="{{ csrf_token('link-skill') }}">
+                    <input type="hidden" name="skill" value="{{ link.skill ? 0 : 1 }}">
+                    <button type="submit" data-test="link-skill-toggle"
+                            title="{{ link.skill ? 'Ce n\'est pas une skill' : 'Marquer comme skill' }}"
+                            class="grid size-6 place-items-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white">
+                        <twig:ux:icon name="{{ link.skill ? 'tabler:puzzle-off' : 'tabler:puzzle' }}" class="size-3.5"/>
+                        <span class="sr-only">{{ link.skill ? 'Ce n\'est pas une skill' : 'Marquer comme skill' }} : « {{ title }} »</span>
+                    </button>
+                </form>
+            {% endif %}
             <a href="{{ path('app_link_open', {id: link.id}) }}" target="_blank" rel="noopener noreferrer" data-test="link-open" title="Ouvrir {{ link.url }}"
-               class="link-card-open relative z-10 ml-auto inline-flex items-center font-bold {{ theme.open }}">
+               class="link-card-open relative z-10 {{ (admin_actions ?? true) ? '' : 'ml-auto ' }}inline-flex items-center font-bold {{ theme.open }}">
                 Ouvrir <twig:ux:icon name="tabler:arrow-up-right" class="size-3.5"/>
             </a>
         </div>

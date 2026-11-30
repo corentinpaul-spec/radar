@@ -19,7 +19,7 @@ final class McpHelpControllerTest extends AdminLinkListWebTestCase
             '[data-test="mcp-add-command"]',
             'claude mcp add --transport http radar http://localhost/mcp',
         );
-        self::assertSelectorCount(12, '[data-test="mcp-tool"]');
+        self::assertSelectorCount(13, '[data-test="mcp-tool"]');
         self::assertSelectorExists('[data-test="mcp-token-configured"]');
         self::assertStringNotContainsString('jeton-mcp-de-test', (string) $client->getResponse()->getContent());
     }

@@ -8,6 +8,7 @@ use App\Ai\CategorySummary;
 use App\Entity\Category;
 use App\Entity\Link;
 use App\Enum\Type\PreviewStatus;
+use App\Search\LinkFilter;
 
 /** Requêtes des passages de l'IA : liens à compléter ou à relire, liens d'une catégorie, titres d'exemple par catégorie. */
 final readonly class AiLinkRepository
@@ -17,9 +18,11 @@ final readonly class AiLinkRepository
     ) {}
 
     /**
-     * Liens que l'IA peut compléter : à classer ou sans description, aperçu terminé (l'IA décrit après la page,
-     * jamais à sa place). Les liens jamais tentés d'abord, puis ceux tentés il y a le plus longtemps, les plus récents
-     * d'abord à égalité : un lien que l'IA ne sait pas compléter ne bloque pas les autres. Catégories chargées.
+     * Liens que l'IA peut compléter : à classer, sans description ou jamais examinés pour la famille « skill », aperçu
+     * terminé (l'IA décrit après la page, jamais à sa place). Les liens à classer ou sans description passent d'abord,
+     * pour que le rattrapage de la famille « skill » ne retarde aucun classement. Puis les liens jamais tentés, ceux
+     * tentés il y a le plus longtemps, les plus récents d'abord à égalité : un lien que l'IA ne sait pas compléter ne
+     * bloque pas les autres. Catégories chargées.
      *
      * @return list<Link>
      */
@@ -28,10 +31,14 @@ final readonly class AiLinkRepository
         /** @var list<Link> $links */
         $links = $this->linkRepository
             ->createQueryBuilder('l')
+            ->addSelect(
+                'CASE WHEN l.categories IS EMPTY OR l.description IS NULL THEN 0 ELSE 1 END AS HIDDEN completion',
+            )
             ->where('l.previewStatus != :pending')
-            ->andWhere('l.categories IS EMPTY OR l.description IS NULL')
+            ->andWhere('l.categories IS EMPTY OR l.description IS NULL OR l.skillOrigin IS NULL')
             ->setParameter('pending', PreviewStatus::Pending)
-            ->orderBy('l.aiAttemptedAt', 'ASC')
+            ->orderBy('completion', 'ASC')
+            ->addOrderBy('l.aiAttemptedAt', 'ASC')
             ->addOrderBy('l.postedAt', 'DESC')
             ->addOrderBy('l.id', 'DESC')
             ->setFirstResult($offset)
@@ -43,15 +50,15 @@ final readonly class AiLinkRepository
     }
 
     /**
-     * Tous les liens, les plus récents d'abord, pour la relecture complète par Claude Code. Catégories chargées.
+     * Liens répondant aux filtres du fil, les plus récents d'abord, pour la relecture par Claude Code. Catégories chargées.
      *
      * @return list<Link>
      */
-    public function findPage(int $limit, int $offset): array
+    public function findFilteredPage(LinkFilter $filter, int $limit, int $offset): array
     {
         /** @var list<Link> $links */
         $links = $this->linkRepository
-            ->createQueryBuilder('l')
+            ->filtered($filter)
             ->orderBy('l.postedAt', 'DESC')
             ->addOrderBy('l.id', 'DESC')
             ->setFirstResult($offset)

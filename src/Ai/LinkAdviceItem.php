@@ -25,4 +25,7 @@ final class LinkAdviceItem
     /** Une phrase courte en français si le lien demande une description, null sinon. */
     #[Assert\Length(max: AiLinkProposal::DESCRIPTION_MAX_LENGTH)]
     public ?string $description = null;
+
+    /** Si le lien demande l'examen « skill » : true s'il s'installe dans un assistant IA, false sinon ; null sinon. */
+    public ?bool $skill = null;
 }

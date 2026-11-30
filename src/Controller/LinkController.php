@@ -18,6 +18,7 @@ use App\Form\Model\LinkSubmission;
 use App\Service\LinkClassifier;
 use App\Service\LinkManager;
 use App\Service\LinkOpeningRecorder;
+use App\Service\LinkSkillMarker;
 use App\Service\SharedLinkExtractor;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -158,5 +159,21 @@ final class LinkController extends AbstractController
         $recorder->record($link, $user);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * Un membre tranche si le lien est une skill : le formulaire envoie l'état voulu, une double soumission est sans
+     * effet. Retour à la page d'origine pour garder ses filtres, jamais vers un autre site.
+     */
+    #[Route(path: '/liens/{id}/skill', name: 'app_link_skill', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsCsrfTokenValid('link-skill')]
+    public function markSkill(Link $link, Request $request, LinkSkillMarker $marker): Response
+    {
+        $marker->markByMember($link, $request->request->getBoolean('skill'));
+
+        $referer = (string) $request->headers->get('referer');
+        $sameSite = str_starts_with($referer, $request->getSchemeAndHttpHost() . '/');
+
+        return $this->redirect($sameSite ? $referer : $this->generateUrl('app_page'), Response::HTTP_SEE_OTHER);
     }
 }

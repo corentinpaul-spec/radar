@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "title": "Filtrer les liens par famille — flux RSS, skills IA et autres — dans le fil comme par MCP",
+  "created": "2026-11-30",
+  "updated": "2026-11-30",
+  "tags": [
+    "mcp",
+    "ia"
+  ],
+  "changelog": [
+    {
+      "date": "2026-11-30",
+      "type": "Création",
+      "description": "Pitch initial rédigé : trois familles cumulables avec les filtres du fil, skills marquées par l'IA et les membres, accès MCP filtré ; hors ligne de backlog."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Planification",
+      "description": "Plan technique validé : famille déduite (source, is_skill + skill_origin), examen skill dans l'appel IA existant, outil MCP set_skill, redirection 301 de type=rss ; règle 3 du pitch élargie à tout ce qui s'installe dans un assistant."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Implémentation",
+      "description": "6 étapes livrées (modèle is_skill/skill_origin + migration, filtre Famille cumulé et facettes, redirection 301 de type=rss, marquage membre et badge, examen skill dans le passage IA, outil MCP set_skill et list_links filtré, aide MCP) ; QA : Mago zéro finding, 653 tests PHPUnit verts, E2E vert sauf RichCardTest (déjà en échec, données de dev). Écarts : (1) DTO FeedQuery via #[MapQueryString] dans PageController et CategoryController, et service LinkFacetOptions extrait de LinkList, pour les seuils Mago (paramètres, méthodes) ; (2) mago.toml exclut LinkFilter et ReadTools d'excessive-parameter-list (objet-valeur à arguments nommés ; schéma MCP tiré des paramètres) ; (3) withFamily(null) au lieu de withoutFamily() ; (4) fixtures inchangées : anthropics/skills marqué par un membre empêcherait de vérifier l'IA ; (5) AiLinkCurator::markSkill() délègue à LinkSkillMarker, pour garder AiLinkPass sous le seuil de paramètres ; (6) tests de famille dans LinkFamilyFilterTest et LinkFamilyTest, chip()/labels() remontés dans LinkWebTestCase (too-many-methods) ; le test du passage enchaîne les passages, un lien complet passant après les liens à compléter ; (7) consigne de l'IA resserrée après essai réel sur Ollama (contre-exemples, false en cas de doute) : qwen3:8b marque encore une douzaine de dépôts GitHub de code sur 89 liens, anthropics/skills marqué et l'article de Simon Willison non, qualité à vérifier avec Haiku en prod ; (8) sur téléphone, badge en texte et pas de bouton de marquage (pied de carte masqué) ; (9) le scénario E2E laisse la vidéo gv0WHhKelSE démarquée par un membre en base de dev."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Review",
+      "description": "Prêt à commiter ; 0 bloquant, 0 important, 3 mineurs ouverts : [CONV] ReadTools exclu en entier de excessive-parameter-list au lieu d'un pragma sur list_links, [TEST] filtres team/type/unclassified et catégorie inconnue de list_links non testés via MCP, [UX] pas de bouton de marquage skill sur téléphone."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Review",
+      "description": "Prêt à commiter ; 2 mineurs corrigés : [CONV] pragma @mago-expect sur ReadTools::links() au lieu d'exclure tout ReadTools de excessive-parameter-list, [TEST] filtres team/type/unclassified et valeurs inconnues de list_links testés via MCP ; reste 1 mineur ouvert : [UX] pas de bouton de marquage skill sur téléphone."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Sync",
+      "description": "8 écarts réalignés dans le plan et le pitch, 17/17 critères d'acceptation et 6/7 critères de sortie cochés, 3 dettes ouvertes (dont la qualité du tri skill en prod) ; backlog (C4.8, familles-liens, classement-ia livrée) et anti-objectif IA de la vision mis à jour."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Livraison",
+      "description": "Filtre par famille de liens (flux RSS, skills IA, autres) dans le fil et par MCP, avec marquage des skills par l'IA et les membres."
+    }
+  ],
+  "delivery": {
+    "date": "2026-11-30",
+    "release": null
+  }
+}

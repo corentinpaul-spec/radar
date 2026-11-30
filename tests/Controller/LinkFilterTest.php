@@ -7,7 +7,6 @@ namespace App\Tests\Controller;
 use App\Entity\Category;
 use App\Enum\Type\Team;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\DomCrawler\Crawler;
 
 /** Barre de filtres du fil en entonnoir : Équipe › Catégorie › Type, avec la recherche. */
 final class LinkFilterTest extends LinkWebTestCase
@@ -72,18 +71,6 @@ final class LinkFilterTest extends LinkWebTestCase
         );
     }
 
-    public function testFollowedSourcesTypeKeepsOnlyLinksPublishedBySources(): void
-    {
-        $client = $this->loggedClient();
-
-        $crawler = $client->request('GET', '/?type=rss');
-
-        self::assertGreaterThan(0, $crawler->filter('[data-test="link-card"]')->count());
-        self::assertSame(['Source suivie'], array_values(array_unique($crawler
-            ->filter('[data-test="link-type"]')
-            ->each(static fn(Crawler $node): string => $node->text()))));
-    }
-
     public function testTitleFollowsTheFunnelAndResetAppearsOnceFiltered(): void
     {
         $client = $this->loggedClient();
@@ -134,23 +121,5 @@ final class LinkFilterTest extends LinkWebTestCase
         $entityManager->flush();
 
         return $id;
-    }
-
-    /** @return list<string> */
-    private function labels(Crawler $crawler, string $row): array
-    {
-        return $crawler
-            ->filter(sprintf('[data-test="%s"] [data-test="filter-label"]', $row))
-            ->each(static fn(Crawler $node): string => $node->text());
-    }
-
-    private function chip(Crawler $crawler, string $row, string $label): Crawler
-    {
-        $chip = $crawler
-            ->filter(sprintf('[data-test="%s"]', $row))
-            ->reduce(static fn(Crawler $node): bool => $node->filter('[data-test="filter-label"]')->text() === $label);
-        self::assertCount(1, $chip);
-
-        return $chip;
     }
 }

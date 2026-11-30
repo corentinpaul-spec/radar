@@ -9,6 +9,7 @@ use App\Ai\PlatformLinkAdvisor;
 use App\Ai\StructuredInvoker;
 use App\Entity\Link;
 use App\Entity\User;
+use App\Enum\Type\SkillOrigin;
 use App\Enum\Type\SourceType;
 use PHPUnit\Framework\TestCase;
 use Symfony\AI\Platform\Capability;
@@ -39,6 +40,26 @@ final class PlatformLinkAdvisorTest extends TestCase
         self::assertStringContainsString('Maestro', $sent);
         self::assertStringContainsString('Pour nos tests iOS', $sent);
         self::assertStringContainsString('categories', $sent);
+    }
+
+    public function testAsksWhetherALinkIsASkillOnlyUntilSomeoneDecided(): void
+    {
+        $toExamine = $this->link(7);
+        $decided = $this->link(8);
+        $decided->markSkill(false, SkillOrigin::Member);
+
+        $advice = $this->advisor('{"items":[{"linkId":7,"categories":[],"description":null,"skill":true}]}')->advise([
+            $toExamine,
+            $decided,
+        ], []);
+
+        self::assertTrue(($advice->items[0] ?? self::fail('Aucune proposition.'))->skill);
+        $sent = implode("\n", $this->payloads);
+        self::assertStringContainsString(
+            '\\"linkId\\":7,\\"needs\\":[\\"categories\\",\\"description\\",\\"skill\\"]',
+            $sent,
+        );
+        self::assertStringContainsString('\\"linkId\\":8,\\"needs\\":[\\"categories\\",\\"description\\"]', $sent);
     }
 
     public function testUnreadableAnswerBecomesAnAdvisorError(): void

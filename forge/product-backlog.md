@@ -27,6 +27,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-11-29 | Enrichir | C2.6, C3.7, C3.8, R14, P1, P5, `classement-ia` | L'IA classe les liens « à classer », décrit les liens sans description et, à la demande de l'admin permanent, met les catégories en cohérence — éditions de la vision du 2026-11-29, story 024-f-classement-ia |
 | 2026-11-29 | Éditer | R2, R4, R5, R13 | L'IA comme acteur du classement : premier classement d'un lien « à classer », renommage et fusion à la demande de l'admin permanent — éditions de la vision du 2026-11-29 |
 | 2026-11-30 | Éditer | C3.8 | Mise en cohérence aussi depuis Claude Code (accès MCP par jeton) et plafond de trois fusions par 24 h — sync post-livraison de la story 024-f-classement-ia |
+| 2026-11-30 | Enrichir | C4.8, `familles-liens` | Filtre par famille (flux RSS, skills IA, autres) cumulé aux autres filtres, marquage des skills par les membres et l'IA, accès par MCP — sync post-livraison de la story 025-f-familles-liens |
 
 ## Domaines fonctionnels
 
@@ -86,6 +87,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **C4.5** — Un membre peut filtrer les liens par type de source (vidéos, dépôts, articles…).
 - **C4.6** — Un membre peut voir ce qui a été ajouté depuis sa dernière visite.
 - **C4.7** — Un membre peut filtrer le fil par équipe (un lien en fait partie si l'une de ses catégories a cette équipe) et ne voir alors que les catégories de cette équipe.
+- **C4.8** — Un membre peut filtrer les liens par famille (flux RSS, skills IA, autres), en cumul avec les autres filtres, et marquer ou démarquer un lien comme skill ; l'IA examine chaque lien une fois sans revenir sur la décision d'un membre, et l'admin permanent marque et liste les liens filtrés depuis Claude Code (MCP).
 
 ### D5 — Diffusion Chat
 
@@ -230,7 +232,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
   - Story `010-f-fil-derniers-ajouts` · **livrée** v0.2.0
   - C4.4 · P4 · dép. `carte-apercu` · Vision : « la curiosité est le moteur de l'usage »
 
-### V2 — Court terme post-lancement · `8/17 livrées`
+### V2 — Court terme post-lancement · `9/18 livrées`
 
 - [ ] `indicateurs-mensuels` — Permettre au porteur du projet de consulter les indicateurs agrégés du mois pour évaluer les seuils et le signal d'arrêt à 3 mois.
   - Pas encore cadrée
@@ -280,9 +282,12 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - [x] `vue-admin-liens` — Permettre à l'admin permanent de juger d'un coup d'œil l'état de tous les liens, de les filtrer, les trier et d'en supprimer une sélection, et lui réserver la gestion des comptes, pour garder une base fiable et la main sur qui administre.
   - Story `023-f-vue-admin-liens` · **livrée**
   - C1.8, C1.13 · — · dép. `gestion-comptes` · Vision : problème central (retrouver des mois plus tard) / hypothèse 4
-- [ ] `classement-ia` — Permettre à l'IA de classer les liens « à classer », de décrire les liens sans description et, à la demande de l'admin permanent, de remettre les catégories en cohérence, pour que chaque lien soit retrouvable par besoin sans attendre un collègue.
-  - Story `024-f-classement-ia` · **clôture en cours**
+- [x] `classement-ia` — Permettre à l'IA de classer les liens « à classer », de décrire les liens sans description et, à la demande de l'admin permanent, de remettre les catégories en cohérence, pour que chaque lien soit retrouvable par besoin sans attendre un collègue.
+  - Story `024-f-classement-ia` · **livrée** v1.7.0
   - C2.6, C3.7, C3.8 · P1, P5 · dép. `app-iphone-partage`, `vue-admin-liens` · Vision : principes 4 et 5 (éditions du 2026-11-29) / hypothèses 3 et 4
+- [ ] `familles-liens` — Permettre à un membre de filtrer les liens par famille (flux RSS, skills IA, autres) en cumul avec les autres filtres, et de marquer les skills avec l'IA, aussi depuis Claude Code, pour retrouver d'un geste les skills repérées et isoler ou écarter ce qui vient des flux.
+  - Story `025-f-familles-liens` · **clôture en cours**
+  - C4.8 · P2 · dép. `sources-automatiques`, `classement-ia` · Vision : problème central / principe 5 / anti-objectif IA (édition du 2026-11-30)
 
 ### V3 — Long terme
 
@@ -295,7 +300,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 ### Capacités par horizon
 
 - **MVP** — livrées : C1.1, C1.2, C1.3, C1.4, C2.1, C2.3, C2.4, C3.1, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C6.1 · planifiées : —
-- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.11, C1.12, C1.13, C2.2, C3.5, C3.6, C4.7, C6.3 · planifiées : C1.5, C2.5, C2.6, C3.2, C3.3, C3.4, C3.7, C3.8, C4.5, C4.6, C6.2
+- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.11, C1.12, C1.13, C2.2, C2.6, C3.5, C3.6, C3.7, C3.8, C4.7, C6.3 · planifiées : C1.5, C2.5, C3.2, C3.3, C3.4, C4.5, C4.6, C4.8, C6.2
 - **V3** — livrées : — · planifiées : —
 
 ### Capacités non couvertes (à challenger)
@@ -304,11 +309,11 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 
 ### Parcours supportés
 
-- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) livrés en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) livré en V2 ; classement par l'IA (C3.7) et description par l'IA (C2.6) planifiés en V2.
-- **P2** : entièrement supporté en MVP ; filtre par équipe (C4.7) livré en V2 (filtre par type de source C4.5 planifié en V2).
+- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) livrés en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) livré en V2 ; classement par l'IA (C3.7) et description par l'IA (C2.6) livrés en V2.
+- **P2** : entièrement supporté en MVP ; filtre par équipe (C4.7) livré en V2 (filtre par type de source C4.5 et filtre par famille C4.8 planifiés en V2).
 - **P3** : partiellement supporté en MVP (reclassement C3.2 reporté en V2).
 - **P4** : entièrement supporté en MVP via le fil C4.4 (C4.6 en V2).
-- **P5** : non supporté en MVP (C3.2, C3.3, C3.4 et la mise en cohérence par l'IA C3.8 en V2).
+- **P5** : non supporté en MVP ; mise en cohérence par l'IA (C3.8) livrée en V2 (C3.2, C3.3, C3.4 planifiés en V2).
 - **P6** : entièrement supporté en MVP (description de catégorie C3.3 reportée en V2).
 - **P7** : non supporté en MVP (C6.2 en V2) ; les données sont collectées dès le MVP par C6.1.
 - **P8** : non supporté en MVP ; sources suivies (C1.6, C1.7, C1.8) livrées en V2.

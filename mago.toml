@@ -19,7 +19,8 @@ cyclomatic-complexity = { exclude = ["src/Entity/", "src/Form/", "src/Repository
 # LinkPreview est le snapshot d'aperçu de Link, champ pour champ : même raison.
 too-many-properties = { exclude = ["src/Entity/"] }
 too-many-methods = { exclude = ["src/Entity/"] }
-excessive-parameter-list = { exclude = ["src/Entity/", "src/Service/Preview/LinkPreview.php"] }
+# LinkFilter est l'objet-valeur des filtres du fil, construit par arguments nommés : un paramètre par filtre, comme LinkPreview.
+excessive-parameter-list = { exclude = ["src/Entity/", "src/Service/Preview/LinkPreview.php", "src/Search/LinkFilter.php"] }
 # Une option de console (`#[Option] bool $dryRun`) est un drapeau par nature.
 no-boolean-flag-parameter = { exclude = ["src/Command/"] }
 # Convention du projet : assertions PHPUnit appelées en `self::`.

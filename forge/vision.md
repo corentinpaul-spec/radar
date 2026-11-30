@@ -2,7 +2,7 @@
 
 > Pitch en une phrase : un outil de veille partagé pour la cinquantaine de développeurs, producteurs, QA et managers de l'organisation, qui empêche les liens postés dans Google Chat de disparaître en quelques jours, en les transformant en cartes enrichies, classées par besoin et retrouvables des mois plus tard — chaque ajout restant annoncé dans Google Chat.
 
-_Document vivant — enrichi au fil du cycle de vie, refondu lors d'un pivot stratégique. Date de dernière mise à jour : 2026-11-29._
+_Document vivant — enrichi au fil du cycle de vie, refondu lors d'un pivot stratégique. Date de dernière mise à jour : 2026-11-30._
 
 ## Changelog
 
@@ -17,6 +17,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-11-29 | Éditer | Principes produit, Anti-objectifs, Hypothèses critiques | Principes 4 et 5 et anti-objectif « historique Chat » : exception du partage en un geste depuis l'app iPhone (lien « à classer »), hypothèse 4 ajoutée — story `022-f-app-iphone-partage` |
 | 2026-11-29 | Éditer | Horizons, Principes produit, Anti-objectifs | Refus « classement ou résumé automatique par IA » levé ; principes 4 et 5 : l'IA peut classer un lien « à classer » ; anti-objectif bornant l'IA — pivot assumé au cadrage du pipeline IA |
 | 2026-11-29 | Éditer | Principes produit, Anti-objectifs | Principe 5 et anti-objectif IA : l'IA crée une catégorie quand aucune ne convient et, à la demande de l'admin permanent, renomme ou fusionne des catégories (exception journalisée à « pas de curateur unique ») — story `024-f-classement-ia` |
+| 2026-11-30 | Éditer | Anti-objectifs | Anti-objectif IA : l'IA dit aussi si un lien jamais examiné est une skill, sans revenir sur la décision d'un membre — sync post-livraison de la story `025-f-familles-liens` |
 
 ## Le problème
 
@@ -104,7 +105,7 @@ Ce qu'on **refuse explicitement** de faire, et pourquoi :
 - **Un lieu de discussion** — le débat autour d'un lien reste dans Google Chat ; pas de fil de commentaires.
 - **Un outil de reporting** — le management ne s'en sert pas pour mesurer qui fait de la veille.
 - **Importer tout l'historique Chat** — des liens bruts, non classés, recréeraient le problème dans l'outil. Ce refus vise l'import en masse. Un lien partagé en un geste depuis l'iPhone peut arriver non classé, mais un par un, signalé « à classer » et classable par tous.
-- **Laisser l'IA remplacer le jugement de l'équipe** — l'IA ne fait que combler ce qui manque (les catégories d'un lien « à classer », une description absente) et, à la demande de l'admin permanent, remettre le référentiel de catégories en cohérence. Elle ne retire pas à un lien une catégorie posée par un membre (hors fusion), et ne touche ni au contexte du posteur ni à une description saisie à la main.
+- **Laisser l'IA remplacer le jugement de l'équipe** — l'IA ne fait que combler ce qui manque (les catégories d'un lien « à classer », une description absente, la famille « skill » d'un lien jamais examiné) et, à la demande de l'admin permanent, remettre le référentiel de catégories en cohérence. Elle ne retire pas à un lien une catégorie posée par un membre (hors fusion), ne revient pas sur un lien qu'un membre a marqué ou démarqué comme skill, et ne touche ni au contexte du posteur ni à une description saisie à la main.
 
 ## Hypothèses critiques
 

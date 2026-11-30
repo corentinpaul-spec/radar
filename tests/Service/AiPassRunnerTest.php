@@ -11,6 +11,7 @@ use App\Entity\Category;
 use App\Entity\Link;
 use App\Enum\Type\AiPassStatus;
 use App\Enum\Type\AiPassTrigger;
+use App\Enum\Type\SkillOrigin;
 use App\Repository\CategoryRepository;
 use App\Service\AiLinkPass;
 use App\Service\AiPassRunner;
@@ -77,6 +78,66 @@ final class AiPassRunnerTest extends AiTestCase
         self::assertFalse($this->reload($kept)->isUnclassified());
         self::assertTrue($this->reload($forgotten)->isUnclassified());
         self::assertContains('failure', self::entryTypes($pass));
+    }
+
+    /**
+     * Un lien déjà classé et décrit ne passe qu'après les liens à compléter, y compris ceux laissés par d'autres tests :
+     * autant de passages que nécessaire pour l'atteindre.
+     */
+    public function testExaminesSkillsWithoutSkippingCompleteLinks(): void
+    {
+        $category = $this->category();
+        $skill = $this->link([$category], [
+            'url' => 'https://github.com/acme/skills-' . uniqid(),
+            'description' => 'Décrit.',
+            'postedAt' => '+300 years',
+        ]);
+        $article = $this->link([$category], ['description' => 'Décrit.', 'postedAt' => '+299 years']);
+
+        $types = [];
+        $skipped = [];
+        for ($run = 0; $run < 20 && null === $this->reload($article)->getSkillOrigin(); ++$run) {
+            $pass = $this->runner()->run(AiPassTrigger::Scheduled) ?? self::fail('Passage ignoré.');
+            self::assertSame(AiPassStatus::Completed, $pass->getStatus());
+            foreach ($pass->getEntries() as $entry) {
+                $types[] = $entry['type'];
+                if ('skipped' === $entry['type']) {
+                    $skipped[] = $entry['label'];
+                }
+            }
+        }
+
+        self::assertTrue($this->reload($skill)->isSkill());
+        $examined = $this->reload($article);
+        self::assertFalse($examined->isSkill());
+        self::assertSame(SkillOrigin::Ai, $examined->getSkillOrigin());
+        self::assertSame('Décrit.', $examined->getDescription());
+        self::assertNotContains($skill->getTitle(), $skipped);
+        self::assertNotContains($article->getTitle(), $skipped);
+        self::assertContains('skill_marked', $types);
+    }
+
+    public function testAMissingSkillAnswerIsAFailureForThatLink(): void
+    {
+        $link = $this->link([$this->category()], ['postedAt' => '+310 years']);
+        $this->service(FakeLinkAdvisor::class)->respond(
+            /** @param list<Link> $links */
+            static function (array $links) use ($link): LinkAdvice {
+                $advice = new LinkAdvice();
+                $advice->items[] = FakeLinkAdvisor::item((int) $link->getId(), [], null);
+                self::assertNotEmpty($links);
+
+                return $advice;
+            },
+        );
+
+        $pass = $this->runner()->run(AiPassTrigger::Scheduled) ?? self::fail('Passage ignoré.');
+
+        self::assertNull($this->reload($link)->getSkillOrigin());
+        self::assertContains('L\'IA n\'a pas dit si ce lien est une skill.', array_column(
+            $pass->getEntries(),
+            'detail',
+        ));
     }
 
     public function testAiErrorFailsThePassAndLeavesLinksUntouched(): void

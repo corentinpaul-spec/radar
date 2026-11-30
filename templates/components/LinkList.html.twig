@@ -1,9 +1,11 @@
 {% set query = this.query %}
 {% set links = this.results %}
+{% set facets = this.facets %}
 {# Paramètres d'URL des filtres actifs, recomposés par chaque pastille (liens, pas d'action live) #}
 {% set q_params = q is empty ? {} : {q: q} %}
 {% set team_params = team ? {team: team.value} : {} %}
 {% set type_params = type ? {type: type.value} : {} %}
+{% set family_params = family ? {famille: family.value} : {} %}
 {% set unclassified_params = unclassified ? {'a-classer': 1} : {} %}
 {% set chip = 'filter-chip inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap sm:h-[34px]' %}
 {% set chip_idle = chip ~ ' border-gray-300 bg-white text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:border-gray-500' %}
@@ -14,16 +16,20 @@
     youtube: 'bg-rose-600',
     github: 'bg-violet-600',
     x: 'bg-sky-700',
-    rss: 'bg-orange-700',
     article: 'bg-teal-700',
+} %}
+{% set family_icons = {
+    rss: 'tabler:rss',
+    skill: 'tabler:puzzle',
+    autres: 'tabler:link',
 } %}
 {% macro count(value) %}<span class="font-mono text-xs opacity-70" data-test="filter-count">{{ value }}</span>{% endmacro %}
 <div {{ attributes.defaults({class: 'transition-opacity duration-200'}) }} data-loading="delay|addClass(opacity-60)">
     <section aria-label="Filtres" class="flex flex-col gap-2.5 rounded-2xl bg-white px-4 py-3.5 ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800" data-test="filters">
         <div class="{{ row }}">
             <span class="{{ row_label }}">1 · Équipe</span>
-            {% for option in this.teamOptions %}
-                {% set params = q_params|merge(type_params)|merge(unclassified_params)|merge(option.team ? {team: option.team.value} : {}) %}
+            {% for option in facets.teams %}
+                {% set params = q_params|merge(family_params)|merge(type_params)|merge(unclassified_params)|merge(option.team ? {team: option.team.value} : {}) %}
                 {% set keep_category = category and (option.team is null or category.team is same as(option.team)) %}
                 {% set active = option.team is same as(team) %}
                 <a href="{{ keep_category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
@@ -35,8 +41,8 @@
         </div>
         <div class="{{ row }}">
             <span class="{{ row_label }}">2 · Catégorie</span>
-            {% for option in this.categoryOptions %}
-                {% set params = q_params|merge(team_params)|merge(type_params) %}
+            {% for option in facets.categories %}
+                {% set params = q_params|merge(team_params)|merge(family_params)|merge(type_params) %}
                 {% set active = option.category ? category and option.category.id == category.id : category is null %}
                 <a href="{{ option.category ? path('app_category_show', params|merge({id: option.category.id})) : path('app_page', params) }}"
                    class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
@@ -46,9 +52,22 @@
             {% endfor %}
         </div>
         <div class="{{ row }}">
-            <span class="{{ row_label }}">3 · Type</span>
-            {% for option in this.typeOptions %}
-                {% set params = q_params|merge(team_params)|merge(unclassified_params)|merge(option.type ? {type: option.type.value} : {}) %}
+            <span class="{{ row_label }}">3 · Famille</span>
+            {% for option in facets.families %}
+                {% set params = q_params|merge(team_params)|merge(type_params)|merge(unclassified_params)|merge(option.family ? {famille: option.family.value} : {}) %}
+                {% set active = option.family is same as(family) %}
+                <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
+                   class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
+                   {% if active %}aria-current="true"{% endif %} data-test="filter-family">
+                    {% if option.family %}<twig:ux:icon name="{{ family_icons[option.family.value] }}" class="size-3.5"/>{% endif %}
+                    <span data-test="filter-label">{{ option.family ? option.family.label : 'Toutes' }}</span> {{ _self.count(option.count) }}
+                </a>
+            {% endfor %}
+        </div>
+        <div class="{{ row }}">
+            <span class="{{ row_label }}">4 · Type</span>
+            {% for option in facets.types %}
+                {% set params = q_params|merge(team_params)|merge(family_params)|merge(unclassified_params)|merge(option.type ? {type: option.type.value} : {}) %}
                 {% set active = option.type is same as(type) %}
                 <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
                    class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
@@ -59,11 +78,11 @@
             {% endfor %}
         </div>
         {# Liens partagés depuis l'iPhone sans catégorie : jamais dans une catégorie, donc absents de sa page #}
-        {% set unclassified_count = category ? 0 : this.unclassifiedCount %}
+        {% set unclassified_count = facets.unclassified %}
         {% if unclassified or unclassified_count > 0 %}
             <div class="{{ row }}">
-                <span class="{{ row_label }}">4 · État</span>
-                <a href="{{ path('app_page', q_params|merge(team_params)|merge(type_params)|merge(unclassified ? {} : {'a-classer': 1})) }}"
+                <span class="{{ row_label }}">5 · État</span>
+                <a href="{{ path('app_page', q_params|merge(team_params)|merge(family_params)|merge(type_params)|merge(unclassified ? {} : {'a-classer': 1})) }}"
                    class="{{ unclassified ? chip_active : chip_idle }}"
                    {% if unclassified %}aria-current="true"{% endif %} data-test="filter-unclassified">
                     <twig:ux:icon name="tabler:tag-off" class="size-3.5"/>
@@ -73,8 +92,8 @@
         {% endif %}
     </section>
 
-    {# Le titre suit l'entonnoir : « Développement › Symfony › Dépôts GitHub » #}
-    {% set path_parts = [team ? team.label, category ? category.name, type ? type.label, unclassified ? 'À classer']|filter(part => part) %}
+    {# Le titre suit l'entonnoir : « Développement › Symfony › Skills IA › Dépôts GitHub » #}
+    {% set path_parts = [team ? team.label, category ? category.name, family ? family.label, type ? type.label, unclassified ? 'À classer']|filter(part => part) %}
     <div class="mt-6 flex flex-wrap items-center gap-3">
         <h1 class="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{{ path_parts is empty ? 'Tous les liens' : path_parts|join(' › ') }}</h1>
         {% if category and is_granted('RADAR_ADMIN') %}
@@ -131,7 +150,7 @@
         {# Rendu live, la requête courante est celle du composant : route et paramètres passés au pager #}
         {% include 'link/_pager.html.twig' with {
             pager_route: category ? 'app_category_show' : 'app_page',
-            pager_params: (category ? {id: category.id} : {})|merge(q_params)|merge(team_params)|merge(type_params)|merge(unclassified_params),
+            pager_params: (category ? {id: category.id} : {})|merge(q_params)|merge(team_params)|merge(family_params)|merge(type_params)|merge(unclassified_params),
         } %}
     {% endif %}
 </div>

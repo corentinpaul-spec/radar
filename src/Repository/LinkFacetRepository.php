@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Enum\Type\FeedType;
+use App\Enum\Type\LinkFamily;
 use App\Enum\Type\SourceType;
 use App\Enum\Type\Team;
 use App\Search\LinkFilter;
@@ -70,12 +71,11 @@ final readonly class LinkFacetRepository
     /** @return array<string, int> nombre de liens répondant aux filtres par type (valeur de `FeedType`) ; les images n'en ont pas */
     public function countByType(LinkFilter $filter): array
     {
-        /** @var list<array{sourceType: SourceType|string, source: int|string|null, linkCount: int|string}> $rows */
+        /** @var list<array{sourceType: SourceType|string, linkCount: int|string}> $rows */
         $rows = $this->linkRepository
             ->filtered($filter)
-            ->select('l.sourceType AS sourceType', 'IDENTITY(l.source) AS source', 'COUNT(DISTINCT l.id) AS linkCount')
+            ->select('l.sourceType AS sourceType', 'COUNT(DISTINCT l.id) AS linkCount')
             ->groupBy('l.sourceType')
-            ->addGroupBy('l.source')
             ->getQuery()
             ->getArrayResult();
 
@@ -84,10 +84,26 @@ final readonly class LinkFacetRepository
             $sourceType = $row['sourceType'] instanceof SourceType
                 ? $row['sourceType']
                 : SourceType::from($row['sourceType']);
-            $type = null === $row['source'] ? FeedType::fromSourceType($sourceType) : FeedType::Followed;
+            $type = FeedType::fromSourceType($sourceType);
             if (null !== $type) {
-                $counts[$type->value] = ($counts[$type->value] ?? 0) + (int) $row['linkCount'];
+                $counts[$type->value] = (int) $row['linkCount'];
             }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Nombre de liens répondant aux filtres par famille (valeur de `LinkFamily`) : un compte par famille, car un
+     * lien d'une source suivie peut aussi être une skill.
+     *
+     * @return array<string, int>
+     */
+    public function countByFamily(LinkFilter $filter): array
+    {
+        $counts = [];
+        foreach (LinkFamily::cases() as $family) {
+            $counts[$family->value] = $this->countMatching($filter->withFamily($family));
         }
 
         return $counts;

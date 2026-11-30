@@ -6,7 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Link;
 use App\Entity\LinkOpening;
-use App\Enum\Type\FeedType;
+use App\Enum\Type\LinkFamily;
 use App\Enum\Type\PreviewStatus;
 use App\Enum\Type\Team;
 use App\Search\LinkFilter;
@@ -154,17 +154,16 @@ class LinkRepository extends ServiceEntityRepository
             $builder->andWhere('l.categories IS EMPTY');
         }
 
-        if (FeedType::Followed === $filter->type) {
-            $builder->andWhere('l.source IS NOT NULL');
+        if (null !== $filter->type) {
+            $builder->andWhere('l.sourceType = :sourceType')->setParameter('sourceType', $filter->type->sourceType());
         }
 
-        $sourceType = $filter->type?->sourceType();
-        if (null !== $sourceType) {
-            $builder->andWhere('l.source IS NULL AND l.sourceType = :sourceType')->setParameter(
-                'sourceType',
-                $sourceType,
-            );
-        }
+        match ($filter->family) {
+            LinkFamily::Rss => $builder->andWhere('l.source IS NOT NULL'),
+            LinkFamily::Skill => $builder->andWhere('l.skill = true'),
+            LinkFamily::Other => $builder->andWhere('l.source IS NULL AND l.skill = false'),
+            null => $builder,
+        };
 
         return $builder;
     }

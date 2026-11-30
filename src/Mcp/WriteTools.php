@@ -50,6 +50,29 @@ final readonly class WriteTools
     }
 
     /**
+     * Dit si un lien est une skill, c'est-à-dire quelque chose que l'on installe dans un assistant IA : une skill
+     * (SKILL.md), un plugin ou une marketplace de plugins, un serveur MCP, un agent, un recueil de prompts ou de règles.
+     * Un article, une vidéo ou un post qui en parle n'en est pas une. À appeler pour un lien dont « needs » contient
+     * « skill », ou pour corriger un marquage de l'IA ; un lien tranché par un membre est refusé, le membre a la
+     * priorité. Un « false » au premier examen n'est pas journalisé.
+     *
+     * @param int  $passId identifiant rendu par start_pass
+     * @param int  $linkId identifiant rendu par list_eligible_links ou list_links
+     * @param bool $skill  true si le lien s'installe dans un assistant IA
+     *
+     * @return array{applied: bool, journal: list<array{type: string, label: string, detail: string|null, at: string}>}
+     */
+    #[McpTool(name: 'set_skill')]
+    public function setSkill(int $passId, int $linkId, bool $skill): array
+    {
+        $pass = $this->passes->open($passId);
+        $before = \count($pass->getEntries());
+        $applied = $this->linkCurator->markSkill($pass, $this->link($linkId), $skill);
+
+        return McpPasses::outcome($pass, $before, $applied);
+    }
+
+    /**
      * Décrit un lien qui n'a pas de description, sans toucher à ses catégories ni l'annoncer à nouveau.
      *
      * @param int    $passId      identifiant rendu par start_pass

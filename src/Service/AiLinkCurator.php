@@ -22,6 +22,7 @@ final readonly class AiLinkCurator
         private LinkClassifier $classifier,
         private CategoryResolver $categoryResolver,
         private AiPassJournal $journal,
+        private LinkSkillMarker $skillMarker,
     ) {}
 
     /**
@@ -79,6 +80,16 @@ final readonly class AiLinkCurator
         }
 
         return true;
+    }
+
+    /**
+     * Famille « skill » proposée par l'IA : jamais sur un lien qu'un membre a tranché.
+     *
+     * @return bool `true` si le lien a été modifié
+     */
+    public function markSkill(AiPass $pass, Link $link, bool $skill): bool
+    {
+        return $this->skillMarker->markByAi($pass, $link, $skill);
     }
 
     public static function label(Link $link): string

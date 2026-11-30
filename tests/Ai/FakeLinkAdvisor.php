@@ -52,6 +52,7 @@ final class FakeLinkAdvisor implements LinkAdvisor
                 (int) $link->getId(),
                 $link->isUnclassified() ? [self::CATEGORY] : [],
                 null === $link->getDescription() ? self::DESCRIPTION : null,
+                null === $link->getSkillOrigin() ? str_contains($link->getUrl(), 'skills') : null,
             );
         }
 
@@ -59,12 +60,17 @@ final class FakeLinkAdvisor implements LinkAdvisor
     }
 
     /** @param list<string> $categories */
-    public static function item(int $linkId, array $categories, ?string $description): LinkAdviceItem
-    {
+    public static function item(
+        int $linkId,
+        array $categories,
+        ?string $description,
+        ?bool $skill = null,
+    ): LinkAdviceItem {
         $item = new LinkAdviceItem();
         $item->linkId = $linkId;
         $item->categories = $categories;
         $item->description = $description;
+        $item->skill = $skill;
 
         return $item;
     }

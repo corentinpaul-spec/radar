@@ -12,6 +12,7 @@ use App\Service\CategoryResolver;
 use App\Service\LinkUrlAnalyzer;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Parcours d'ajout de lien en tant que membre connecté, sur les fixtures de test.
@@ -78,5 +79,23 @@ abstract class LinkWebTestCase extends WebTestCase
         }
 
         self::fail(sprintf('Catégorie « %s » absente des fixtures.', $name));
+    }
+
+    /** @return list<string> */
+    protected function labels(Crawler $crawler, string $row): array
+    {
+        return $crawler
+            ->filter(sprintf('[data-test="%s"] [data-test="filter-label"]', $row))
+            ->each(static fn(Crawler $node): string => $node->text());
+    }
+
+    protected function chip(Crawler $crawler, string $row, string $label): Crawler
+    {
+        $chip = $crawler
+            ->filter(sprintf('[data-test="%s"]', $row))
+            ->reduce(static fn(Crawler $node): bool => $node->filter('[data-test="filter-label"]')->text() === $label);
+        self::assertCount(1, $chip);
+
+        return $chip;
     }
 }

@@ -27,6 +27,14 @@ final readonly class PlatformLinkAdvisor implements LinkAdvisor
           (pas « Mobile »), en 60 caractères au plus. Sinon, renvoie une liste vide.
         - Si « needs » contient « description » : écris une seule phrase simple et courte, en français, qui dit ce
           que le lien apporte, en %d caractères au plus. Sinon, renvoie null.
+        - Si « needs » contient « skill » : renvoie true seulement si le lien mène lui-même à quelque chose que l'on
+          installe ou que l'on charge dans un assistant IA de code (Claude Code, Codex, Cursor…) pour étendre ce
+          qu'il sait faire : une skill (dépôt ou dossier avec un SKILL.md), un plugin ou une marketplace de plugins
+          d'assistant, un serveur MCP, un agent ou sous-agent prêt à l'emploi, un recueil de prompts ou de règles
+          destinés à un assistant (CLAUDE.md, AGENTS.md, règles Cursor). Renvoie false pour tout le reste, et en
+          particulier pour : un article, une vidéo, un post ou une annonce, même s'ils parlent de skills, d'agents ou
+          d'IA ; un dépôt de code applicatif, une librairie, un framework ou un exemple d'architecture ; un article
+          de blog technique ou une note de version. En cas de doute, renvoie false. Sinon, renvoie null.
         PROMPT;
 
     public function __construct(
@@ -57,6 +65,10 @@ final readonly class PlatformLinkAdvisor implements LinkAdvisor
 
         if (null === $link->getDescription()) {
             $needs[] = 'description';
+        }
+
+        if (null === $link->getSkillOrigin()) {
+            $needs[] = 'skill';
         }
 
         return array_filter(

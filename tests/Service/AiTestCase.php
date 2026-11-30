@@ -8,6 +8,7 @@ use App\Entity\AiPass;
 use App\Entity\Category;
 use App\Entity\Link;
 use App\Enum\Type\AiPassTrigger;
+use App\Enum\Type\SkillOrigin;
 use App\Enum\Type\SourceType;
 use App\Repository\LinkRepository;
 use App\Repository\UserRepository;
@@ -54,11 +55,11 @@ abstract class AiTestCase extends KernelTestCase
 
     /**
      * @param list<Category> $categories
-     * @param array{title?: string, description?: string, pending?: bool, seeded?: bool, postedAt?: string, context?: string} $state
+     * @param array{title?: string, description?: string, pending?: bool, seeded?: bool, postedAt?: string, context?: string, url?: string, skill?: bool, skillOrigin?: SkillOrigin} $state
      */
     protected function link(array $categories = [], array $state = []): Link
     {
-        $url = sprintf('https://example.com/ia/%s', uniqid());
+        $url = $state['url'] ?? sprintf('https://example.com/ia/%s', uniqid());
         $link = new Link(
             $url,
             $url,
@@ -79,6 +80,11 @@ abstract class AiTestCase extends KernelTestCase
                 null,
                 new \DateTimeImmutable(),
             );
+        }
+
+        $skillOrigin = $state['skillOrigin'] ?? null;
+        if (null !== $skillOrigin) {
+            $link->markSkill($state['skill'] ?? false, $skillOrigin);
         }
 
         $this->entityManager()->persist($link);

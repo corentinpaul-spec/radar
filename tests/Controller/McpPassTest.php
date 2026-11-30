@@ -16,7 +16,7 @@ final class McpPassTest extends McpTestCase
     public function testClaudeCodeRunsAFullPassUnderRadarRules(): void
     {
         $this->initialize();
-        self::assertCount(12, self::listOf($this->rpc('tools/list')['tools'] ?? null));
+        self::assertCount(13, self::listOf($this->rpc('tools/list')['tools'] ?? null));
 
         $absorbed = $this->category();
         $target = $this->category();

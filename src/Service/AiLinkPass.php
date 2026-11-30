@@ -13,8 +13,9 @@ use App\Repository\AiLinkRepository;
 use App\Repository\CategoryRepository;
 
 /**
- * Classement d'un passage de Radar : au plus `LINK_LIMIT` liens éligibles (jamais tentés, puis les plus récents), envoyés en un
- * seul appel à l'IA, puis appliqués lien par lien. Une proposition invalide n'écarte que son lien.
+ * Classement d'un passage de Radar : au plus `LINK_LIMIT` liens éligibles (à compléter, puis jamais tentés, puis les plus
+ * récents), envoyés en un seul appel à l'IA, puis appliqués lien par lien : catégories et description s'il en manque,
+ * famille « skill » s'il n'a jamais été examiné. Une proposition invalide n'écarte que son lien.
  */
 final readonly class AiLinkPass
 {
@@ -60,7 +61,26 @@ final readonly class AiLinkPass
                 continue;
             }
 
-            $this->curator->complete($pass, $link, $item->categories, $item->description);
+            if ($link->isUnclassified() || null === $link->getDescription()) {
+                $this->curator->complete($pass, $link, $item->categories, $item->description);
+            }
+
+            if (null !== $link->getSkillOrigin()) {
+                continue;
+            }
+
+            if (null === $item->skill) {
+                $this->journal->record(
+                    $pass,
+                    AiPassEntryType::Failure,
+                    AiLinkCurator::label($link),
+                    'L\'IA n\'a pas dit si ce lien est une skill.',
+                );
+
+                continue;
+            }
+
+            $this->curator->markSkill($pass, $link, $item->skill);
         }
     }
 }
