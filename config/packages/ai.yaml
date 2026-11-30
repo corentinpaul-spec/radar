@@ -1,0 +1,30 @@
+# Une seule plateforme par environnement : le bundle aliase alors PlatformInterface sur elle.
+# En test, les conseillers d'IA sont remplacés par des faux (config/services.yaml, when@test).
+# Un passage envoie jusqu'à 30 liens en une requête sans streaming : la réponse peut dépasser le délai par défaut.
+when@dev:
+    framework:
+        http_client:
+            scoped_clients:
+                ai.ollama_http_client:
+                    base_uri: '%env(OLLAMA_HOST_URL)%'
+                    timeout: 600
+
+    ai:
+        platform:
+            ollama:
+                endpoint: '%env(OLLAMA_HOST_URL)%'
+                http_client: ai.ollama_http_client
+
+when@prod:
+    framework:
+        http_client:
+            scoped_clients:
+                ai.anthropic_http_client:
+                    base_uri: 'https://api.anthropic.com'
+                    timeout: 180
+
+    ai:
+        platform:
+            anthropic:
+                api_key: '%env(ANTHROPIC_API_KEY)%'
+                http_client: ai.anthropic_http_client

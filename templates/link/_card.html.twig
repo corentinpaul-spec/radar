@@ -197,6 +197,12 @@
             {% endif %}
             <span class="size-1 rounded-full bg-gray-300 dark:bg-gray-700"></span>
             <time datetime="{{ link.postedAt|date('c') }}" data-test="link-date">{{ link.postedAt|date('d/m/Y') }}</time>
+            {% if link.markedAi %}
+                <span class="inline-flex items-center gap-0.5 font-semibold {{ theme.avatar }}" title="Catégories ou description proposées par l'IA" data-test="link-ai">
+                    <twig:ux:icon name="tabler:sparkles" class="size-3.5"/>IA
+                    <span class="sr-only">: catégories ou description proposées par l'IA</span>
+                </span>
+            {% endif %}
             {% if link.seeded %}
                 <span class="inline-flex items-center" title="Repris de l'historique Google Chat" data-test="link-seeded">
                     <twig:ux:icon name="tabler:history" class="size-3.5"/>

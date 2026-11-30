@@ -90,6 +90,14 @@ class Link
     #[ORM\Column(name: 'announced_at', nullable: true)]
     private ?\DateTimeImmutable $announcedAt = null;
 
+    /** Premier classement fait par l'IA : porte le marqueur « IA » des catégories. */
+    #[ORM\Column(name: 'ai_classified_at', nullable: true)]
+    private ?\DateTimeImmutable $aiClassifiedAt = null;
+
+    /** Dernier envoi à l'IA d'un passage de Radar : les liens jamais tentés passent avant ceux qu'elle a manqués. */
+    #[ORM\Column(name: 'ai_attempted_at', nullable: true)]
+    private ?\DateTimeImmutable $aiAttemptedAt = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'source_id', nullable: true, onDelete: 'SET NULL')]
     private ?Source $source;
@@ -179,6 +187,50 @@ class Link
         if (!$this->categories->contains($category)) {
             $this->categories->add($category);
         }
+    }
+
+    /** Retire `$absorbed` au profit de `$target`, sans doublon : une fusion n'ajoute jamais de catégorie au lien. */
+    public function replaceCategory(Category $absorbed, Category $target): void
+    {
+        $this->categories->removeElement($absorbed);
+        $this->addCategory($target);
+    }
+
+    public function getAiClassifiedAt(): ?\DateTimeImmutable
+    {
+        return $this->aiClassifiedAt;
+    }
+
+    public function getAiAttemptedAt(): ?\DateTimeImmutable
+    {
+        return $this->aiAttemptedAt;
+    }
+
+    public function markAiAttempted(\DateTimeImmutable $attemptedAt): void
+    {
+        $this->aiAttemptedAt = $attemptedAt;
+    }
+
+    public function markClassifiedByAi(\DateTimeImmutable $classifiedAt): void
+    {
+        $this->aiClassifiedAt = $classifiedAt;
+    }
+
+    /** L'IA ne fait que combler : une description déjà présente, d'où qu'elle vienne, n'est jamais remplacée. */
+    public function describeByAi(string $description): void
+    {
+        if (null !== $this->description) {
+            throw new \LogicException('Le lien a déjà une description : l\'IA ne la remplace pas.');
+        }
+
+        $this->description = $description;
+        $this->descriptionOrigin = DescriptionOrigin::Ai;
+    }
+
+    /** Classé ou décrit par l'IA : le lien porte le marqueur « IA ». */
+    public function isMarkedAi(): bool
+    {
+        return null !== $this->aiClassifiedAt || DescriptionOrigin::Ai === $this->descriptionOrigin;
     }
 
     public function isSeeded(): bool
@@ -301,8 +353,11 @@ class Link
         \DateTimeImmutable $fetchedAt,
     ): void {
         $this->title = $preview->title;
-        $this->description = $preview->description;
-        $this->descriptionOrigin = null === $preview->description ? null : DescriptionOrigin::Page;
+        // Une description de l'IA survit à la relance de l'aperçu, même si la page en fournit une.
+        if (DescriptionOrigin::Ai !== $this->descriptionOrigin) {
+            $this->description = $preview->description;
+            $this->descriptionOrigin = null === $preview->description ? null : DescriptionOrigin::Page;
+        }
         $this->imageUrl = $preview->imageUrl;
         $this->siteName = $preview->siteName;
         $this->author = $preview->author;

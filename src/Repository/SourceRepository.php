@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Category;
 use App\Entity\Source;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -49,6 +50,19 @@ class SourceRepository extends ServiceEntityRepository
             ->orderBy('s.id', 'ASC')
             ->getQuery()
             ->getSingleColumnResult();
+    }
+
+    /** @return list<Source> sources suivies ou retirées qui classent leurs articles dans `$category` */
+    public function findByCategory(Category $category): array
+    {
+        /** @var list<Source> */
+        return $this
+            ->createQueryBuilder('s')
+            ->join('s.categories', 'c', 'WITH', 'c = :category')
+            ->setParameter('category', $category)
+            ->orderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function save(Source $source): void

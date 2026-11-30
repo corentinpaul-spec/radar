@@ -2,7 +2,7 @@
 
 > Carte des capacités fonctionnelles et backlog priorisé dérivé de `forge/vision.md`.
 
-_Document vivant — enrichi/édité au fil du cycle de vie, refondu lors d'un pivot. Date de dernière mise à jour : 2026-11-29._
+_Document vivant — enrichi/édité au fil du cycle de vie, refondu lors d'un pivot. Date de dernière mise à jour : 2026-11-30._
 
 ## Changelog
 
@@ -24,6 +24,9 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-11-29 | Éditer | C6.3, R4, R5, R7 | Exception du partage iPhone : un lien peut naître sans catégorie, il est annoncé à son premier classement ; canal « app iPhone » — sync post-livraison de la story 022-f-app-iphone-partage |
 | 2026-11-29 | Enrichir | C1.13, `vue-admin-liens` | Liste d'administration des liens (état, filtres, tri, suppression multiple) et provenance de la description, réservées à l'admin permanent — sync post-livraison de la story 023-f-vue-admin-liens |
 | 2026-11-29 | Éditer | C1.8, R13 | Gestion des comptes réservée à l'admin permanent, fin du verrou « soi-même » ; les admins par statut gardent sources, équipe des catégories, suppression et relance depuis la carte — sync post-livraison de la story 023-f-vue-admin-liens |
+| 2026-11-29 | Enrichir | C2.6, C3.7, C3.8, R14, P1, P5, `classement-ia` | L'IA classe les liens « à classer », décrit les liens sans description et, à la demande de l'admin permanent, met les catégories en cohérence — éditions de la vision du 2026-11-29, story 024-f-classement-ia |
+| 2026-11-29 | Éditer | R2, R4, R5, R13 | L'IA comme acteur du classement : premier classement d'un lien « à classer », renommage et fusion à la demande de l'admin permanent — éditions de la vision du 2026-11-29 |
+| 2026-11-30 | Éditer | C3.8 | Mise en cohérence aussi depuis Claude Code (accès MCP par jeton) et plafond de trois fusions par 24 h — sync post-livraison de la story 024-f-classement-ia |
 
 ## Domaines fonctionnels
 
@@ -61,6 +64,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **C2.3** — Le système peut afficher une carte de repli soignée quand la source ne fournit pas d'aperçu.
 - **C2.4** — Un membre peut lire sur la carte le type de source, le posteur, la date et les catégories sans cliquer (pour décider si le lien vaut le clic).
 - **C2.5** — Un membre peut relancer l'aperçu d'un lien dont l'enrichissement a échoué ou vieilli.
+- **C2.6** — Le système peut écrire par IA une phrase de description en français pour un lien qui n'en a pas, sans jamais remplacer une description existante ; la carte la signale « IA ».
 
 ### D3 — Classement
 
@@ -70,6 +74,8 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **C3.4** — Un membre peut renommer une catégorie ou en fusionner deux quasi-doublons.
 - **C3.5** — Le système peut attribuer à une nouvelle catégorie l'équipe de son créateur (Développement, Produit, QA ou Management) ; un admin peut la changer ou la retirer.
 - **C3.6** — Un membre peut repérer les liens « à classer » (badge sur la carte, filtre du fil) et classer l'un d'eux avec une à trois catégories, existantes ou créées sur le moment ; le lien est alors annoncé dans Chat.
+- **C3.7** — Le système peut classer par IA, deux fois par jour ou à la demande de l'admin permanent, les liens « à classer » dans une à trois catégories, existantes ou créées par l'IA (sans équipe) quand aucune ne convient ; le lien est alors annoncé dans Chat avec un marqueur « IA ».
+- **C3.8** — L'admin permanent peut lancer à la demande la mise en cohérence des catégories par l'IA (renommage, fusion de quasi-doublons, appliqués directement, au plus trois fusions par 24 h) depuis l'administration ou depuis Claude Code par un accès MCP protégé, et consulter le journal de chaque passage de l'IA.
 
 ### D4 — Exploration
 
@@ -98,7 +104,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 
 - **Acteur** : tout contributeur (développeur, producteur, QA, manager).
 - **Déclencheur** : il tombe sur un lien utile.
-- **Étapes** : C1.1, C1.9 depuis le navigateur ou C1.11 depuis le téléphone (+ C3.1 si aucune catégorie ne convient), ou C1.12 depuis l'app iPhone sans catégorie, puis C3.6 par n'importe quel membre → C1.3 si le lien existe déjà → C1.2 → C2.1 / C2.2 / C2.3 → C5.1.
+- **Étapes** : C1.1, C1.9 depuis le navigateur ou C1.11 depuis le téléphone (+ C3.1 si aucune catégorie ne convient), ou C1.12 depuis l'app iPhone sans catégorie, puis C3.6 par n'importe quel membre ou C3.7 par l'IA → C1.3 si le lien existe déjà → C1.2 → C2.1 / C2.2 / C2.3 → C5.1.
 - **État final** : le lien est classé, sa carte est enrichie et l'annonce est postée dans Chat.
 - **Fréquence** : 5 à 20 fois par semaine.
 
@@ -128,9 +134,9 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 
 ### P5 — Entretenir le classement
 
-- **Acteur** : tout membre.
+- **Acteur** : tout membre ; l'IA, à la demande de l'admin permanent.
 - **Déclencheur** : un lien mal classé ou deux catégories quasi-doublons.
-- **Étapes** : C3.2 → C3.3 → C3.4.
+- **Étapes** : C3.2 → C3.3 → C3.4, ou C3.8.
 - **État final** : les catégories restent cohérentes (hypothèse 3 de la vision).
 - **Fréquence** : quelques fois par mois.
 
@@ -163,15 +169,15 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 ### Permissions et rôles
 
 - **R1 — Interne** : rien n'est visible sans être connecté comme membre de l'organisation.
-- **R2 — Pas de curateur** : tous les membres ont les mêmes droits pour ajouter, classer, reclasser, créer, renommer ou fusionner une catégorie. Seul l'admin change l'équipe d'une catégorie (R13).
+- **R2 — Pas de curateur** : tous les membres ont les mêmes droits pour ajouter, classer, reclasser, créer, renommer ou fusionner une catégorie. Seul l'admin change l'équipe d'une catégorie (R13). Exception : à la demande de l'admin permanent, l'IA renomme ou fusionne des catégories, et chaque passage est journalisé (R14).
 - **R3 — Attribution** : chaque lien porte son posteur, affiché sur la carte.
 - **R12 — Retrait réservé au posteur** : seul le posteur corrige ou retire son lien ; un lien problématique se signale au posteur dans Chat.
-- **R13 — Admins** : seuls les admins (comptes au statut admin, plus un admin permanent par configuration que l'interface ne peut ni désactiver ni priver du statut) gèrent les sources et l'équipe des catégories, et suppriment un lien ou relancent son annonce depuis sa carte ; ce sont les seules exceptions à R2. Seul l'admin permanent gère les comptes et la liste d'administration des liens, avec sa suppression multiple. Les liens des sources ont pour posteur le compte système « Radar » (R3).
+- **R13 — Admins** : seuls les admins (comptes au statut admin, plus un admin permanent par configuration que l'interface ne peut ni désactiver ni priver du statut) gèrent les sources et l'équipe des catégories, et suppriment un lien ou relancent son annonce depuis sa carte ; ce sont les seules exceptions à R2. Seul l'admin permanent gère les comptes et la liste d'administration des liens, avec sa suppression multiple, ainsi que le lancement à la demande des passages de l'IA et leur journal. Les liens des sources ont pour posteur le compte système « Radar » (R3).
 
 ### Workflows et états
 
-- **R4 — Toujours classé** : un lien naît avec une à trois catégories et n'en a jamais zéro ; on peut en ajouter après coup. Seule exception : un lien partagé depuis l'app iPhone naît sans catégorie, signalé « à classer », jusqu'à ce qu'un membre le classe.
-- **R5 — Une seule annonce** : un lien est annoncé une fois, à son ajout, ou à son premier classement s'il est arrivé « à classer » ; un lien jamais classé n'est jamais annoncé. Reclassements et corrections ne sont pas annoncés, et les liens d'amorçage ne le sont jamais.
+- **R4 — Toujours classé** : un lien naît avec une à trois catégories et n'en a jamais zéro ; on peut en ajouter après coup. Seule exception : un lien partagé depuis l'app iPhone naît sans catégorie, signalé « à classer », jusqu'à ce qu'un membre ou l'IA le classe.
+- **R5 — Une seule annonce** : un lien est annoncé une fois, à son ajout, ou à son premier classement, par un membre ou par l'IA, s'il est arrivé « à classer » ; un lien jamais classé n'est jamais annoncé. Reclassements, corrections et descriptions ajoutées par l'IA ne sont pas annoncés, et les liens d'amorçage ne le sont jamais.
 
 ### Contraintes de gestion
 
@@ -179,6 +185,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - **R7 — Ajout minimal** : seuls l'URL et une catégorie sont obligatoires (l'URL seule pour le partage depuis l'app iPhone) ; aucune feature n'ajoute de champ obligatoire à l'ajout (principe 1).
 - **R8 — Tout est partagé** : pas de collection privée et pas de fil de commentaires (anti-objectifs).
 - **R9 — Mesure agrégée** : les indicateurs sont des volumes ; aucune vue « qui a contribué combien » (anti-objectif « outil de reporting »).
+- **R14 — Borne de l'IA** : l'IA ne comble que ce qui manque (catégories d'un lien « à classer », description absente) et, à la demande de l'admin permanent, met le référentiel de catégories en cohérence. Elle ne retire pas à un lien une catégorie posée par un membre (hors fusion), et ne touche ni au contexte du posteur ni à une description saisie à la main.
 
 ### Exigences réglementaires
 
@@ -223,7 +230,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
   - Story `010-f-fil-derniers-ajouts` · **livrée** v0.2.0
   - C4.4 · P4 · dép. `carte-apercu` · Vision : « la curiosité est le moteur de l'usage »
 
-### V2 — Court terme post-lancement · `6/16 livrées`
+### V2 — Court terme post-lancement · `8/17 livrées`
 
 - [ ] `indicateurs-mensuels` — Permettre au porteur du projet de consulter les indicateurs agrégés du mois pour évaluer les seuils et le signal d'arrêt à 3 mois.
   - Pas encore cadrée
@@ -264,15 +271,18 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - [x] `telechargement-extension` — Permettre à un membre de télécharger et d'installer l'extension depuis Radar, avec une FAQ sur la même page et une alerte de nouvelle version, pour s'équiper sans dépendre du Chrome Web Store.
   - Story `019-f-telechargement-extension` · **livrée** v1.3.0
   - C1.10 · P1 · dép. `extension-navigateur` · Vision : principe 1 / signal d'arrêt « ajout trop coûteux »
-- [ ] `app-mobile-installable` — Permettre à un membre d'installer Radar sur son téléphone et, sur Android, d'y partager un lien depuis n'importe quelle app, pour que capter une trouvaille sur mobile coûte moins qu'un post Chat.
-  - Story `021-f-app-mobile-installable` · **clôture en cours**
+- [x] `app-mobile-installable` — Permettre à un membre d'installer Radar sur son téléphone et, sur Android, d'y partager un lien depuis n'importe quelle app, pour que capter une trouvaille sur mobile coûte moins qu'un post Chat.
+  - Story `021-f-app-mobile-installable` · **livrée** v1.5.0
   - C1.11, C6.3 · P1, P7 · dép. `ajout-lien`, `doublon-lien` · Vision : principe 1 / hypothèse 2
 - [x] `app-iphone-partage` — Permettre au porteur du projet d'envoyer un lien dans Radar en un geste depuis le menu Partager de son iPhone, et à tout membre de classer ensuite les liens arrivés « à classer », pour que capter une trouvaille sur iPhone coûte autant qu'un partage vers Chat.
   - Story `022-f-app-iphone-partage` · **livrée** v1.6.0
   - C1.12, C3.6, C6.3 · P1 · dép. `extension-navigateur`, `app-mobile-installable` · Vision : principes 4 et 5 (édition du 2026-11-29) / hypothèses 2 et 4
-- [ ] `vue-admin-liens` — Permettre à l'admin permanent de juger d'un coup d'œil l'état de tous les liens, de les filtrer, les trier et d'en supprimer une sélection, et lui réserver la gestion des comptes, pour garder une base fiable et la main sur qui administre.
-  - Story `023-f-vue-admin-liens` · **clôture en cours**
+- [x] `vue-admin-liens` — Permettre à l'admin permanent de juger d'un coup d'œil l'état de tous les liens, de les filtrer, les trier et d'en supprimer une sélection, et lui réserver la gestion des comptes, pour garder une base fiable et la main sur qui administre.
+  - Story `023-f-vue-admin-liens` · **livrée**
   - C1.8, C1.13 · — · dép. `gestion-comptes` · Vision : problème central (retrouver des mois plus tard) / hypothèse 4
+- [ ] `classement-ia` — Permettre à l'IA de classer les liens « à classer », de décrire les liens sans description et, à la demande de l'admin permanent, de remettre les catégories en cohérence, pour que chaque lien soit retrouvable par besoin sans attendre un collègue.
+  - Story `024-f-classement-ia` · **clôture en cours**
+  - C2.6, C3.7, C3.8 · P1, P5 · dép. `app-iphone-partage`, `vue-admin-liens` · Vision : principes 4 et 5 (éditions du 2026-11-29) / hypothèses 3 et 4
 
 ### V3 — Long terme
 
@@ -285,7 +295,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 ### Capacités par horizon
 
 - **MVP** — livrées : C1.1, C1.2, C1.3, C1.4, C2.1, C2.3, C2.4, C3.1, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C6.1 · planifiées : —
-- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.12, C2.2, C3.5, C3.6, C4.7, C6.3 · planifiées : C1.5, C1.11, C1.13, C2.5, C3.2, C3.3, C3.4, C4.5, C4.6, C6.2
+- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.11, C1.12, C1.13, C2.2, C3.5, C3.6, C4.7, C6.3 · planifiées : C1.5, C2.5, C2.6, C3.2, C3.3, C3.4, C3.7, C3.8, C4.5, C4.6, C6.2
 - **V3** — livrées : — · planifiées : —
 
 ### Capacités non couvertes (à challenger)
@@ -294,11 +304,11 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 
 ### Parcours supportés
 
-- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) en clôture en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) livré en V2.
+- **P1** : entièrement supporté en MVP ; cartes par source (C2.2), ajout depuis le navigateur (C1.9) et téléchargement de l'extension (C1.10) livrés en V2 ; installation mobile et partage Android (C1.11) livrés en V2 ; partage depuis l'app iPhone (C1.12, puis classement C3.6) livré en V2 ; classement par l'IA (C3.7) et description par l'IA (C2.6) planifiés en V2.
 - **P2** : entièrement supporté en MVP ; filtre par équipe (C4.7) livré en V2 (filtre par type de source C4.5 planifié en V2).
 - **P3** : partiellement supporté en MVP (reclassement C3.2 reporté en V2).
 - **P4** : entièrement supporté en MVP via le fil C4.4 (C4.6 en V2).
-- **P5** : non supporté en MVP (C3.2, C3.3, C3.4 en V2).
+- **P5** : non supporté en MVP (C3.2, C3.3, C3.4 et la mise en cohérence par l'IA C3.8 en V2).
 - **P6** : entièrement supporté en MVP (description de catégorie C3.3 reportée en V2).
 - **P7** : non supporté en MVP (C6.2 en V2) ; les données sont collectées dès le MVP par C6.1.
 - **P8** : non supporté en MVP ; sources suivies (C1.6, C1.7, C1.8) livrées en V2.
@@ -315,3 +325,5 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 - À reconsidérer si le classement collectif dérape : historique des reclassements d'un lien.
 - Piste conditionnée à la revue à 1 an : radar techno (statut adopté / écarté, et pourquoi).
 - `correction-retrait-lien` : les liens de `sources-automatiques` ont pour posteur le compte « Radar », qui ne se connecte pas ; décider qui peut retirer un lien automatique (R12).
+- `fusion-categories` : la fusion par l'IA (`classement-ia`, C3.8) arrivera avant la fusion par les membres, qui pourra s'appuyer dessus.
+- `reclassement-collectif` : trancher le sort du marqueur « IA » quand un membre corrige un classement de l'IA (question ouverte de la story 024-f-classement-ia).

@@ -15,6 +15,8 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-10-30 | Éditer | Principes produit | Principe 4 : un lien peut aussi entrer par une source suivie, classé d'office (story `012-f-sources-automatiques`) |
 | 2026-11-02 | Éditer | Principes produit | Principe 5 : une à trois catégories par lien — sync post-livraison de la story `013-f-saisie-categories-ajout` |
 | 2026-11-29 | Éditer | Principes produit, Anti-objectifs, Hypothèses critiques | Principes 4 et 5 et anti-objectif « historique Chat » : exception du partage en un geste depuis l'app iPhone (lien « à classer »), hypothèse 4 ajoutée — story `022-f-app-iphone-partage` |
+| 2026-11-29 | Éditer | Horizons, Principes produit, Anti-objectifs | Refus « classement ou résumé automatique par IA » levé ; principes 4 et 5 : l'IA peut classer un lien « à classer » ; anti-objectif bornant l'IA — pivot assumé au cadrage du pipeline IA |
+| 2026-11-29 | Éditer | Principes produit, Anti-objectifs | Principe 5 et anti-objectif IA : l'IA crée une catégorie quand aucune ne convient et, à la demande de l'admin permanent, renomme ou fusionne des catégories (exception journalisée à « pas de curateur unique ») — story `024-f-classement-ia` |
 
 ## Le problème
 
@@ -90,8 +92,8 @@ Après 3 mois d'usage, l'un de ces constats déclenche un arrêt ou un pivot :
 1. **Ajouter un lien ne coûte pas plus qu'un post Chat** — coller l'URL, choisir une catégorie, moins de 15 secondes. Toute feature qui ajoute un champ obligatoire à l'ajout est refusée. Conséquence : la phrase de contexte du posteur (« pourquoi c'est utile ») est encouragée mais facultative.
 2. **Une carte se lit sans clic** — aperçu visuel, type de source, posteur, date : on décide si le lien vaut le clic sans quitter l'outil. C'est la traduction vérifiable de « esthétique et intéressant ». Une source qui ne fournit pas d'aperçu a quand même une carte de repli soignée.
 3. **Les catégories sont des besoins, pas des rubriques** — on classe par problème à résoudre (« tester une app mobile ») plutôt que par taxonomie de bibliothèque (« Mobile > QA »).
-4. **L'outil est la porte d'entrée, Google Chat est le haut-parleur** — un lien entre uniquement par l'outil, où il est classé ; l'outil l'annonce ensuite dans Google Chat, où la discussion continue. Un lien entre par un membre qui le classe, par une source suivie (flux choisi par un admin) qui le classe d'office dans ses catégories, ou par le partage en un geste de l'app iPhone, sans classement : il arrive alors visiblement « à classer », et il n'est annoncé dans Chat qu'à son premier classement. Choisir une source est une forme de sélection collective, et la carte signale qu'il est arrivé automatiquement.
-5. **Le classement est collectif** — le posteur choisit une à trois catégories en un clic. Seul le partage en un geste depuis l'app iPhone l'en dispense : le lien arrive « à classer », et n'importe quel membre le classe ensuite. N'importe qui peut ensuite reclasser ou compléter. Pas de curateur unique.
+4. **L'outil est la porte d'entrée, Google Chat est le haut-parleur** — un lien entre uniquement par l'outil, où il est classé ; l'outil l'annonce ensuite dans Google Chat, où la discussion continue. Un lien entre par un membre qui le classe, par une source suivie (flux choisi par un admin) qui le classe d'office dans ses catégories, ou par le partage en un geste de l'app iPhone, sans classement : il arrive alors visiblement « à classer », et il n'est annoncé dans Chat qu'à son premier classement, par un membre ou par l'IA. Choisir une source est une forme de sélection collective, et la carte signale qu'il est arrivé automatiquement.
+5. **Le classement est collectif** — le posteur choisit une à trois catégories en un clic. Seul le partage en un geste depuis l'app iPhone l'en dispense : le lien arrive « à classer », et n'importe quel membre — ou l'IA, qui crée une catégorie-besoin quand aucune ne convient — le classe ensuite. N'importe qui peut ensuite reclasser ou compléter, y compris ce que l'IA a posé. Pas de curateur unique, à une exception près : à la demande de l'admin permanent, l'IA peut renommer ou fusionner des catégories pour garder le référentiel cohérent, et chaque passage est journalisé.
 
 ## Anti-objectifs
 
@@ -102,6 +104,7 @@ Ce qu'on **refuse explicitement** de faire, et pourquoi :
 - **Un lieu de discussion** — le débat autour d'un lien reste dans Google Chat ; pas de fil de commentaires.
 - **Un outil de reporting** — le management ne s'en sert pas pour mesurer qui fait de la veille.
 - **Importer tout l'historique Chat** — des liens bruts, non classés, recréeraient le problème dans l'outil. Ce refus vise l'import en masse. Un lien partagé en un geste depuis l'iPhone peut arriver non classé, mais un par un, signalé « à classer » et classable par tous.
+- **Laisser l'IA remplacer le jugement de l'équipe** — l'IA ne fait que combler ce qui manque (les catégories d'un lien « à classer », une description absente) et, à la demande de l'admin permanent, remettre le référentiel de catégories en cohérence. Elle ne retire pas à un lien une catégorie posée par un membre (hors fusion), et ne touche ni au contexte du posteur ni à une description saisie à la main.
 
 ## Hypothèses critiques
 
@@ -136,7 +139,6 @@ Pas d'horizon fixé. Extension possible si la vision tient à 1 an : une mémoir
 
 **Refusé à court terme** :
 
-- Classement ou résumé automatique par IA, tant que le classement humain n'a pas été validé.
 - Radar techno (statut adopté / écarté) avant le seuil à 1 an.
 
 ## Notes pour les features à venir

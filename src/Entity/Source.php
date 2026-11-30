@@ -144,6 +144,15 @@ class Source
         $this->lastErrorAt = $failedAt;
     }
 
+    /** Retire `$absorbed` au profit de `$target`, sans doublon. */
+    public function replaceCategory(Category $absorbed, Category $target): void
+    {
+        $this->categories->removeElement($absorbed);
+        if (!$this->categories->contains($target)) {
+            $this->categories->add($target);
+        }
+    }
+
     /** @param iterable<Category> $categories */
     private function replaceCategories(iterable $categories): void
     {

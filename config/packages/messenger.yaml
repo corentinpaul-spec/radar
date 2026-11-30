@@ -24,6 +24,7 @@ framework:
             App\Message\FetchLinkPreview: async
             App\Message\RefreshLinkPreview: async
             App\Message\FetchSource: async
+            App\Message\RunAiPass: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

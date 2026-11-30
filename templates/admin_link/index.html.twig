@@ -33,14 +33,17 @@
     <div class="mx-auto flex max-w-3xl flex-col gap-6">
         {% include 'admin/_tabs.html.twig' %}
 
-        <div class="flex flex-col gap-2">
-            <div class="flex items-baseline gap-3">
-                <h1 class="font-display text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Liens</h1>
-                <span class="text-sm font-medium text-gray-500 dark:text-gray-400" data-test="admin-link-total">{{ links.totalCount }} lien{{ links.totalCount > 1 ? 's' }}</span>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex flex-col gap-2">
+                <div class="flex items-baseline gap-3">
+                    <h1 class="font-display text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Liens</h1>
+                    <span class="text-sm font-medium text-gray-500 dark:text-gray-400" data-test="admin-link-total">{{ links.totalCount }} lien{{ links.totalCount > 1 ? 's' }}</span>
+                </div>
+                <p class="max-w-[560px] text-[15px] leading-relaxed text-gray-500 dark:text-gray-400">
+                    Tous les liens de Radar, quelle que soit leur origine. Les états en couleur demandent votre attention : jamais annoncé, à classer, sans description, aperçu en échec. Un <a href="{{ path('app_admin_ai_pass_index') }}" class="font-semibold text-gray-700 underline underline-offset-[3px] dark:text-gray-300" data-test="ai-pass-journal">passage de l'IA</a> classe et décrit ce qui manque.
+                </p>
             </div>
-            <p class="max-w-[680px] text-[15px] leading-relaxed text-gray-500 dark:text-gray-400">
-                Tous les liens de Radar, quelle que soit leur origine. Les états en couleur demandent votre attention : jamais annoncé, à classer, sans description, aperçu en échec.
-            </p>
+            {% include 'admin_ai_pass/_launch.html.twig' %}
         </div>
 
         <form method="get" action="{{ path('app_admin_link_index') }}" data-test="admin-link-filters"

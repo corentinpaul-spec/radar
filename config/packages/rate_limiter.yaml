@@ -10,3 +10,8 @@ framework:
             policy: sliding_window
             limit: 10
             interval: '15 minutes'
+        # Accès MCP de Claude Code : même garde que l'API, sur les jetons refusés.
+        mcp_failure:
+            policy: sliding_window
+            limit: 10
+            interval: '15 minutes'

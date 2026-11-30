@@ -157,7 +157,7 @@ final readonly class LinkAnnouncementCard
         $domain = SourceType::Article === $type ? $this->safeText($this->linkExtension->host($link->getUrl())) : '';
 
         return implode(' · ', array_filter(
-            [$type->label(), $domain, implode(', ', $categories)],
+            [$type->label(), $domain, implode(', ', $categories), $link->isMarkedAi() ? 'Complété par l\'IA' : ''],
             static fn(string $part): bool => '' !== $part,
         ));
     }

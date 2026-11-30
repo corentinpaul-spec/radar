@@ -3,6 +3,7 @@
 {% if is_granted('RADAR_PERMANENT_ADMIN') %}
     {% set tabs = tabs|merge([{label: 'Comptes', path: path('app_admin_user_index'), active: route starts with 'app_admin_user'}]) %}
     {% set tabs = tabs|merge([{label: 'Liens', path: path('app_admin_link_index'), active: route == 'app_admin_link_index'}]) %}
+    {% set tabs = tabs|merge([{label: 'Passages IA', path: path('app_admin_ai_pass_index'), active: route starts with 'app_admin_ai_pass'}]) %}
 {% endif %}
 {% set tabs = tabs|merge([{label: 'Catégories', path: path('app_admin_category_index'), active: route == 'app_admin_category_index'}]) %}
 <nav aria-label="Administration" data-test="admin-tabs"

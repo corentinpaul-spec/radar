@@ -45,6 +45,33 @@ final class LinkCardBadgeTest extends EnrichedLinkWebTestCase
         self::assertSelectorTextSame('[data-test="link-card"] [data-test="link-type"]', 'Source suivie');
     }
 
+    public function testLinkCompletedByTheAiShowsTheAiMarker(): void
+    {
+        $client = $this->loggedClient();
+        $link = $this->enrichedLink('https://blog.example.com/' . uniqid('ia-'), new LinkPreview(title: 'Complété'));
+        $link->describeByAi('Décrit par l\'IA.');
+        $links = self::getContainer()->get(LinkRepository::class);
+        self::assertInstanceOf(LinkRepository::class, $links);
+        $links->save($link);
+
+        $card = $this->showCard($client, $link);
+
+        self::assertSelectorExists($card . ' [data-test="link-ai"]');
+    }
+
+    public function testLinkCompletedByAMemberHasNoAiMarker(): void
+    {
+        $client = $this->loggedClient();
+        $link = $this->enrichedLink(
+            'https://blog.example.com/' . uniqid('membre-'),
+            new LinkPreview(title: 'Membre', description: 'De la page.'),
+        );
+
+        $card = $this->showCard($client, $link);
+
+        self::assertSelectorNotExists($card . ' [data-test="link-ai"]');
+    }
+
     public function testLinkPostedLessThan72HoursAgoIsNew(): void
     {
         $client = $this->loggedClient();

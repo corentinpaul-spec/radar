@@ -43,6 +43,48 @@ final class LinkTest extends TestCase
         self::assertSame(DescriptionOrigin::Page, $link->getDescriptionOrigin());
     }
 
+    public function testRefreshedPreviewKeepsTheAiDescription(): void
+    {
+        $link = $this->link();
+        $link->describeByAi('Décrit par l\'IA.');
+
+        $link->applyPreview(
+            new LinkPreview(description: 'Description de la page'),
+            null,
+            null,
+            new \DateTimeImmutable(),
+        );
+
+        self::assertSame('Décrit par l\'IA.', $link->getDescription());
+        self::assertSame(DescriptionOrigin::Ai, $link->getDescriptionOrigin());
+        self::assertTrue($link->isMarkedAi());
+    }
+
+    public function testRefreshedPreviewReplacesAPageDescription(): void
+    {
+        $link = $this->link();
+        $link->applyPreview(new LinkPreview(description: 'Ancienne'), null, null, new \DateTimeImmutable());
+
+        $link->applyPreview(new LinkPreview(description: 'Nouvelle'), null, null, new \DateTimeImmutable());
+
+        self::assertSame('Nouvelle', $link->getDescription());
+    }
+
+    public function testAiNeverOverwritesADescription(): void
+    {
+        $link = $this->link();
+        $link->applyPreview(new LinkPreview(description: 'De la page'), null, null, new \DateTimeImmutable());
+
+        $this->expectException(\LogicException::class);
+
+        $link->describeByAi('De l\'IA');
+    }
+
+    public function testLinkClassifiedByAMemberIsNotMarked(): void
+    {
+        self::assertFalse($this->link()->isMarkedAi());
+    }
+
     private function link(): Link
     {
         return new Link(

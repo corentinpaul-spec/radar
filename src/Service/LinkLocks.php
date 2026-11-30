@@ -25,4 +25,17 @@ final readonly class LinkLocks
 
         return $lock;
     }
+
+    /**
+     * Verrou du référentiel de catégories : une fusion supprime la catégorie absorbée, et les clés étrangères SQLite
+     * sont inactives. Sans lui, un classement concurrent pourrait poser la catégorie absorbée juste avant sa
+     * suppression et laisser une liaison orpheline. À prendre après le verrou d'un lien, jamais avant.
+     */
+    public function acquireCategories(): LockInterface
+    {
+        $lock = $this->lockFactory->createLock('categories');
+        $lock->acquire(blocking: true);
+
+        return $lock;
+    }
 }

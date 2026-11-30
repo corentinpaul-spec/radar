@@ -124,6 +124,7 @@ final class LinkClassifierTest extends TestCase
             $this->manager(),
             $entityManager ?? $this->createStub(EntityManagerInterface::class),
             $locks ?? new LinkLocks(new LockFactory(new InMemoryStore())),
+            new MockClock(),
         );
     }
 

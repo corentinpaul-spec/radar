@@ -2,3 +2,8 @@ framework:
     # Dans var/data : en production, ce dossier est le volume partagé par les conteneurs web et worker,
     # qui doivent se voir mutuellement verrouiller un même lien (classement, fin de l'aperçu).
     lock: 'flock://%kernel.project_dir%/var/data/lock'
+
+# Les tests ne partagent pas les verrous du serveur de dev : un passage de l'IA en cours en dev bloquerait les leurs.
+when@test:
+    framework:
+        lock: 'flock://%kernel.project_dir%/var/data/lock_test'

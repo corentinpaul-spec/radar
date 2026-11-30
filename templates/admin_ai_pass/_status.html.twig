@@ -1,0 +1,13 @@
+{# Statut d'un passage ; un passage en attente ou ouvert sans activité depuis une heure s'affiche « interrompu ». #}
+{% set tones = {
+    queued: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
+    running: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200 ring-inset dark:bg-sky-400/10 dark:text-sky-200 dark:ring-sky-400/30',
+    completed: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
+    failed: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 ring-inset dark:bg-rose-400/10 dark:text-rose-200 dark:ring-rose-400/30',
+    skipped: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
+    interrupted: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 ring-inset dark:bg-amber-400/10 dark:text-amber-200 dark:ring-amber-400/30',
+} %}
+{% set interrupted = pass.interrupted(now) %}
+<span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold {{ tones[interrupted ? 'interrupted' : pass.status.value] }}" data-test="ai-pass-status">
+    {{- interrupted ? 'Interrompu' : pass.status.label -}}
+</span>

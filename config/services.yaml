@@ -47,6 +47,12 @@ when@test:
 
         App\Tests\Http\PreviewMockResponseFactory: ~
 
+        # En test, l'IA est simulée : aucun appel à Ollama ni à Anthropic.
+        App\Tests\Ai\FakeLinkAdvisor: ~
+        App\Tests\Ai\FakeTaxonomyAdvisor: ~
+        App\Ai\LinkAdvisor: '@App\Tests\Ai\FakeLinkAdvisor'
+        App\Ai\TaxonomyAdvisor: '@App\Tests\Ai\FakeTaxonomyAdvisor'
+
         # En test, les sources sont simulées : aucun appel réseau, aucune résolution DNS.
         app.preview_http_client:
             class: Symfony\Component\HttpClient\MockHttpClient

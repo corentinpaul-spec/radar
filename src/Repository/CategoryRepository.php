@@ -51,4 +51,10 @@ class CategoryRepository extends ServiceEntityRepository
         $this->getEntityManager()->persist($category);
         $this->getEntityManager()->flush();
     }
+
+    public function remove(Category $category): void
+    {
+        $this->getEntityManager()->remove($category);
+        $this->getEntityManager()->flush();
+    }
 }

@@ -39,4 +39,30 @@ final readonly class CategoryResolver
 
         return $category;
     }
+
+    /**
+     * Comme `resolve()`, pour plusieurs noms à la fois et en une seule lecture du référentiel.
+     *
+     * @param list<string> $names
+     *
+     * @return list<array{category: Category, created: bool}> dans l'ordre des noms
+     */
+    public function resolveAll(array $names, ?User $creator): array
+    {
+        $byKey = [];
+        foreach ($this->categoryRepository->findAllOrderedByName() as $category) {
+            $byKey[mb_strtolower($category->getName())] = $category;
+        }
+
+        $resolved = [];
+        foreach ($names as $name) {
+            $key = mb_strtolower(trim($name));
+            $existing = $byKey[$key] ?? null;
+            $category = $existing ?? $this->resolve($name, $creator);
+            $byKey[$key] = $category;
+            $resolved[] = ['category' => $category, 'created' => null === $existing];
+        }
+
+        return $resolved;
+    }
 }

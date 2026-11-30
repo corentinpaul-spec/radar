@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enum\Type;
+
+/** Nature d'une opération inscrite au journal d'un passage de l'IA. */
+enum AiPassEntryType: string
+{
+    case Classified = 'classified';
+    case Described = 'described';
+    case CategoryCreated = 'category_created';
+    case CategoryRenamed = 'category_renamed';
+    case CategoriesMerged = 'categories_merged';
+    case Failure = 'failure';
+    case Skipped = 'skipped';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Classified => 'Lien classé',
+            self::Described => 'Lien décrit',
+            self::CategoryCreated => 'Catégorie créée',
+            self::CategoryRenamed => 'Catégorie renommée',
+            self::CategoriesMerged => 'Catégories fusionnées',
+            self::Failure => 'Échec',
+            self::Skipped => 'Ignoré',
+        };
+    }
+}

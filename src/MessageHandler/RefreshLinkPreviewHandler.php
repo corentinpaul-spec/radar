@@ -6,6 +6,7 @@ namespace App\MessageHandler;
 
 use App\Message\RefreshLinkPreview;
 use App\Repository\LinkRepository;
+use App\Service\LinkLocks;
 use App\Service\Preview\LinkEnricher;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -17,6 +18,7 @@ final readonly class RefreshLinkPreviewHandler
         private LinkRepository $linkRepository,
         private LinkEnricher $enricher,
         private EntityManagerInterface $entityManager,
+        private LinkLocks $locks,
     ) {}
 
     public function __invoke(RefreshLinkPreview $message): void
@@ -26,7 +28,15 @@ final readonly class RefreshLinkPreviewHandler
             return;
         }
 
-        $this->enricher->enrich($link);
-        $this->entityManager->flush();
+        // Sous le verrou du lien et relu : une description posée par l'IA pendant la relance doit être vue par
+        // `applyPreview()`, qui la conserve. L'aperçu est borné à 10 s, l'attente d'un classement concurrent aussi.
+        $lock = $this->locks->acquire($link);
+        try {
+            $this->entityManager->refresh($link);
+            $this->enricher->enrich($link);
+            $this->entityManager->flush();
+        } finally {
+            $lock->release();
+        }
     }
 }

@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_admin_ai_pass_launch') }}" data-turbo-frame="_top" data-test="ai-pass-launch-form">
+    <input type="hidden" name="_token" value="{{ csrf_token('ai-pass-launch') }}">
+    <twig:Button type="submit" size="sm" data-test="ai-pass-launch" class="h-10 gap-1.5 rounded-[10px] px-3.5 py-0 font-semibold">
+        <twig:ux:icon name="tabler:sparkles" class="size-4"/> Lancer un passage
+    </twig:Button>
+</form>

@@ -1,0 +1,21 @@
+mcp:
+    servers:
+        radar:
+            name: Radar
+            version: 1.0.0
+            description: Curation des liens de Radar par l'IA de l'admin permanent.
+            registry: 'App\Mcp\'
+            http:
+                path: /mcp
+                allowed_hosts: ['localhost', 'radar.wip']
+            # Claude Code appelle ses outils en parallèle : chaque écriture réécrit le journal du passage (JSON),
+            # et le plafond de fusions se lit avant d'écrire. Les requêtes d'une même session passent une à une.
+            session:
+                lock: true
+
+when@prod:
+    mcp:
+        servers:
+            radar:
+                http:
+                    allowed_hosts: ['radar.mustiere.fr']

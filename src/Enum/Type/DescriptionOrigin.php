@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Enum\Type;
 
-/** D'où vient la description d'un lien. Seule `Page` est produite aujourd'hui ; les deux autres attendent leur story. */
+/** D'où vient la description d'un lien. `Page` et `Ai` sont produites aujourd'hui ; `Manual` attend sa story. */
 enum DescriptionOrigin: string
 {
     case Page = 'page';

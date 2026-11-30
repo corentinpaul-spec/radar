@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Passage IA du {{ pass.startedAt|date('d/m/Y', 'Europe/Paris') }} · Radar{% endblock %}
+
+{% block body %}
+    <div class="mx-auto flex max-w-3xl flex-col gap-6">
+        {% include 'admin/_tabs.html.twig' %}
+
+        <div class="flex flex-col gap-2">
+            <a href="{{ path('app_admin_ai_pass_index') }}" class="inline-flex items-center gap-1 self-start text-sm font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white" data-test="ai-pass-back">
+                <twig:ux:icon name="tabler:arrow-left" class="size-4"/> Tous les passages
+            </a>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="font-display text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    Passage du <time datetime="{{ pass.startedAt|date('c') }}">{{ pass.startedAt|date('d/m/Y à H:i', 'Europe/Paris') }}</time>
+                </h1>
+                {% include 'admin_ai_pass/_status.html.twig' %}
+            </div>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                <span data-test="ai-pass-trigger">{{ pass.trigger.label }}</span>
+                {% if pass.finishedAt %}· clos à <time datetime="{{ pass.finishedAt|date('c') }}">{{ pass.finishedAt|date('H:i', 'Europe/Paris') }}</time>{% endif %}
+            </p>
+            {% include 'admin_ai_pass/_counts.html.twig' %}
+        </div>
+
+        <ol class="divide-y divide-gray-100 overflow-hidden rounded-[20px] bg-white ring-1 ring-gray-200/70 dark:divide-gray-800 dark:bg-gray-900 dark:ring-gray-800" data-test="ai-pass-entries">
+            {% for entry in pass.entries %}
+                {% set type = enum('App\\Enum\\Type\\AiPassEntryType').from(entry.type) %}
+                <li class="flex flex-col gap-1 px-4.5 py-3.5 text-sm" data-test="ai-pass-entry" data-entry-type="{{ entry.type }}">
+                    <p class="flex flex-wrap items-baseline gap-x-2">
+                        <span class="text-xs font-semibold {{ entry.type in ['failure'] ? 'text-rose-700 dark:text-rose-300' : 'text-gray-500 dark:text-gray-400' }}">{{ type.label }}</span>
+                        <span class="font-semibold text-gray-900 dark:text-white" data-test="ai-pass-entry-label">{{ entry.label }}</span>
+                    </p>
+                    {% if entry.detail %}
+                        <p class="text-gray-600 dark:text-gray-400" data-test="ai-pass-entry-detail">{{ entry.detail }}</p>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li class="px-4.5 py-4 text-sm text-gray-500 dark:text-gray-400">Aucune opération : aucun lien n'attendait l'IA.</li>
+            {% endfor %}
+        </ol>
+    </div>
+{% endblock %}

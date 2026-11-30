@@ -1,0 +1,57 @@
+{
+  "version": 3,
+  "title": "L'IA classe les liens « à classer », décrit ceux qui n'ont pas de description et garde les catégories cohérentes",
+  "created": "2026-11-29",
+  "updated": "2026-11-30",
+  "tags": [
+    "ia",
+    "classement"
+  ],
+  "backlog": "classement-ia",
+  "changelog": [
+    {
+      "date": "2026-11-29",
+      "type": "Création",
+      "description": "Pitch initial rédigé après deux éditions de la vision levant le refus de l'IA."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Planification",
+      "description": "Plan technique validé : Symfony AI (Ollama en dev, Anthropic en prod), un appel par passage, journal des passages, accès MCP HTTP depuis Claude Code ajouté au pitch."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Implémentation",
+      "description": "9 étapes livrées (Symfony AI 0.15 Ollama/Anthropic, AiPass et marqueur, fusion, curation, passage planifié et manuel, journal admin et badges, MCP HTTP par jeton, E2E). QA : Mago zéro finding, 612 tests PHPUnit verts, E2E vert sauf RichCardTest, lié aux données de dev. Écarts : (1) AiCurator découpé en AiPassJournal, AiLinkCurator, AiCategoryCurator et AiLinkProposal, et le runner en AiPassRunner, AiLinkPass et AiTaxonomyPass, pour les seuils de Mago ; (2) RadarCurationTools découpé en PassTools, ReadTools, WriteTools et McpPasses, même raison ; (3) requêtes de l'IA dans un AiLinkRepository dédié, comme AdminLinkRepository ; (4) mago.toml exclut src/Entity/ de too-many-methods, comme de too-many-properties ; (5) pas de validation des DTO par élément : AiLinkProposal et les curateurs contrôlent, et les contraintes ne décrivent que le schéma, car le ValidatorSubscriber du bundle rejetterait toute la réponse ; (6) ajout de nyholm/psr7 (implémentation PSR-7 requise par le contrôleur MCP) et de dragonmantank/cron-expression (RecurringMessage::cron) ; (7) clients HTTP dédiés avec un délai long (Ollama 600 s, Anthropic 180 s), un passage de 30 liens dépassant 60 s ; (8) un passage Radar resté en cours plus d'une heure est clos en échec au lieu de bloquer les suivants ; (9) dossier de verrous propre au test, sinon un passage de dev bloquait les tests ; (10) CategoryResolver::find(), LinkAlreadyDescribedException et Source::replaceCategory() ajoutés ; (11) E2E limité à l'accès au bouton et au journal, car l'E2E tourne sur le serveur de dev avec le vrai Ollama, et le lancement est couvert en fonctionnel ; (12) sortie structurée native sur les deux bridges, sans repli ; (13) endpoint Ollama obligatoire, null devenant une base_uri vide. Risque observé : en dev, qwen3:8b a fusionné Architecture puis Agents dans IA ; une garde sur les fusions reste à trancher."
+    },
+    {
+      "date": "2026-11-29",
+      "type": "Implémentation",
+      "description": "Garde sur les fusions décidée après l'essai sur Ollama (Architecture puis Agents fusionnés dans IA) : au plus trois fusions par passage, de Radar comme de Claude Code ; les suivantes sont ignorées et notées au journal, et la consigne de l'IA l'annonce. Règle 18 du pitch complétée."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Review",
+      "description": "Ouverture : CORRECTIONS REQUISES — 0 bloquant, 2 importants ([ROBUSTESSE] écritures MCP concurrentes sur un même passage, [BUG] catégorie créée hors verrou), 11 mineurs."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Review",
+      "description": "Fin de passe : PRÊT À COMMITER — 2 importants et 11 mineurs corrigés : [ROBUSTESSE] écritures MCP concurrentes (verrou de session), [BUG] catégorie créée hors verrou, [ROBUSTESSE] passage tué bloquant 1 h, [ROBUSTESSE] exception de la mise en cohérence, [BUG] lien classé jamais annoncé, [ROBUSTESSE] double lancement (statut « En attente »), [ARCHI] plafond de fusions sur 24 h tous passages, [ROBUSTESSE] verrou « catégories » fusion/classement, [ROBUSTESSE] date de dernière tentative (ai_attempted_at), [PERF] préchargement des catégories et résolution groupée, [ROBUSTESSE] relance d'aperçu sous verrou, [TEST] renommage sans annonce, [DOC] délai d'interruption. Règles 3, 18 et 22 du pitch mises à jour ; migrations fusionnées en une seule."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Sync",
+      "description": "10 écarts réalignés (plan.md, règles 3, 18 et 22 du pitch), 20/20 critères d'acceptation et 9/10 critères de sortie cochés, 5 dettes ouvertes dont 1 critique ; stack.md enrichi, C3.8 du backlog éditée."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Livraison",
+      "description": "L'IA classe les liens à classer, décrit ceux sans description et garde les catégories cohérentes, avec journal admin et accès MCP depuis Claude Code."
+    }
+  ],
+  "delivery": {
+    "date": "2026-11-30",
+    "release": null
+  }
+}

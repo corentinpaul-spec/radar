@@ -1,0 +1,14 @@
+{% set counts = [] %}
+{% for type in entryTypes %}
+    {% set count = pass.countEntries(type) %}
+    {% if count > 0 %}
+        {% set counts = counts|merge([{type: type, count: count}]) %}
+    {% endif %}
+{% endfor %}
+<p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400" data-test="ai-pass-counts">
+    {% for item in counts %}
+        <span data-test="ai-pass-count-{{ item.type.value }}"><span class="font-semibold text-gray-700 dark:text-gray-300">{{ item.count }}</span> × {{ item.type.label|lower }}</span>
+    {% else %}
+        <span>Aucune opération.</span>
+    {% endfor %}
+</p>
