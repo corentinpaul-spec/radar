@@ -76,6 +76,11 @@
                             <twig:ux:icon name="tabler:puzzle" class="size-4"/> Extension navigateur
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ path('app_mcp_help') }}" data-test="mcp-help-link" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-white">
+                            <twig:ux:icon name="tabler:plug-connected" class="size-4"/> Accès MCP
+                        </a>
+                    </li>
                     {# Masquée dans l'app installée ; invite native du navigateur quand il en fournit une, page d'aide sinon #}
                     <li data-controller="pwa-install">
                         <a href="{{ path('app_install') }}" data-action="pwa-install#install" data-test="install-app-link" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-white">

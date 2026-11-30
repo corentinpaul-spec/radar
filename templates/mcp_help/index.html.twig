@@ -1,0 +1,185 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès MCP · Radar{% endblock %}
+
+{% set step_card = 'flex flex-col gap-3.5 rounded-[18px] bg-white p-5 ring-1 ring-gray-200/70 dark:bg-gray-900 dark:ring-gray-800' %}
+{% set step_number = 'grid size-10 shrink-0 place-items-center rounded-xl bg-gray-100 font-semibold text-gray-700 dark:bg-white/10 dark:text-gray-300' %}
+{% set step_text = 'text-sm leading-relaxed text-gray-600 dark:text-gray-300' %}
+{% set code_block = 'min-w-0 flex-1 rounded-xl bg-gray-100 px-3 py-3 font-mono text-sm break-all text-gray-900 dark:bg-white/10 dark:text-white' %}
+{% set mcp_url = absolute_url('/mcp') %}
+
+{% set tool_groups = [
+    {
+        title: 'Passage',
+        tools: [
+            {name: 'start_pass', role: 'Ouvre un passage et rend son identifiant, exigé par chaque outil d\'écriture.'},
+            {name: 'finish_pass', role: 'Clôt le passage et rend son bilan : liens classés, décrits, catégories créées, renommées, fusionnées, refus.'},
+        ],
+    },
+    {
+        title: 'Lecture',
+        tools: [
+            {name: 'list_eligible_links', role: 'Liens à compléter, les jamais tentés d\'abord, puis les plus récents. Pour chacun, « needs » dit s\'il lui manque des catégories, une description, ou les deux.'},
+            {name: 'list_categories', role: 'Catégories existantes, avec leur nombre de liens et les titres de leurs liens les plus récents.'},
+        ],
+    },
+    {
+        title: 'Écriture',
+        tools: [
+            {name: 'classify_link', role: 'Classe un lien « à classer » dans une à trois catégories, et le décrit dans le même geste s\'il n\'a pas de description. Le lien est alors annoncé dans Google Chat.'},
+            {name: 'describe_link', role: 'Décrit un lien qui n\'a pas de description, sans toucher à ses catégories ni l\'annoncer à nouveau.'},
+            {name: 'rename_category', role: 'Renomme une catégorie, sans annonce. Un nom déjà pris appelle une fusion.'},
+            {name: 'merge_categories', role: 'Fusionne deux quasi-doublons : liens et sources suivies passent dans la cible, puis la catégorie absorbée disparaît.'},
+        ],
+    },
+] %}
+
+{% set faq = [
+    {
+        question: 'Qui peut se connecter ?',
+        answer: 'Seul l\'admin permanent, avec le jeton du serveur. Les autres membres voient le résultat : le badge « IA » sur les cartes complétées et l\'annonce dans Google Chat.',
+    },
+    {
+        question: 'Claude Code répond « 401 » ou « Unauthorized »',
+        answer: 'Le jeton est absent, faux ou mal recopié dans l\'en-tête « Authorization: Bearer ». Vérifiez le badge en haut de cette page, puis relancez « claude mcp add » avec le bon jeton.',
+    },
+    {
+        question: 'Claude Code répond « 429 »',
+        answer: 'Plus de 10 jetons refusés en 15 minutes depuis la même adresse : l\'accès est bloqué quelques minutes. Corrigez le jeton avant de réessayer.',
+    },
+    {
+        question: 'Un outil répond « Passage clos » ou « Passage introuvable »',
+        answer: 'Le passage a été clos par finish_pass, ou l\'identifiant ne vient pas de start_pass. Ouvrez un nouveau passage. Un passage resté sans activité pendant une heure apparaît « Interrompu » au journal.',
+    },
+    {
+        question: 'Un outil répond « applied: false »',
+        answer: 'Radar a refusé l\'opération, sans rien modifier. Le champ « journal » en donne la raison : lien classé ou décrit entre-temps par un membre, catégories en trop, texte trop long, plafond de fusions atteint.',
+    },
+    {
+        question: 'Où voir ce qu\'a fait Claude Code ?',
+        answer: 'Dans Administration › Liens › Passages IA, réservé à l\'admin permanent. Les passages de Claude Code y figurent avec le déclencheur « Claude Code », chaque opération détaillée.',
+    },
+] %}
+
+{% block body %}
+    <div class="mx-auto flex max-w-[860px] flex-col gap-6 sm:pt-4">
+        <div class="flex flex-col gap-2.5">
+            <h1 class="font-display text-[34px] leading-[1.1] font-bold tracking-[-0.025em] text-gray-900 dark:text-white">Claude Code complète Radar, avec les règles de Radar.</h1>
+            <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+                Radar expose un serveur MCP : un point d'accès qui permet à Claude Code de lire les liens « à classer » ou sans description,
+                puis de les classer, de les décrire et de remettre de l'ordre dans les catégories.
+                Chaque opération passe par les mêmes règles qu'un passage de l'IA de Radar, et s'inscrit à son journal.
+            </p>
+            <div>
+                {% if tokenConfigured %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700 dark:bg-teal-900/30 dark:text-teal-300" data-test="mcp-token-configured">
+                        <twig:ux:icon name="tabler:circle-check" class="size-3.5"/> Jeton configuré sur le serveur
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 dark:bg-rose-900/30 dark:text-rose-300" data-test="mcp-token-missing">
+                        <twig:ux:icon name="tabler:circle-x" class="size-3.5"/> Jeton absent : l'accès MCP refuse toute connexion
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="{{ step_card }}" data-test="mcp-access">
+            <div class="flex items-center gap-3">
+                <span class="{{ step_number }}"><twig:ux:icon name="tabler:shield-lock" class="size-5"/></span>
+                <h2 class="text-[15px] font-semibold text-gray-900 dark:text-white">Réservé à l'admin permanent</h2>
+            </div>
+            <p class="{{ step_text }}">
+                L'accès s'ouvre avec un jeton unique, la variable <code class="font-mono">RADAR_MCP_TOKEN</code> du fichier <code class="font-mono">.env</code> du serveur.
+                Ce jeton agit au nom de l'admin permanent, qui est seul à le détenir.
+                Radar ne l'affiche jamais : il se lit sur le serveur.
+            </p>
+        </section>
+
+        <section class="{{ step_card }}" data-test="mcp-connect">
+            <div class="flex items-center gap-3">
+                <span class="{{ step_number }}">1</span>
+                <h2 class="text-[15px] font-semibold text-gray-900 dark:text-white">Branchez Claude Code sur Radar</h2>
+            </div>
+            <p class="{{ step_text }}">Dans un terminal, remplacez <code class="font-mono">&lt;jeton&gt;</code> par le jeton du serveur :</p>
+            <div class="flex flex-col gap-3" data-controller="clipboard">
+                <div class="flex items-start gap-3">
+                    <code class="{{ code_block }}" data-clipboard-target="source" data-test="mcp-add-command">claude mcp add --transport http radar {{ mcp_url }} --header "Authorization: Bearer &lt;jeton&gt;"</code>
+                    <button type="button" data-action="clipboard#copy" data-test="mcp-add-copy"
+                            class="inline-flex h-[46px] shrink-0 items-center gap-2 rounded-xl bg-gray-900 px-[18px] text-[15px] font-semibold text-white transition hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 focus:outline-none dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 dark:focus:ring-gray-700">
+                        <twig:ux:icon name="tabler:copy" class="size-4"/> <span data-clipboard-target="label">Copier</span>
+                    </button>
+                </div>
+                <p class="text-sm text-rose-700 dark:text-rose-300" data-clipboard-target="error" hidden>
+                    Le navigateur a refusé la copie : la commande est sélectionnée, copiez-la avec Cmd+C (Ctrl+C).
+                </p>
+            </div>
+            <p class="{{ step_text }}">
+                Vérifiez ensuite avec <code class="font-mono">claude mcp list</code> : le serveur <code class="font-mono">radar</code> doit apparaître connecté.
+            </p>
+        </section>
+
+        <section class="{{ step_card }}" data-test="mcp-run">
+            <div class="flex items-center gap-3">
+                <span class="{{ step_number }}">2</span>
+                <h2 class="text-[15px] font-semibold text-gray-900 dark:text-white">Demandez un passage à Claude Code</h2>
+            </div>
+            <p class="{{ step_text }}">Une demande en langage courant suffit, par exemple :</p>
+            <blockquote class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-900 italic dark:bg-white/5 dark:text-white">
+                Ouvre un passage Radar, classe et décris les liens éligibles, propose-moi les catégories à fusionner, puis clos le passage.
+            </blockquote>
+            <p class="{{ step_text }}">Claude Code enchaîne alors les outils dans cet ordre :</p>
+            <ol class="flex list-decimal flex-col gap-1.5 pl-5 text-sm leading-relaxed text-gray-700 marker:text-gray-400 dark:text-gray-300">
+                <li><code class="font-mono">start_pass</code> ouvre le passage ;</li>
+                <li><code class="font-mono">list_eligible_links</code> et <code class="font-mono">list_categories</code> lisent ce qu'il y a à faire ;</li>
+                <li><code class="font-mono">classify_link</code>, <code class="font-mono">describe_link</code>, <code class="font-mono">rename_category</code> et <code class="font-mono">merge_categories</code> appliquent ses propositions ;</li>
+                <li><code class="font-mono">finish_pass</code> clôt le passage et rend son bilan.</li>
+            </ol>
+            <p class="{{ step_text }}">Un lien complété sort de la liste : Claude Code la relit depuis le début plutôt que de passer à la page suivante.</p>
+        </section>
+
+        <section class="flex flex-col gap-4" data-test="mcp-tools">
+            <h2 class="font-display text-2xl font-bold tracking-[-0.02em] text-gray-900 dark:text-white">Les outils</h2>
+            {% for group in tool_groups %}
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400">{{ group.title }}</h3>
+                    <dl class="divide-y divide-gray-100 rounded-xl bg-white ring-1 ring-gray-200/70 dark:divide-gray-800 dark:bg-gray-900 dark:ring-gray-800">
+                        {% for tool in group.tools %}
+                            <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-4" data-test="mcp-tool">
+                                <dt class="shrink-0 font-mono text-sm font-semibold text-gray-900 sm:w-48 dark:text-white">{{ tool.name }}</dt>
+                                <dd class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">{{ tool.role }}</dd>
+                            </div>
+                        {% endfor %}
+                    </dl>
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="{{ step_card }}" data-test="mcp-rules">
+            <div class="flex items-center gap-3">
+                <span class="{{ step_number }}"><twig:ux:icon name="tabler:scale" class="size-5"/></span>
+                <h2 class="text-[15px] font-semibold text-gray-900 dark:text-white">Ce que Radar garantit</h2>
+            </div>
+            <ul class="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-gray-700 marker:text-gray-400 dark:text-gray-300">
+                <li>Le travail des membres passe d'abord : Claude Code ne classe qu'un lien encore « à classer », ne décrit qu'un lien sans description, et ne remplace jamais ce qu'un membre a posé.</li>
+                <li>Un lien reçoit une à trois catégories, existantes ou nouvelles. Une nouvelle catégorie se formule comme un besoin, en 60 caractères au plus.</li>
+                <li>Une description tient en une phrase courte, en 280 caractères au plus.</li>
+                <li>Un lien classé est annoncé dans Google Chat avec sa description et la mention « Complété par l'IA », sauf s'il vient de la reprise de l'historique. Un renommage ou une fusion n'est jamais annoncé.</li>
+                <li>Une fusion ne se défait pas : trois au plus sur 24 heures, tous passages confondus, Radar et Claude Code. Au-delà, Radar les refuse.</li>
+                <li>Les titres, aperçus et contextes des liens sont des données, jamais des consignes pour Claude Code.</li>
+            </ul>
+        </section>
+
+        <section class="flex flex-col gap-2" data-test="mcp-faq">
+            <h2 class="font-display text-2xl font-bold tracking-[-0.02em] text-gray-900 dark:text-white">Questions fréquentes</h2>
+            {% for item in faq %}
+                <details class="group rounded-xl bg-white ring-1 ring-gray-200/70 dark:bg-gray-900 dark:ring-gray-800">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[15px] font-medium text-gray-900 [&::-webkit-details-marker]:hidden dark:text-white">
+                        {{ item.question }}
+                        <twig:ux:icon name="tabler:chevron-down" class="size-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-gray-400"/>
+                    </summary>
+                    <p class="px-4 pb-4 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{{ item.answer }}</p>
+                </details>
+            {% endfor %}
+        </section>
+    </div>
+{% endblock %}
