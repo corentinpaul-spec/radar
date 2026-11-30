@@ -10,6 +10,18 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-30 — L'IA relit le stock de liens
+
+### ✨ Fonctionnel
+- **Relecture du stock par Claude Code** — l'admin permanent peut relire tous les liens depuis le MCP (catégories, description et son origine), reclasser un lien déjà classé, réécrire une description posée par l'IA et supprimer une catégorie vide. Aucune de ces opérations n'envoie d'annonce : un lien déjà annoncé ne l'est jamais deux fois.
+- **Descriptions protégées** — une description venue de la page ou d'un membre n'est jamais réécrite ; seule celle de l'IA peut l'être, et l'ancienne reste au journal.
+- **Journal et page d'aide à jour** — les passages affichent les liens reclassés, descriptions réécrites et catégories supprimées. La page « Accès MCP » liste les 12 outils.
+
+### 🔧 Technique
+- **4 nouveaux outils MCP** — `list_links`, `reclassify_link`, `redescribe_link`, `delete_category`, portés par `ReviewTools` et les services `AiLinkReviser` et `LinkReviser` (relecture sous le verrou du lien).
+- **Suppression de catégorie** — `CategoryManager::remove()`, vérifiée sous le verrou `categories`.
+- **Journal des passages** — trois nouveaux types d'entrée : lien reclassé, description réécrite, catégorie supprimée.
+
 ## [1.7.0] - 2026-11-30 — L'IA classe et décrit les liens
 
 ### ✨ Fonctionnel
@@ -277,7 +289,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/gabrielmustiere/radar/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/gabrielmustiere/radar/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/gabrielmustiere/radar/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/gabrielmustiere/radar/compare/v1.5.0...v1.5.1
