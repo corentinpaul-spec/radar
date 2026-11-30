@@ -2,7 +2,7 @@
   "version": 3,
   "title": "Donner à l'admin permanent une vue d'administration des liens et lui réserver la gestion des comptes",
   "created": "2026-11-29",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "tags": [
     "admin",
     "liens",
@@ -50,10 +50,15 @@
       "date": "2026-11-29",
       "type": "Livraison",
       "description": "Vue d'administration des liens (filtres, tri, suppression multiple) et gestion des comptes réservées à l'admin permanent."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Release",
+      "description": "Publiée dans v1.7.0 — L'IA classe et décrit les liens."
     }
   ],
   "delivery": {
     "date": "2026-11-29",
-    "release": null
+    "release": "v1.7.0"
   }
 }

@@ -10,6 +10,20 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-30 — L'IA classe et décrit les liens
+
+### ✨ Fonctionnel
+- **Classement et description par l'IA** — les liens « à classer » ou sans description sont complétés automatiquement à 11 h et 16 h les jours ouvrés : catégories (une à trois), description courte, puis annonce dans Google Chat avec la mention « Complété par l'IA ». Ce qu'un membre a posé n'est jamais remplacé.
+- **Catégories remises en ordre** — l'IA peut renommer des catégories et fusionner des doublons, sans annonce. Les fusions sont plafonnées à 3 par 24 h : une fusion ne se défait pas.
+- **Passages IA** — l'admin permanent lance un passage à la demande depuis la liste des liens et relit le journal de chaque passage (onglet « Passages IA »). Les cartes complétées par l'IA portent un badge « IA ».
+- **Accès MCP pour Claude Code** — l'admin permanent peut brancher Claude Code sur Radar pour classer, décrire et réorganiser les catégories avec les mêmes règles. Une page « Accès MCP » du menu explique la connexion et les outils.
+- **Vue d'administration des liens** — l'admin permanent liste et supprime les liens en masse depuis Administration › Liens.
+
+### 🔧 Technique
+- **IA par Symfony AI** — Ollama en local, Anthropic en production (Haiku pour les liens, Sonnet pour la cohérence), via `ANTHROPIC_API_KEY`, `AI_LINK_MODEL` et `AI_TAXONOMY_MODEL`.
+- **Passages asynchrones** — message `RunAiPass` planifié par le Scheduler et traité par le worker existant ; verrous `ai-pass` et `categories`, nouvelle table `ai_pass` (migration à jouer au déploiement).
+- **Serveur MCP `/mcp`** — protégé par jeton (`RADAR_MCP_TOKEN`), réservé à l'admin permanent, avec limiteur d'échecs.
+
 ## [1.6.0] - 2026-11-29 — Partager depuis l'iPhone
 
 ### ✨ Fonctionnel
@@ -263,7 +277,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/gabrielmustiere/radar/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/gabrielmustiere/radar/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/gabrielmustiere/radar/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/gabrielmustiere/radar/compare/v1.4.0...v1.5.0

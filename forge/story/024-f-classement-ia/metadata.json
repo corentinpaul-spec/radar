@@ -48,10 +48,15 @@
       "date": "2026-11-30",
       "type": "Livraison",
       "description": "L'IA classe les liens à classer, décrit ceux sans description et garde les catégories cohérentes, avec journal admin et accès MCP depuis Claude Code."
+    },
+    {
+      "date": "2026-11-30",
+      "type": "Release",
+      "description": "Publiée dans v1.7.0 — L'IA classe et décrit les liens."
     }
   ],
   "delivery": {
     "date": "2026-11-30",
-    "release": null
+    "release": "v1.7.0"
   }
 }
