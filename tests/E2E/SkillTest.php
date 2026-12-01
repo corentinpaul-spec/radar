@@ -27,10 +27,12 @@ final class SkillTest extends E2ETestCase
         $this->expect($card->locator('[data-test="link-skill"]'))->toBeVisible();
         $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH);
 
+        $this->openFilters();
         $this->page->locator('[data-test="filter-family"][href="/?q=' . self::SEARCH . '&famille=skill"]')->click();
 
         $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH . '&famille=skill');
         $this->expect($this->page->locator('h1'))->toHaveText('Skills IA');
+        $this->closeFilters();
         $this->expect($card)->toHaveCount(1);
 
         $card->locator('[data-test="link-skill-toggle"]')->click();

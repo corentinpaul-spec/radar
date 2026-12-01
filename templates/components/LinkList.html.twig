@@ -10,8 +10,8 @@
 {% set chip = 'filter-chip inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold whitespace-nowrap sm:h-[34px]' %}
 {% set chip_idle = chip ~ ' border-gray-300 bg-white text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:hover:border-gray-500' %}
 {% set chip_active = chip ~ ' border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900' %}
-{% set row = 'flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden' %}
-{% set row_label = 'w-24 shrink-0 text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-gray-400' %}
+{% set row = 'flex flex-wrap items-center gap-1.5' %}
+{% set row_label = 'w-full text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-gray-400' %}
 {% set swatches = {
     youtube: 'bg-rose-600',
     github: 'bg-violet-600',
@@ -25,76 +25,9 @@
 } %}
 {% macro count(value) %}<span class="font-mono text-xs opacity-70" data-test="filter-count">{{ value }}</span>{% endmacro %}
 <div {{ attributes.defaults({class: 'transition-opacity duration-200'}) }} data-loading="delay|addClass(opacity-60)">
-    <section aria-label="Filtres" class="flex flex-col gap-2.5 rounded-2xl bg-white px-4 py-3.5 ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800" data-test="filters">
-        <div class="{{ row }}">
-            <span class="{{ row_label }}">1 · Équipe</span>
-            {% for option in facets.teams %}
-                {% set params = q_params|merge(family_params)|merge(type_params)|merge(unclassified_params)|merge(option.team ? {team: option.team.value} : {}) %}
-                {% set keep_category = category and (option.team is null or category.team is same as(option.team)) %}
-                {% set active = option.team is same as(team) %}
-                <a href="{{ keep_category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
-                   class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
-                   {% if active %}aria-current="true"{% endif %} data-test="filter-team">
-                    <span data-test="filter-label">{{ option.team ? option.team.label : 'Toutes' }}</span> {{ _self.count(option.count) }}
-                </a>
-            {% endfor %}
-        </div>
-        <div class="{{ row }}">
-            <span class="{{ row_label }}">2 · Catégorie</span>
-            {% for option in facets.categories %}
-                {% set params = q_params|merge(team_params)|merge(family_params)|merge(type_params) %}
-                {% set active = option.category ? category and option.category.id == category.id : category is null %}
-                <a href="{{ option.category ? path('app_category_show', params|merge({id: option.category.id})) : path('app_page', params) }}"
-                   class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
-                   {% if active %}aria-current="true"{% endif %} data-test="filter-category">
-                    <span data-test="filter-label">{{ option.category ? option.category.name : 'Toutes' }}</span> {{ _self.count(option.count) }}
-                </a>
-            {% endfor %}
-        </div>
-        <div class="{{ row }}">
-            <span class="{{ row_label }}">3 · Famille</span>
-            {% for option in facets.families %}
-                {% set params = q_params|merge(team_params)|merge(type_params)|merge(unclassified_params)|merge(option.family ? {famille: option.family.value} : {}) %}
-                {% set active = option.family is same as(family) %}
-                <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
-                   class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
-                   {% if active %}aria-current="true"{% endif %} data-test="filter-family">
-                    {% if option.family %}<twig:ux:icon name="{{ family_icons[option.family.value] }}" class="size-3.5"/>{% endif %}
-                    <span data-test="filter-label">{{ option.family ? option.family.label : 'Toutes' }}</span> {{ _self.count(option.count) }}
-                </a>
-            {% endfor %}
-        </div>
-        <div class="{{ row }}">
-            <span class="{{ row_label }}">4 · Type</span>
-            {% for option in facets.types %}
-                {% set params = q_params|merge(team_params)|merge(family_params)|merge(unclassified_params)|merge(option.type ? {type: option.type.value} : {}) %}
-                {% set active = option.type is same as(type) %}
-                <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
-                   class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
-                   {% if active %}aria-current="true"{% endif %} data-test="filter-type">
-                    <span class="size-2.5 rounded-[3px] {{ option.type ? swatches[option.type.value] : 'bg-gray-400' }}"></span>
-                    <span data-test="filter-label">{{ option.type ? option.type.label : 'Tous' }}</span> {{ _self.count(option.count) }}
-                </a>
-            {% endfor %}
-        </div>
-        {# Liens partagés depuis l'iPhone sans catégorie : jamais dans une catégorie, donc absents de sa page #}
-        {% set unclassified_count = facets.unclassified %}
-        {% if unclassified or unclassified_count > 0 %}
-            <div class="{{ row }}">
-                <span class="{{ row_label }}">5 · État</span>
-                <a href="{{ path('app_page', q_params|merge(team_params)|merge(family_params)|merge(type_params)|merge(unclassified ? {} : {'a-classer': 1})) }}"
-                   class="{{ unclassified ? chip_active : chip_idle }}"
-                   {% if unclassified %}aria-current="true"{% endif %} data-test="filter-unclassified">
-                    <twig:ux:icon name="tabler:tag-off" class="size-3.5"/>
-                    <span data-test="filter-label">À classer</span> {{ _self.count(unclassified_count) }}
-                </a>
-            </div>
-        {% endif %}
-    </section>
-
     {# Le titre suit l'entonnoir : « Développement › Symfony › Skills IA › Dépôts GitHub » #}
     {% set path_parts = [team ? team.label, category ? category.name, family ? family.label, type ? type.label, unclassified ? 'À classer']|filter(part => part) %}
-    <div class="mt-6 flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3" data-controller="filter-drawer" data-action="turbo:before-cache@document->filter-drawer#close">
         <h1 class="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{{ path_parts is empty ? 'Tous les liens' : path_parts|join(' › ') }}</h1>
         {% if category and is_granted('RADAR_ADMIN') %}
             <twig:Modal id="category-rename" class="-ml-2">
@@ -116,10 +49,107 @@
         {% endif %}
         <span class="size-1 rounded-full bg-gray-400"></span>
         {% include 'link/_count.html.twig' %}
-        {% if this.filtered %}
-            <a href="{{ path('app_page') }}" data-test="filters-reset"
-               class="ml-auto inline-flex h-8 items-center rounded-lg border border-gray-300 bg-white px-3 text-[13px] font-semibold text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">Réinitialiser</a>
-        {% endif %}
+        <div class="ml-auto flex items-center gap-2">
+            {% if this.filtered %}
+                <a href="{{ path('app_page') }}" data-test="filters-reset"
+                   class="inline-flex h-8 items-center rounded-lg border border-gray-300 bg-white px-3 text-[13px] font-semibold text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white">Réinitialiser</a>
+            {% endif %}
+            {% set active_filters = [team, category, family, type, unclassified]|filter(value => value)|length %}
+            <button type="button" data-action="filter-drawer#open" aria-haspopup="dialog" aria-controls="filters" data-test="filters-open"
+                    class="inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold {{ active_filters ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900' : 'border-gray-300 bg-white text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-white' }}">
+                <twig:ux:icon name="tabler:adjustments-horizontal" class="size-4"/>
+                Filtres{% if active_filters %} <span class="font-mono text-xs opacity-70">· {{ active_filters }}</span>{% endif %}
+            </button>
+        </div>
+        {# Tiroir latéral : les pastilles restent des liens, filter-drawer le rouvre après la navigation #}
+        <dialog id="filters" aria-label="Filtres" data-test="filters" data-filter-drawer-target="dialog"
+                data-action="click->filter-drawer#closeOnBackdrop click->filter-drawer#keepOpen"
+                class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-sm translate-x-full flex-col bg-white p-0 text-gray-900 shadow-2xl ring-1 ring-gray-200 transition duration-[280ms] ease-radar-spring transition-discrete backdrop:bg-gray-950/40 open:flex open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none dark:bg-gray-900 dark:text-gray-200 dark:ring-gray-800">
+            <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+                <h2 class="font-display text-lg font-semibold text-gray-900 dark:text-white">Filtres</h2>
+                <button type="button" data-action="filter-drawer#close" data-test="filters-close" title="Fermer"
+                        class="grid size-8 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white">
+                    <twig:ux:icon name="tabler:x" class="size-4"/>
+                    <span class="sr-only">Fermer</span>
+                </button>
+            </div>
+            <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
+                <div class="{{ row }}">
+                    <span class="{{ row_label }}">1 · Équipe</span>
+                    {% for option in facets.teams %}
+                        {% set params = q_params|merge(family_params)|merge(type_params)|merge(unclassified_params)|merge(option.team ? {team: option.team.value} : {}) %}
+                        {% set keep_category = category and (option.team is null or category.team is same as(option.team)) %}
+                        {% set active = option.team is same as(team) %}
+                        <a href="{{ keep_category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
+                           class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
+                           {% if active %}aria-current="true"{% endif %} data-test="filter-team">
+                            <span data-test="filter-label">{{ option.team ? option.team.label : 'Toutes' }}</span> {{ _self.count(option.count) }}
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="{{ row }}">
+                    <span class="{{ row_label }}">2 · Catégorie</span>
+                    <input type="text" placeholder="Filtrer les catégories" autocomplete="off" data-action="filter-drawer#filterCategories" data-test="filter-category-query"
+                           class="mb-1 h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:ring-0 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+                    {# Les plus fournies d'abord, « Toutes » en tête ; à égalité l'ordre alphabétique du dépôt reste #}
+                    {% for option in facets.categories|slice(0, 1)|merge(facets.categories|slice(1)|sort((a, b) => b.count <=> a.count)) %}
+                        {% set params = q_params|merge(team_params)|merge(family_params)|merge(type_params) %}
+                        {% set active = option.category ? category and option.category.id == category.id : category is null %}
+                        {% if option.count > 0 or active or option.category is null %}
+                            <a href="{{ option.category ? path('app_category_show', params|merge({id: option.category.id})) : path('app_page', params) }}"
+                           class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
+                           {% if active %}aria-current="true"{% endif %} data-test="filter-category"{% if option.category %} data-filter-drawer-target="category"{% endif %}>
+                            <span data-test="filter-label">{{ option.category ? option.category.name : 'Toutes' }}</span> {{ _self.count(option.count) }}
+                        </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="{{ row }}">
+                    <span class="{{ row_label }}">3 · Famille</span>
+                    {% for option in facets.families %}
+                        {% set params = q_params|merge(team_params)|merge(type_params)|merge(unclassified_params)|merge(option.family ? {famille: option.family.value} : {}) %}
+                        {% set active = option.family is same as(family) %}
+                        <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
+                           class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
+                           {% if active %}aria-current="true"{% endif %} data-test="filter-family">
+                            {% if option.family %}<twig:ux:icon name="{{ family_icons[option.family.value] }}" class="size-3.5"/>{% endif %}
+                            <span data-test="filter-label">{{ option.family ? option.family.label : 'Toutes' }}</span> {{ _self.count(option.count) }}
+                        </a>
+                    {% endfor %}
+                </div>
+                <div class="{{ row }}">
+                    <span class="{{ row_label }}">4 · Type</span>
+                    {% for option in facets.types %}
+                        {% set params = q_params|merge(team_params)|merge(family_params)|merge(unclassified_params)|merge(option.type ? {type: option.type.value} : {}) %}
+                        {% set active = option.type is same as(type) %}
+                        <a href="{{ category ? path('app_category_show', params|merge({id: category.id})) : path('app_page', params) }}"
+                           class="{{ active ? chip_active : chip_idle }}{{ option.count == 0 ? ' opacity-40' }}"
+                           {% if active %}aria-current="true"{% endif %} data-test="filter-type">
+                            <span class="size-2.5 rounded-[3px] {{ option.type ? swatches[option.type.value] : 'bg-gray-400' }}"></span>
+                            <span data-test="filter-label">{{ option.type ? option.type.label : 'Tous' }}</span> {{ _self.count(option.count) }}
+                        </a>
+                    {% endfor %}
+                </div>
+                {# Liens partagés depuis l'iPhone sans catégorie : jamais dans une catégorie, donc absents de sa page #}
+                {% set unclassified_count = facets.unclassified %}
+                {% if unclassified or unclassified_count > 0 %}
+                    <div class="{{ row }}">
+                        <span class="{{ row_label }}">5 · État</span>
+                        <a href="{{ path('app_page', q_params|merge(team_params)|merge(family_params)|merge(type_params)|merge(unclassified ? {} : {'a-classer': 1})) }}"
+                           class="{{ unclassified ? chip_active : chip_idle }}"
+                           {% if unclassified %}aria-current="true"{% endif %} data-test="filter-unclassified">
+                            <twig:ux:icon name="tabler:tag-off" class="size-3.5"/>
+                            <span data-test="filter-label">À classer</span> {{ _self.count(unclassified_count) }}
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="border-t border-gray-200 px-5 py-4 dark:border-gray-800">
+                <button type="button" data-action="filter-drawer#close" class="inline-flex h-10 w-full items-center justify-center rounded-xl bg-gray-900 text-sm font-semibold text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900">
+                    Voir {{ links.totalCount }} lien{{ links.totalCount > 1 ? 's' }}
+                </button>
+            </div>
+        </dialog>
     </div>
 
     {% if links.items is empty and not query.empty %}

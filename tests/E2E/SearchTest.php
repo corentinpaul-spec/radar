@@ -47,10 +47,12 @@ final class SearchTest extends E2ETestCase
     public function testTypingFiltersTheCurrentCategory(): void
     {
         $this->logIn();
+        $this->openFilters();
         $item = $this->page->locator('[data-test="filter-category"][href^="/categories/"]:not(.opacity-40)')->first();
         $name = trim((string) $item->locator('[data-test="filter-label"]')->textContent());
         $item->click();
         $this->expect($this->page->locator('h1'))->toHaveText($name);
+        $this->closeFilters();
         $categoryUrl = $this->page->url();
 
         $this->page->locator('[data-test="topbar-search"]')->fill('introuvable');

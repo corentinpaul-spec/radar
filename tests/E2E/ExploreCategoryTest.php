@@ -9,6 +9,7 @@ final class ExploreCategoryTest extends E2ETestCase
     public function testMemberBrowsesCategoryAndOpensOriginalLink(): void
     {
         $this->logIn();
+        $this->openFilters();
 
         $item = $this->page->locator('[data-test="filter-category"][href^="/categories/"]:not(.opacity-40)')->first();
         $name = trim((string) $item->locator('[data-test="filter-label"]')->textContent());
@@ -16,6 +17,7 @@ final class ExploreCategoryTest extends E2ETestCase
 
         $this->expect($this->page->locator('h1'))->toHaveText($name);
         $this->expect($this->page->locator('[data-test="filter-category"][aria-current="true"]'))->toContainText($name);
+        $this->closeFilters();
 
         $open = $this->page->locator('[data-test="link-card"]')->first()->locator('[data-test="link-open"]');
         $destination = substr((string) $open->getAttribute('title'), offset: strlen('Ouvrir '));
@@ -27,10 +29,12 @@ final class ExploreCategoryTest extends E2ETestCase
     public function testAdminRenamesTheCategoryFromItsPage(): void
     {
         $this->logIn();
+        $this->openFilters();
         $item = $this->page->locator('[data-test="filter-category"][href^="/categories/"]:not(.opacity-40)')->first();
         $name = trim((string) $item->locator('[data-test="filter-label"]')->textContent());
         $item->click();
         $this->expect($this->page->locator('h1'))->toHaveText($name);
+        $this->closeFilters();
 
         $this->rename($name . ' renommée');
         $this->expect($this->page->locator('h1'))->toHaveText($name . ' renommée');

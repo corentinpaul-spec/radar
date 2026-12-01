@@ -46,7 +46,28 @@ final class CategoryControllerTest extends LinkWebTestCase
         self::assertSame($expected, $names);
     }
 
-    public function testCategoryWithoutLinkIsGreyedOutInTheFilterBar(): void
+    public function testFilterBarListsBusiestCategoriesFirst(): void
+    {
+        $client = $this->loggedClient();
+        $prefix = 'Volume ' . uniqid() . ' ';
+        $busy = $this->createCategory($prefix . 'b');
+        $this->submit($client, [
+            'url' => 'https://example.com/' . uniqid('vol-'),
+            'categories' => [$this->createCategory($prefix . 'a')],
+        ]);
+        $this->submit($client, ['url' => 'https://example.com/' . uniqid('vol-'), 'categories' => [$busy]]);
+        $this->submit($client, ['url' => 'https://example.com/' . uniqid('vol-'), 'categories' => [$busy]]);
+
+        $crawler = $client->request('GET', '/');
+
+        $names = $crawler
+            ->filter('[data-test="filter-category"] [data-test="filter-label"]')
+            ->reduce(static fn(Crawler $node): bool => str_starts_with($node->text(), $prefix))
+            ->each(static fn(Crawler $node): string => $node->text());
+        self::assertSame([$prefix . 'b', $prefix . 'a'], $names);
+    }
+
+    public function testCategoryWithoutLinkIsHiddenFromTheFilterBar(): void
     {
         $client = $this->loggedClient();
         $name = 'Sans lien ' . uniqid();
@@ -54,9 +75,7 @@ final class CategoryControllerTest extends LinkWebTestCase
 
         $crawler = $client->request('GET', '/');
 
-        $chip = $this->categoryChip($crawler, $name);
-        self::assertSame('0', $chip->filter('[data-test="filter-count"]')->text());
-        self::assertStringContainsString('opacity-40', (string) $chip->attr('class'));
+        self::assertCount(0, $this->categoryChip($crawler, $name));
     }
 
     public function testCategoryPageListsOnlyItsLinksMostRecentFirst(): void

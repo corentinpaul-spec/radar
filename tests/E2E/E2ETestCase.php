@@ -60,6 +60,19 @@ abstract class E2ETestCase extends TestCase
         $this->expect($this->page)->toHaveURL(self::baseUrl() . '/');
     }
 
+    /** Tiroir des filtres : il reste ouvert d'une page à l'autre tant qu'on clique sur ses pastilles. */
+    protected function openFilters(): void
+    {
+        $this->page->locator('[data-test="filters-open"]')->click();
+        $this->expect($this->page->locator('[data-test="filters"]'))->toBeVisible();
+    }
+
+    protected function closeFilters(): void
+    {
+        $this->page->locator('[data-test="filters-close"]')->click();
+        $this->expect($this->page->locator('[data-test="filters"]'))->toBeHidden();
+    }
+
     /** Premier vrai lien du catalogue pas encore dans Radar (la recherche porte aussi sur l'adresse), filtré par début d'adresse. */
     protected function freeRealLink(string $prefix = ''): string
     {

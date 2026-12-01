@@ -15,7 +15,7 @@ final class ClassifyTest extends E2ETestCase
         $this->shareFromIphone($url);
 
         $this->page->goto('/?a-classer=1&q=' . rawurlencode($url));
-        $this->expect($this->page->locator('[data-test="filter-unclassified"][aria-current="true"]'))->toBeVisible();
+        $this->expect($this->page->locator('[data-test="filter-unclassified"][aria-current="true"]'))->toHaveCount(1);
         $card = $this->page->locator('[data-test="link-card"]');
         $this->expect($card)->toHaveCount(1);
         $this->expect($card->locator('[data-test="link-unclassified"]'))->toBeVisible();
