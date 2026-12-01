@@ -10,6 +10,18 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-01 — Filtres en tiroir latéral
+
+### ✨ Fonctionnel
+- **Filtres en tiroir** — la barre de filtres (équipe, catégorie, famille, type, « à classer ») ne prend plus cinq lignes en haut du fil : elle s'ouvre dans un panneau latéral depuis le bouton « Filtres », qui affiche le nombre de filtres actifs. Le panneau reste ouvert d'un filtre à l'autre, avec les compteurs à jour, et se ferme par Échap, la croix, un clic à côté ou « Voir N liens ».
+- **Catégories plus faciles à parcourir** — elles sont triées par nombre de liens, une saisie filtre la liste, et celles sans lien sont masquées (sauf la catégorie active).
+- **Page figée sous une fenêtre** — tant qu'une fenêtre est ouverte (filtres, ajout de lien, renommage de catégorie), la page dessous ne défile plus : une seule barre de défilement reste visible.
+
+### 🔧 Technique
+- **Contrôleur Stimulus `filter-drawer`** — ouverture et réouverture après navigation Turbo du tiroir, filtrage des catégories ; le tiroir est un `<dialog>` natif.
+- **Verrou de défilement global** — une règle CSS `html:has(dialog:modal)` couvre toutes les modales.
+- **Tests E2E** — helpers `openFilters()` / `closeFilters()`, nouveaux tests du tiroir et `ModalScrollLockTest`.
+
 ## [1.9.0] - 2026-11-30 — Familles de liens : flux RSS, skills IA, autres
 
 ### ✨ Fonctionnel
@@ -303,7 +315,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/gabrielmustiere/radar/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/gabrielmustiere/radar/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/gabrielmustiere/radar/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/gabrielmustiere/radar/compare/v1.6.0...v1.7.0
