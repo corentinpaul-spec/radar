@@ -15,6 +15,8 @@ export default class extends Controller {
         this.dialogTarget.style.transition = 'none';
         this.open();
         requestAnimationFrame(() => this.dialogTarget.style.removeProperty('transition'));
+        // Les cartes arrivent posées : l'apparition décalée donnerait l'impression d'un rechargement à chaque filtre.
+        document.getAnimations().filter((animation) => 'radar-card-in' === animation.animationName).forEach((animation) => animation.finish());
     }
 
     open() {
@@ -34,6 +36,9 @@ export default class extends Controller {
     keepOpen(event) {
         if (event.target.closest('a') && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
             sessionStorage.setItem(KEEP_OPEN, '1');
+            // Sans fondu de page pour cette visite (Turbo remet la balise avec la page suivante) :
+            // la transition capturerait la page sans tiroir, fermé par turbo:before-cache, et peindrait <main> par-dessus.
+            document.querySelector('meta[name="view-transition"]')?.remove();
         }
     }
 

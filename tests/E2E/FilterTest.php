@@ -56,6 +56,39 @@ final class FilterTest extends E2ETestCase
         $this->expect($this->page->locator('[data-test="filters"]'))->toBeHidden();
     }
 
+    public function testChainingFiltersKeepsTheDrawerStill(): void
+    {
+        $this->logIn();
+        // Même document d'un bout à l'autre (navigation Turbo) : les compteurs survivent aux pages
+        $this->page->evaluate(<<<'JS'
+            () => {
+                window.viewTransitions = 0;
+                window.loads = 0;
+                const start = document.startViewTransition.bind(document);
+                document.startViewTransition = (update) => { window.viewTransitions++; return start(update); };
+                document.addEventListener('turbo:load', () => window.loads++);
+            }
+            JS);
+        $this->openFilters();
+
+        // Aller puis retour : la seconde visite vise une page déjà dans le cache de Turbo
+        $visits = [
+            ['/?type=github', 'Dépôts GitHub'],
+            ['/',             'Tous les liens'],
+        ];
+        foreach ($visits as $index => [$href, $title]) {
+            $this->page->locator(sprintf('[data-test="filter-type"][href="%s"]', $href))->click();
+            $this->page->waitForFunction(sprintf('window.loads === %d', $index + 1));
+
+            $this->expect($this->page->locator('h1'))->toHaveText($title);
+            $this->expect($this->page->locator('[data-test="filters"]'))->toBeVisible();
+            self::assertFalse($this->page->evaluate(
+                "document.getAnimations().some((animation) => 'radar-card-in' === animation.animationName)",
+            ));
+        }
+        self::assertSame(0, $this->page->evaluate('window.viewTransitions'));
+    }
+
     public function testPhoneUsesTheFloatingAddButton(): void
     {
         $this->logIn();

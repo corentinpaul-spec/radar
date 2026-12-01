@@ -2,6 +2,9 @@
 
 {% block title %}Tous les liens · Radar{% endblock %}
 
+{# Pas d'aperçu depuis le cache Turbo : il rouvrirait le tiroir des filtres puis la vraie page le refermerait #}
+{% block turbo_meta %}<meta name="turbo-cache-control" content="no-preview">{% endblock %}
+
 {% block body %}
     <twig:LinkList :links="links" :q="q" :page="page" :team="team" :type="type" :family="family" :unclassified="unclassified ?: null"/>
 {% endblock %}

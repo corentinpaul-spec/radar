@@ -6,6 +6,7 @@
     {% include 'common/_pwa_head.html.twig' %}
     {# Turbo 8 : fondu du contenu entre deux pages (navigateurs compatibles, mouvement réduit respecté) #}
     <meta name="view-transition" content="same-origin">
+    {% block turbo_meta %}{% endblock %}
     <title>{% block title %}Radar{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
