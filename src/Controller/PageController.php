@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Repository\CategoryRepository;
 use App\Repository\LinkRepository;
 use App\Search\FeedQuery;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,12 +19,18 @@ final class PageController extends AbstractController
 {
     public function __construct(
         private readonly LinkRepository $linkRepository,
+        private readonly CategoryRepository $categoryRepository,
     ) {}
 
     #[Route(path: '/', name: 'app_page')]
     public function index(#[MapQueryString] FeedQuery $query = new FeedQuery()): Response
     {
-        $links = $this->linkRepository->findFiltered($query->filter(), $query->page);
+        $categories = $this->categoryRepository->findByIdsOrderedByName($query->categories);
+        if (\count($categories) !== \count(array_unique($query->categories))) {
+            throw $this->createNotFoundException();
+        }
+
+        $links = $this->linkRepository->findFiltered($query->filter($categories), $query->page);
         if ($links->getPageNumber() > 1 && 0 === $links->count()) {
             throw $this->createNotFoundException();
         }
@@ -32,10 +39,11 @@ final class PageController extends AbstractController
             'links' => $links,
             'q' => $query->q,
             'page' => $query->page,
-            'team' => $query->team,
-            'type' => $query->type,
+            'teams' => $query->team,
+            'categories' => $categories,
+            'types' => $query->type,
             'unclassified' => $query->unclassified,
-            'family' => $query->family,
+            'families' => $query->family,
         ]);
     }
 

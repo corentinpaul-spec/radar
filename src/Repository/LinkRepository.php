@@ -6,8 +6,10 @@ namespace App\Repository;
 
 use App\Entity\Link;
 use App\Entity\LinkOpening;
+use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
 use App\Enum\Type\PreviewStatus;
+use App\Enum\Type\SourceType;
 use App\Enum\Type\Team;
 use App\Search\LinkFilter;
 use App\Search\SearchQuery;
@@ -131,39 +133,52 @@ class LinkRepository extends ServiceEntityRepository
     public function filtered(LinkFilter $filter): QueryBuilder
     {
         $builder = $this->filter($this->createQueryBuilder('l'), $filter->query);
-        if (null !== $filter->category) {
-            $builder->join('l.categories', 'filter', 'WITH', 'filter = :category')->setParameter(
-                'category',
-                $filter->category,
-            );
-        }
-
-        if (null !== $filter->team) {
-            $teamMatch = $this
+        // Sous-requêtes plutôt que jointures : un lien de deux catégories choisies ne doit pas sortir en double.
+        $categoryMatch = fn(string $alias, string $condition): string => sprintf(
+            'EXISTS(%s)',
+            $this
                 ->getEntityManager()
                 ->createQueryBuilder()
                 ->select('1')
-                ->from(Link::class, 'lt')
-                ->join('lt.categories', 'ct')
-                ->where('lt = l AND ct.team = :team')
-                ->getDQL();
-            $builder->andWhere(sprintf('EXISTS(%s)', $teamMatch))->setParameter('team', $filter->team);
+                ->from(Link::class, 'l' . $alias)
+                ->join('l' . $alias . '.categories', $alias)
+                ->where(sprintf('l%s = l AND %s', $alias, $condition))
+                ->getDQL(),
+        );
+        if ([] !== $filter->categories) {
+            $builder->andWhere($categoryMatch('cc', condition: 'cc IN (:categories)'))->setParameter(
+                'categories',
+                $filter->categories,
+            );
+        }
+
+        if ([] !== $filter->teams) {
+            $builder->andWhere($categoryMatch('ct', condition: 'ct.team IN (:teams)'))->setParameter(
+                'teams',
+                $filter->teams,
+            );
         }
 
         if ($filter->unclassified) {
             $builder->andWhere('l.categories IS EMPTY');
         }
 
-        if (null !== $filter->type) {
-            $builder->andWhere('l.sourceType = :sourceType')->setParameter('sourceType', $filter->type->sourceType());
+        if ([] !== $filter->types) {
+            $builder->andWhere('l.sourceType IN (:sourceTypes)')->setParameter('sourceTypes', array_map(
+                static fn(FeedType $type): SourceType => $type->sourceType(),
+                $filter->types,
+            ));
         }
 
-        match ($filter->family) {
-            LinkFamily::Rss => $builder->andWhere('l.source IS NOT NULL'),
-            LinkFamily::Skill => $builder->andWhere('l.skill = true'),
-            LinkFamily::Other => $builder->andWhere('l.source IS NULL AND l.skill = false'),
-            null => $builder,
-        };
+        if ([] !== $filter->families) {
+            $builder->andWhere($builder->expr()->orX(...array_map(static fn(LinkFamily $family): string => match (
+                $family
+            ) {
+                LinkFamily::Rss => 'l.source IS NOT NULL',
+                LinkFamily::Skill => 'l.skill = true',
+                LinkFamily::Other => 'l.source IS NULL AND l.skill = false',
+            }, $filter->families)));
+        }
 
         return $builder;
     }

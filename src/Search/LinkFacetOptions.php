@@ -34,12 +34,12 @@ final readonly class LinkFacetOptions
     public function build(LinkFilter $filter): array
     {
         return [
-            'teams' => $this->teams($filter->withoutTeam()),
-            'categories' => $this->categories($filter->withoutCategory(), $filter->team),
-            'families' => $this->families($filter->withFamily(null)),
-            'types' => $this->types($filter->withoutType()),
-            // Un lien à classer n'a pas de catégorie : la pastille n'a pas de sens sur la page d'une catégorie.
-            'unclassified' => null === $filter->category
+            'teams' => $this->teams($filter->withoutTeams()),
+            'categories' => $this->categories($filter->withoutCategories(), $filter->teams),
+            'families' => $this->families($filter->withFamilies([])),
+            'types' => $this->types($filter->withoutTypes()),
+            // Un lien à classer n'a pas de catégorie : la pastille n'a pas de sens une fois des catégories choisies.
+            'unclassified' => [] === $filter->categories
                 ? $this->facetRepository->countMatching($filter->onlyUnclassified())
                 : 0,
         ];
@@ -59,18 +59,23 @@ final readonly class LinkFacetOptions
     }
 
     /**
-     * Catégories de l'équipe filtrée (toutes sans équipe), dans l'ordre alphabétique français :
+     * Catégories des équipes filtrées (toutes sans équipe), dans l'ordre alphabétique français :
      * SQLite trie à l'octet (majuscules avant minuscules, accents après « z », « 10 » avant « 2 »).
+     *
+     * @param list<Team> $teams
      *
      * @return list<array{category: ?Category, count: int}>
      */
-    private function categories(LinkFilter $filter, ?Team $team): array
+    private function categories(LinkFilter $filter, array $teams): array
     {
         $counts = $this->facetRepository->countByCategory($filter);
 
         $categories = array_values(array_filter(
             $this->categoryRepository->findAllOrderedByName(),
-            static fn(Category $category): bool => null === $team || $category->getTeam() === $team,
+            static fn(Category $category): bool => (
+                [] === $teams
+                || \in_array($category->getTeam(), $teams, strict: true)
+            ),
         ));
         $collator = new \Collator('fr_FR');
         $collator->setAttribute(\Collator::NUMERIC_COLLATION, \Collator::ON);

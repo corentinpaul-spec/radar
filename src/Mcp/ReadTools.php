@@ -80,11 +80,11 @@ final readonly class ReadTools
     ): array {
         $filter = new LinkFilter(
             SearchQuery::fromString($query),
-            null === $team ? null : Team::tryFrom($team) ?? throw self::unknown('Équipe', $team),
-            null === $categoryId ? null : $this->category($categoryId),
-            null === $type ? null : FeedType::tryFrom($type) ?? throw self::unknown('Type', $type),
+            null === $team ? [] : [Team::tryFrom($team) ?? throw self::unknown('Équipe', $team)],
+            null === $categoryId ? [] : [$this->category($categoryId)],
+            null === $type ? [] : [FeedType::tryFrom($type) ?? throw self::unknown('Type', $type)],
             $unclassified,
-            null === $family ? null : LinkFamily::tryFrom($family) ?? throw self::unknown('Famille', $family),
+            null === $family ? [] : [LinkFamily::tryFrom($family) ?? throw self::unknown('Famille', $family)],
         );
         $links = $this->linkRepository->findFilteredPage(
             $filter,

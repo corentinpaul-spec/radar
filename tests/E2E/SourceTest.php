@@ -84,7 +84,7 @@ final class SourceTest extends E2ETestCase
     {
         $this->logIn();
 
-        $this->page->goto('/?q=' . rawurlencode('LLM Voice'));
+        $this->page->goto('/?famille%5B0%5D=rss&q=' . rawurlencode('LLM Voice'));
 
         $card = $this->page->locator('[data-test="link-card"]')->first();
         $this->expect($card->locator('[data-test="link-source-name"]'))->toHaveText('Martin Fowler');

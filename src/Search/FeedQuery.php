@@ -11,7 +11,10 @@ use App\Enum\Type\Team;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/** Paramètres d'URL du fil et de la page d'une catégorie ; une valeur inconnue donne un 404 (`#[MapQueryString]`). */
+/**
+ * Paramètres d'URL du fil et de la page d'une catégorie ; une valeur inconnue donne un 404 (`#[MapQueryString]`).
+ * Les filtres prennent plusieurs valeurs (`type[]=youtube&type[]=article`).
+ */
 final class FeedQuery
 {
     public string $q = '';
@@ -19,25 +22,33 @@ final class FeedQuery
     #[Assert\Positive]
     public int $page = 1;
 
-    public ?Team $team = null;
+    /** @var list<Team> */
+    public array $team = [];
 
-    public ?FeedType $type = null;
+    /** @var list<int|string> identifiants des catégories choisies sur le fil, tels que lus dans l'adresse ; la page d'une catégorie a la sienne dans la route */
+    #[SerializedName('categorie')]
+    public array $categories = [];
+
+    /** @var list<FeedType> */
+    public array $type = [];
 
     #[SerializedName('a-classer')]
     public bool $unclassified = false;
 
+    /** @var list<LinkFamily> vide : `LinkFamily::byDefault()` */
     #[SerializedName('famille')]
-    public ?LinkFamily $family = null;
+    public array $family = [];
 
-    public function filter(?Category $category = null): LinkFilter
+    /** @param list<Category> $categories */
+    public function filter(array $categories): LinkFilter
     {
         return new LinkFilter(
             SearchQuery::fromString($this->q),
             $this->team,
-            $category,
+            $categories,
             $this->type,
             $this->unclassified,
-            $this->family,
+            [] === $this->family ? LinkFamily::byDefault() : $this->family,
         );
     }
 }

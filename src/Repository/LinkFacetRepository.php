@@ -50,7 +50,7 @@ final readonly class LinkFacetRepository
         return $counts;
     }
 
-    /** @return array<int, int> nombre de liens répondant aux filtres par catégorie (id), limité aux catégories de l'équipe filtrée */
+    /** @return array<int, int> nombre de liens répondant aux filtres par catégorie (id), limité aux catégories des équipes filtrées */
     public function countByCategory(LinkFilter $filter): array
     {
         $builder = $this->linkRepository
@@ -58,8 +58,8 @@ final readonly class LinkFacetRepository
             ->select('grouped.id AS id', 'COUNT(DISTINCT l.id) AS linkCount')
             ->join('l.categories', 'grouped')
             ->groupBy('grouped.id');
-        if (null !== $filter->team) {
-            $builder->andWhere('grouped.team = :team');
+        if ([] !== $filter->teams) {
+            $builder->andWhere('grouped.team IN (:teams)');
         }
 
         /** @var list<array{id: int|string, linkCount: int|string}> $rows */
@@ -103,7 +103,7 @@ final readonly class LinkFacetRepository
     {
         $counts = [];
         foreach (LinkFamily::cases() as $family) {
-            $counts[$family->value] = $this->countMatching($filter->withFamily($family));
+            $counts[$family->value] = $this->countMatching($filter->withFamilies([$family]));
         }
 
         return $counts;

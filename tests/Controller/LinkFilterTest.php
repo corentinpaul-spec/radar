@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
-use App\Entity\Category;
 use App\Enum\Type\Team;
-use Doctrine\ORM\EntityManagerInterface;
 
 /** Barre de filtres du fil en entonnoir : Équipe › Catégorie › Type, avec la recherche. */
 final class LinkFilterTest extends LinkWebTestCase
@@ -21,7 +19,7 @@ final class LinkFilterTest extends LinkWebTestCase
             'categories' => [$this->teamCategory($name, Team::Product)],
         ]);
 
-        $crawler = $client->request('GET', '/?team=produit&q=' . $run);
+        $crawler = $client->request('GET', '/?team[]=produit&q=' . $run);
         self::assertSelectorCount(1, '[data-test="link-card"]');
         self::assertContains($name, $this->labels($crawler, 'filter-category'));
         self::assertSelectorTextSame(
@@ -29,7 +27,7 @@ final class LinkFilterTest extends LinkWebTestCase
             'Produit',
         );
 
-        $crawler = $client->request('GET', '/?team=qa&q=' . $run);
+        $crawler = $client->request('GET', '/?team[]=qa&q=' . $run);
         self::assertSelectorNotExists('[data-test="link-card"]');
         self::assertNotContains($name, $this->labels($crawler, 'filter-category'));
     }
@@ -42,7 +40,7 @@ final class LinkFilterTest extends LinkWebTestCase
         $this->submit($client, ['url' => 'https://github.com/acme/' . $run, 'categories' => [$id]]);
         $this->submit($client, ['url' => 'https://example.com/' . $run, 'categories' => [$id]]);
 
-        $crawler = $client->request('GET', sprintf('/categories/%d?type=github', $id));
+        $crawler = $client->request('GET', sprintf('/categories/%d?type[]=github', $id));
 
         self::assertSelectorCount(1, '[data-test="link-card"]');
         self::assertSelectorTextSame('[data-test="link-card"] [data-test="link-type"]', 'Dépôt GitHub');
@@ -77,7 +75,7 @@ final class LinkFilterTest extends LinkWebTestCase
         $name = 'Chemin ' . uniqid();
         $category = $this->teamCategory($name, Team::Product);
 
-        $client->request('GET', sprintf('/categories/%d?team=produit&type=github', $category));
+        $client->request('GET', sprintf('/categories/%d?team[]=produit&type[]=github', $category));
         self::assertSelectorTextSame('h1', 'Produit › ' . $name . ' › Dépôts GitHub');
         self::assertSelectorExists('[data-test="filters-reset"]');
         self::assertSelectorExists('[data-test="filter-empty"]');
@@ -92,34 +90,21 @@ final class LinkFilterTest extends LinkWebTestCase
         $client = $this->loggedClient();
         $category = $this->teamCategory('Bascule ' . uniqid(), Team::Product);
 
-        $crawler = $client->request('GET', sprintf('/categories/%d?type=github', $category));
+        $crawler = $client->request('GET', sprintf('/categories/%d?type[]=github', $category));
 
         self::assertSame(
-            sprintf('/categories/%d?type=github&team=produit', $category),
-            $this->chip($crawler, 'filter-team', 'Produit')->attr('href'),
+            sprintf('/categories/%d?team[0]=produit&type[0]=github', $category),
+            $this->chipHref($crawler, 'filter-team', 'Produit'),
         );
-        self::assertSame('/?type=github&team=qa', $this->chip($crawler, 'filter-team', 'QA')->attr('href'));
+        self::assertSame('/?team[0]=qa&type[0]=github', $this->chipHref($crawler, 'filter-team', 'QA'));
     }
 
     public function testUnknownFilterValueIsNotFound(): void
     {
         $client = $this->loggedClient();
 
-        $client->request('GET', '/?type=podcast');
+        $client->request('GET', '/?type[]=podcast');
 
         self::assertResponseStatusCodeSame(404);
-    }
-
-    private function teamCategory(string $name, Team $team): int
-    {
-        $id = $this->createCategory($name);
-        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $category = $entityManager->find(Category::class, $id);
-        self::assertNotNull($category);
-        $category->setTeam($team);
-        $entityManager->flush();
-
-        return $id;
     }
 }

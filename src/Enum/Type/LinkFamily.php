@@ -19,4 +19,14 @@ enum LinkFamily: string
             self::Other => 'Autres',
         };
     }
+
+    /**
+     * Familles du fil quand l'adresse n'en choisit aucune : tout sauf les flux RSS (une skill d'un flux reste visible).
+     *
+     * @return list<self>
+     */
+    public static function byDefault(): array
+    {
+        return [self::Skill, self::Other];
+    }
 }

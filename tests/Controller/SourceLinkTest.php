@@ -46,7 +46,7 @@ final class SourceLinkTest extends SourceWebTestCase
         self::assertNotNull($message);
         self::assertStringContainsString('Agents · Via le flux Journal ' . $run, $message->getSubject());
 
-        $client->request('GET', '/?q=' . $run);
+        $client->request('GET', '/?famille[]=rss&q=' . $run);
         // La source remplace l'utilisateur système radar dans le pied de carte
         self::assertSelectorTextSame('[data-test="link-card"] [data-test="link-source-name"]', 'Journal ' . $run);
         self::assertSelectorNotExists('[data-test="link-card"] [data-test="link-poster"]');
@@ -161,7 +161,7 @@ final class SourceLinkTest extends SourceWebTestCase
     {
         $client = $this->loggedClient();
 
-        $client->request('GET', '/?q=' . rawurlencode('LLM Voice'));
+        $client->request('GET', '/?famille[]=rss&q=' . rawurlencode('LLM Voice'));
 
         self::assertSelectorTextContains('[data-test="link-card"] [data-test="link-auto"]', 'Martin Fowler');
         self::assertStringContainsString(

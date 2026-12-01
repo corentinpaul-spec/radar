@@ -10,6 +10,7 @@ use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
 use App\Enum\Type\Team;
 use App\Repository\LinkRepository;
+use App\Search\FeedSelection;
 use App\Search\LinkFacetOptions;
 use App\Search\LinkFilter;
 use App\Search\SearchQuery;
@@ -20,8 +21,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
 /**
- * Liste de cartes (fil ou catégorie) filtrée en entonnoir : recherche de la topbar, équipe, catégorie (la route), famille et type.
- * `q`, `team`, `famille`, `type` et `page` restent dans l'URL ; les pastilles de filtre sont des liens.
+ * Liste de cartes (fil ou catégorie) filtrée en entonnoir : recherche de la topbar, équipes, catégories, familles et types,
+ * chacun à plusieurs valeurs. `q`, `team`, `categorie`, `famille`, `type` et `page` restent dans l'URL ; les pastilles
+ * de filtre sont des liens.
  *
  * @phpstan-import-type Facets from LinkFacetOptions
  */
@@ -37,17 +39,25 @@ final class LinkList
     #[LiveProp(url: true)]
     public ?int $page = null;
 
+    /** Catégorie de la page `/categories/{id}`, hors URL. */
     #[LiveProp]
     public ?Category $category = null;
 
-    #[LiveProp(url: true)]
-    public ?Team $team = null;
+    /** @var list<Category> catégories choisies sur le fil */
+    #[LiveProp(url: new UrlMapping(as: 'categorie'))]
+    public array $categories = [];
 
-    #[LiveProp(url: true)]
-    public ?FeedType $type = null;
+    /** @var list<Team> */
+    #[LiveProp(url: new UrlMapping(as: 'team'))]
+    public array $teams = [];
 
+    /** @var list<FeedType> */
+    #[LiveProp(url: new UrlMapping(as: 'type'))]
+    public array $types = [];
+
+    /** @var list<LinkFamily> familles choisies dans l'URL ; vide : `LinkFamily::byDefault()` */
     #[LiveProp(url: new UrlMapping(as: 'famille'))]
-    public ?LinkFamily $family = null;
+    public array $families = [];
 
     /** Liens partagés depuis l'app iPhone et pas encore classés ; `null` plutôt que `false` pour rester absent de l'URL. */
     #[LiveProp(url: new UrlMapping(as: 'a-classer'))]
@@ -75,27 +85,26 @@ final class LinkList
         return SearchQuery::fromString($this->q);
     }
 
+    /** Filtres à appliquer : ceux de l'adresse, familles par défaut comprises. */
     public function getFilter(): LinkFilter
     {
-        return new LinkFilter(
-            $this->getQuery(),
-            $this->team,
-            $this->category,
-            $this->type,
-            true === $this->unclassified,
-            $this->family,
-        );
+        $selection = $this->getSelection();
+
+        return $selection->chosen->withFamilies($selection->families);
     }
 
-    public function isFiltered(): bool
+    public function getSelection(): FeedSelection
     {
-        return (
-            null !== $this->team
-            || null !== $this->category
-            || null !== $this->type
-            || null !== $this->family
-            || true === $this->unclassified
-            || !$this->getQuery()->isEmpty()
+        return new FeedSelection(
+            $this->q,
+            new LinkFilter(
+                $this->getQuery(),
+                $this->teams,
+                null === $this->category ? $this->categories : [$this->category],
+                $this->types,
+                true === $this->unclassified,
+                $this->families,
+            ),
         );
     }
 

@@ -21,7 +21,7 @@ final class CategoryController extends AbstractController
     #[Route(path: '/categories/{id}', name: 'app_category_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Category $category, #[MapQueryString] FeedQuery $query = new FeedQuery()): Response
     {
-        $links = $this->linkRepository->findFiltered($query->filter($category), $query->page);
+        $links = $this->linkRepository->findFiltered($query->filter([$category]), $query->page);
         if ($links->getPageNumber() > 1 && 0 === $links->count()) {
             throw $this->createNotFoundException();
         }
@@ -31,9 +31,9 @@ final class CategoryController extends AbstractController
             'links' => $links,
             'q' => $query->q,
             'page' => $query->page,
-            'team' => $query->team,
-            'type' => $query->type,
-            'family' => $query->family,
+            'teams' => $query->team,
+            'types' => $query->type,
+            'families' => $query->family,
         ]);
     }
 }

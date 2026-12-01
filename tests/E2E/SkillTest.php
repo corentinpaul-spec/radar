@@ -28,9 +28,12 @@ final class SkillTest extends E2ETestCase
         $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH);
 
         $this->openFilters();
-        $this->page->locator('[data-test="filter-family"][href="/?q=' . self::SEARCH . '&famille=skill"]')->click();
+        // Skills IA et Autres sont cochées par défaut : décocher Autres ne garde que les skills
+        $this->page
+            ->locator('[data-test="filter-family"][href="/?q=' . self::SEARCH . '&famille%5B0%5D=skill"]')
+            ->click();
 
-        $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH . '&famille=skill');
+        $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH . '&famille%5B0%5D=skill');
         $this->expect($this->page->locator('h1'))->toHaveText('Skills IA');
         $this->closeFilters();
         $this->expect($card)->toHaveCount(1);
@@ -38,6 +41,6 @@ final class SkillTest extends E2ETestCase
         $card->locator('[data-test="link-skill-toggle"]')->click();
 
         $this->expect($card)->toHaveCount(0);
-        $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH . '&famille=skill');
+        $this->expect($this->page)->toHaveURL(self::baseUrl() . '/?q=' . self::SEARCH . '&famille%5B0%5D=skill');
     }
 }

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\Category;
 use App\Entity\Link;
+use App\Enum\Type\Team;
 use App\Repository\CategoryRepository;
 use App\Repository\LinkRepository;
 use App\Repository\UserRepository;
 use App\Service\CategoryResolver;
 use App\Service\LinkUrlAnalyzer;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -97,5 +100,24 @@ abstract class LinkWebTestCase extends WebTestCase
         self::assertCount(1, $chip);
 
         return $chip;
+    }
+
+    /** Adresse d'une pastille, crochets décodés pour la lecture. */
+    protected function chipHref(Crawler $crawler, string $row, string $label): string
+    {
+        return urldecode((string) $this->chip($crawler, $row, $label)->attr('href'));
+    }
+
+    protected function teamCategory(string $name, Team $team): int
+    {
+        $id = $this->createCategory($name);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $category = $entityManager->find(Category::class, $id);
+        self::assertNotNull($category);
+        $category->setTeam($team);
+        $entityManager->flush();
+
+        return $id;
     }
 }
