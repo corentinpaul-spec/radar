@@ -10,6 +10,23 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-01 — Filtres cumulables, flux RSS masqués
+
+### ✨ Fonctionnel
+- **Plusieurs valeurs par filtre** — équipe, catégorie, famille et type acceptent plusieurs choix à la fois (Vidéos + Articles, Produit + QA…). Un clic sur une pastille l'ajoute ou la retire, « Toutes » vide le groupe, et le titre de la page les joint par « + ».
+- **Flux RSS masqués par défaut** — sans filtre de famille, le fil et les catégories affichent tout sauf les flux RSS (une skill issue d'un flux reste visible). Cocher « Flux RSS », ou « Toutes », les fait réapparaître.
+- **Indice dans la recherche** — quand une recherche écarte des liens de flux RSS, « Voir aussi N liens des flux RSS » permet de les inclure.
+- **Plusieurs catégories sur le fil** — avec une seule catégorie on reste sur sa page ; avec plusieurs, le fil les combine.
+- **Anciennes adresses conservées** — les favoris à une seule valeur (`?type=github`, `?famille=skill`, `?type=rss`) sont redirigés vers le nouveau format.
+
+### 🔧 Technique
+- **Filtres en listes** — `LinkFilter` et `FeedQuery` portent des listes de valeurs : OU dans un filtre, ET entre filtres. `LinkRepository::filtered` utilise des sous-requêtes `EXISTS` pour ne pas dupliquer un lien présent dans deux catégories choisies.
+- **`FeedSelection` et `FeedLink`** — ils calculent l'adresse, l'état coché et le badge de chaque pastille ; le gabarit `LinkList` se contente d'afficher.
+- **Famille par défaut** — `LinkFamily::byDefault()`.
+- **Redirection historique** — `LegacyFeedTypeRedirectListener` devient `LegacyFeedQueryRedirectListener`.
+- **Outil MCP `list_links`** — inchangé (une valeur par filtre, sans masquage RSS par défaut).
+- **Tests** — nouveau `LinkMultiValueFilterTest`, tests de famille par défaut et d'indice RSS, parcours E2E multi-pastilles.
+
 ## [1.10.1] - 2026-12-01 — Filtres et cartes mieux rangés
 
 ### ✨ Fonctionnel
@@ -327,7 +344,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/gabrielmustiere/radar/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/gabrielmustiere/radar/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/gabrielmustiere/radar/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/gabrielmustiere/radar/compare/v1.8.0...v1.9.0
