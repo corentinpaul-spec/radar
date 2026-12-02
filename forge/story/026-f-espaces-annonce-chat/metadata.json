@@ -64,10 +64,15 @@
       "date": "2026-12-02",
       "type": "Livraison",
       "description": "Channels Google Chat d'annonce gérés dans l'administration : channel par défaut, routage par flux RSS et par type de source, envoi asynchrone, test d'un channel."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Release",
+      "description": "Publiée dans v1.12.0 — Channels d'annonce Google Chat."
     }
   ],
   "delivery": {
     "date": "2026-12-02",
-    "release": null
+    "release": "v1.12.0"
   }
 }

@@ -10,6 +10,19 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-02 — Channels d'annonce Google Chat
+
+### ✨ Fonctionnel
+- **Page « Channels » (admins)** — déclarer des channels Google Chat (un nom et l'adresse du webhook), les modifier, les supprimer, et envoyer un message de test pour vérifier qu'ils fonctionnent. L'adresse n'est jamais réaffichée. Un encart explique comment créer le webhook.
+- **Channel par défaut** — le premier channel déclaré reçoit toutes les annonces ; il se modifie mais ne se supprime pas. Tant qu'il n'existe pas, aucune annonce ne part.
+- **Routage des annonces** — un channel dédié peut être choisi pour les flux RSS et pour chaque type de source (GitHub, YouTube, X, Image, Article), pour que le flot des sources ne noie pas les trouvailles des collègues. Sans choix, l'annonce suit le channel par défaut.
+- **Relance d'annonce** — elle suit le routage du moment, et affiche un message clair s'il n'y a pas de channel par défaut.
+
+### 🔧 Technique
+- **`GOOGLE_CHAT_DSN` supprimée** — plus aucune adresse dans la configuration serveur : les channels vivent en base (`AnnouncementChannel`, `AnnouncementRule`, migration de schéma), et le transport Google Chat est construit à l'envoi pour chaque channel. **Action au déploiement** : déclarer le channel par défaut dans l'onglet « Channels », sinon rien n'est annoncé.
+- **Envoi par `SendAnnouncement`** — message asynchrone qui porte l'id du channel choisi à la mise en file ; l'ancien `ChatMessage` direct n'est plus routé.
+- **Tests** — Google Chat simulé sur son seul transport, nouveaux tests de routage, de channel par défaut et scénario E2E.
+
 ## [1.11.0] - 2026-12-01 — Filtres cumulables, flux RSS masqués
 
 ### ✨ Fonctionnel
@@ -344,7 +357,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/gabrielmustiere/radar/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/gabrielmustiere/radar/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/gabrielmustiere/radar/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/gabrielmustiere/radar/compare/v1.9.0...v1.10.0
