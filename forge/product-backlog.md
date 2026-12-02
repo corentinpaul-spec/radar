@@ -2,7 +2,7 @@
 
 > Carte des capacités fonctionnelles et backlog priorisé dérivé de `forge/vision.md`.
 
-_Document vivant — enrichi/édité au fil du cycle de vie, refondu lors d'un pivot. Date de dernière mise à jour : 2026-11-30._
+_Document vivant — enrichi/édité au fil du cycle de vie, refondu lors d'un pivot. Date de dernière mise à jour : 2026-12-02._
 
 ## Changelog
 
@@ -28,6 +28,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 | 2026-11-29 | Éditer | R2, R4, R5, R13 | L'IA comme acteur du classement : premier classement d'un lien « à classer », renommage et fusion à la demande de l'admin permanent — éditions de la vision du 2026-11-29 |
 | 2026-11-30 | Éditer | C3.8 | Mise en cohérence aussi depuis Claude Code (accès MCP par jeton) et plafond de trois fusions par 24 h — sync post-livraison de la story 024-f-classement-ia |
 | 2026-11-30 | Enrichir | C4.8, `familles-liens` | Filtre par famille (flux RSS, skills IA, autres) cumulé aux autres filtres, marquage des skills par les membres et l'IA, accès par MCP — sync post-livraison de la story 025-f-familles-liens |
+| 2026-12-02 | Enrichir | C5.1, C5.3, `channels-annonce` | Channels Google Chat déclarés dans Radar par les admins : channel par défaut permanent, channel dédié aux flux RSS ou à un type de source, plus de DSN en configuration — sync post-livraison de la story 026-f-espaces-annonce-chat |
 
 ## Domaines fonctionnels
 
@@ -91,8 +92,9 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 
 ### D5 — Diffusion Chat
 
-- **C5.1** — Le système peut annoncer chaque nouveau lien dans l'espace Google Chat (titre, catégories, posteur, contexte).
+- **C5.1** — Le système peut annoncer chaque nouveau lien dans un channel Google Chat, choisi par le routage (C5.3) (titre, catégories, posteur, contexte).
 - **C5.2** — Un membre peut ouvrir la carte Radar depuis l'annonce, là où le lien est classé et retrouvable.
+- **C5.3** — Un admin peut déclarer les channels Google Chat dans Radar et router les annonces : un channel par défaut, permanent et référent, et au besoin un channel dédié aux flux RSS ou à un type de source ; il teste chaque channel depuis Radar.
 
 ### D6 — Mesure
 
@@ -232,7 +234,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
   - Story `010-f-fil-derniers-ajouts` · **livrée** v0.2.0
   - C4.4 · P4 · dép. `carte-apercu` · Vision : « la curiosité est le moteur de l'usage »
 
-### V2 — Court terme post-lancement · `9/18 livrées`
+### V2 — Court terme post-lancement · `9/19 livrées`
 
 - [ ] `indicateurs-mensuels` — Permettre au porteur du projet de consulter les indicateurs agrégés du mois pour évaluer les seuils et le signal d'arrêt à 3 mois.
   - Pas encore cadrée
@@ -280,7 +282,7 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
   - Story `022-f-app-iphone-partage` · **livrée** v1.6.0
   - C1.12, C3.6, C6.3 · P1 · dép. `extension-navigateur`, `app-mobile-installable` · Vision : principes 4 et 5 (édition du 2026-11-29) / hypothèses 2 et 4
 - [x] `vue-admin-liens` — Permettre à l'admin permanent de juger d'un coup d'œil l'état de tous les liens, de les filtrer, les trier et d'en supprimer une sélection, et lui réserver la gestion des comptes, pour garder une base fiable et la main sur qui administre.
-  - Story `023-f-vue-admin-liens` · **livrée**
+  - Story `023-f-vue-admin-liens` · **livrée** v1.7.0
   - C1.8, C1.13 · — · dép. `gestion-comptes` · Vision : problème central (retrouver des mois plus tard) / hypothèse 4
 - [x] `classement-ia` — Permettre à l'IA de classer les liens « à classer », de décrire les liens sans description et, à la demande de l'admin permanent, de remettre les catégories en cohérence, pour que chaque lien soit retrouvable par besoin sans attendre un collègue.
   - Story `024-f-classement-ia` · **livrée** v1.7.0
@@ -288,6 +290,9 @@ Historique des évolutions structurantes (création, enrichissements, éditions 
 - [ ] `familles-liens` — Permettre à un membre de filtrer les liens par famille (flux RSS, skills IA, autres) en cumul avec les autres filtres, et de marquer les skills avec l'IA, aussi depuis Claude Code, pour retrouver d'un geste les skills repérées et isoler ou écarter ce qui vient des flux.
   - Story `025-f-familles-liens` · **clôture en cours**
   - C4.8 · P2 · dép. `sources-automatiques`, `classement-ia` · Vision : problème central / principe 5 / anti-objectif IA (édition du 2026-11-30)
+- [ ] `channels-annonce` — Permettre à un admin de déclarer les channels Google Chat dans Radar et de router les annonces (channel par défaut, flux RSS, type de source) pour que le flot des sources suivies ne noie pas les trouvailles des collègues.
+  - Story `026-f-espaces-annonce-chat` · **clôture en cours**
+  - C5.3 · P1, P3, P8 · dép. `annonce-google-chat`, `sources-automatiques` · Vision : principe 4 / « la curiosité est le moteur de l'usage »
 
 ### V3 — Long terme
 
@@ -300,7 +305,7 @@ _(dérivé — recalculé à chaque passe, ne pas maintenir à la main)_
 ### Capacités par horizon
 
 - **MVP** — livrées : C1.1, C1.2, C1.3, C1.4, C2.1, C2.3, C2.4, C3.1, C4.1, C4.2, C4.3, C4.4, C5.1, C5.2, C6.1 · planifiées : —
-- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.11, C1.12, C1.13, C2.2, C2.6, C3.5, C3.6, C3.7, C3.8, C4.7, C6.3 · planifiées : C1.5, C2.5, C3.2, C3.3, C3.4, C4.5, C4.6, C4.8, C6.2
+- **V2** — livrées : C1.6, C1.7, C1.8, C1.9, C1.10, C1.11, C1.12, C1.13, C2.2, C2.6, C3.5, C3.6, C3.7, C3.8, C4.7, C6.3 · planifiées : C1.5, C2.5, C3.2, C3.3, C3.4, C4.5, C4.6, C4.8, C5.3, C6.2
 - **V3** — livrées : — · planifiées : —
 
 ### Capacités non couvertes (à challenger)

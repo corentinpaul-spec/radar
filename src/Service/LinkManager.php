@@ -14,6 +14,7 @@ use App\Exception\CategoryLimitException;
 use App\Exception\DuplicateLinkException;
 use App\Exception\LinkNotReadyException;
 use App\Exception\LinkUnclassifiedException;
+use App\Exception\NoAnnouncementChannelException;
 use App\Form\Model\HistoricalLinkSubmission;
 use App\Form\Model\LinkSubmission;
 use App\Message\FetchLinkPreview;
@@ -127,6 +128,7 @@ final readonly class LinkManager
      *
      * @throws LinkNotReadyException tant que l'aperçu est attendu : l'annonce automatique partirait aussi
      * @throws LinkUnclassifiedException tant qu'il est à classer : il sera annoncé à son premier classement
+     * @throws NoAnnouncementChannelException quand le routage ne mène à aucun channel
      */
     public function reannounce(Link $link): void
     {

@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace DataFixtures;
 
+use App\Entity\AnnouncementChannel;
+use App\Entity\AnnouncementRule;
 use App\Entity\Category;
 use App\Entity\Link;
 use App\Entity\Source;
 use App\Entity\SourceItem;
 use App\Entity\User;
+use App\Enum\Type\AnnouncementTarget;
 use App\Enum\Type\Team;
+use App\Service\GoogleChatWebhook;
 use App\Service\LinkUrlAnalyzer;
 use App\Service\Preview\LinkPreview;
 use App\Service\Preview\PreviewImageStore;
@@ -396,8 +400,23 @@ class AppFixtures extends Fixture
             static fn(Category $category): bool => self::ARCHITECTURE === $category->getName(),
         );
         $this->sourceLinks($manager, $architecture ?? throw new \LogicException('Catégorie Architecture absente.'));
+        $this->announcementChannel($manager);
 
         $manager->flush();
+    }
+
+    /** Adresse factice : en dev, l'envoi échoue tant qu'on n'y colle pas celle d'un vrai espace de test. */
+    private function announcementChannel(ObjectManager $manager): void
+    {
+        $channel = new AnnouncementChannel(
+            'Google Chat',
+            GoogleChatWebhook::fromUrl(
+                'https://chat.googleapis.com/v1/spaces/ESPACE-DE-TEST/messages?key=cle-de-test&token=jeton-de-test',
+            ),
+            new \DateTimeImmutable(),
+        );
+        $manager->persist($channel);
+        $manager->persist(new AnnouncementRule(AnnouncementTarget::General, $channel));
     }
 
     private function sourceLinks(ObjectManager $manager, Category $category): void

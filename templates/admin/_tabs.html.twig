@@ -1,5 +1,8 @@
 {% set route = app.current_route %}
-{% set tabs = [{label: 'Sources', path: path('app_source_index'), active: route == 'app_source_index'}] %}
+{% set tabs = [
+    {label: 'Sources', path: path('app_source_index'), active: route == 'app_source_index'},
+    {label: 'Channels', path: path('app_admin_channel_index'), active: route starts with 'app_admin_channel'},
+] %}
 {% if is_granted('RADAR_PERMANENT_ADMIN') %}
     {% set tabs = tabs|merge([{label: 'Comptes', path: path('app_admin_user_index'), active: route starts with 'app_admin_user'}]) %}
     {% set tabs = tabs|merge([{label: 'Liens', path: path('app_admin_link_index'), active: route == 'app_admin_link_index'}]) %}

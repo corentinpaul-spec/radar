@@ -100,6 +100,11 @@
                                     <twig:ux:icon name="tabler:rss" class="size-4"/> Sources
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ path('app_admin_channel_index') }}" data-test="nav-channels" class="{{ admin_item }}{{ app.current_route starts with 'app_admin_channel' ? admin_active }}">
+                                    <twig:ux:icon name="tabler:message-circle" class="size-4"/> Channels
+                                </a>
+                            </li>
                             {% if is_granted('RADAR_PERMANENT_ADMIN') %}
                                 <li>
                                     <a href="{{ path('app_admin_user_index') }}" data-test="nav-users" class="{{ admin_item }}{{ app.current_route starts with 'app_admin_user' ? admin_active }}">

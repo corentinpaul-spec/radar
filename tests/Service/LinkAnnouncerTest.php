@@ -19,12 +19,13 @@ use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
-use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class LinkAnnouncerTest extends TestCase
 {
+    use AnnouncementDoubles;
+
     public function testAnnouncesOnceAndMarksTheLink(): void
     {
         $link = $this->link();
@@ -132,23 +133,18 @@ final class LinkAnnouncerTest extends TestCase
     /** @param list<ChatMessage> $sent */
     private function announcer(array &$sent, ?Filesystem $storage = null, ?\Throwable $failure = null): LinkAnnouncer
     {
-        $chatter = $this->createStub(ChatterInterface::class);
-        $chatter
-            ->method('send')
-            ->willReturnCallback(static function (ChatMessage $message) use (&$sent, $failure): null {
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturn('https://radar.example/');
+
+        return new LinkAnnouncer(
+            $this->announcementRouter(),
+            $this->announcementBus(static function (ChatMessage $message) use (&$sent, $failure): void {
                 if (null !== $failure) {
                     throw $failure;
                 }
 
                 $sent[] = $message;
-
-                return null;
-            });
-        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturn('https://radar.example/');
-
-        return new LinkAnnouncer(
-            $chatter,
+            }),
             new LinkAnnouncementCard($urlGenerator, new LinkExtension()),
             new MockClock('2026-10-29 12:00', 'Europe/Paris'),
             new LinkBannerStore(

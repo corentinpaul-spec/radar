@@ -22,11 +22,12 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class LinkManagerCompleteTest extends TestCase
 {
+    use AnnouncementDoubles;
+
     public function testAddsOnlyMissingCategoriesWithoutAnnouncing(): void
     {
         $mobile = $this->category('Tester une app mobile');
@@ -64,7 +65,8 @@ final class LinkManagerCompleteTest extends TestCase
             new MockClock(),
             $bus ?? $this->createStub(MessageBusInterface::class),
             new LinkAnnouncer(
-                $this->createStub(ChatterInterface::class),
+                $this->announcementRouter(),
+                $this->announcementBus(static function (): void {}),
                 new LinkAnnouncementCard($this->createStub(UrlGeneratorInterface::class), new LinkExtension()),
                 new MockClock(),
                 new LinkBannerStore(new Filesystem(new InMemoryFilesystemAdapter()), new NullLogger(), 'secret'),

@@ -16,6 +16,7 @@ use App\Service\LinkAnnouncementCard;
 use App\Service\LinkAnnouncer;
 use App\Service\LinkLocks;
 use App\Service\Preview\LinkBannerStore;
+use App\Tests\Service\AnnouncementDoubles;
 use App\Tests\Service\Preview\PreviewFixture;
 use App\Tests\Service\Preview\PreviewTestKit;
 use App\Twig\LinkExtension;
@@ -29,12 +30,13 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
-use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class FetchLinkPreviewHandlerTest extends TestCase
 {
+    use AnnouncementDoubles;
+
     public function testEnrichesThenAnnouncesWithRealTitle(): void
     {
         $link = PreviewTestKit::link('https://example.com/post');
@@ -160,17 +162,11 @@ final class FetchLinkPreviewHandlerTest extends TestCase
     /** @param list<string> $sent texte des annonces envoyées */
     private function announcer(array &$sent): LinkAnnouncer
     {
-        $chatter = $this->createStub(ChatterInterface::class);
-        $chatter
-            ->method('send')
-            ->willReturnCallback(static function (ChatMessage $message) use (&$sent): null {
-                $sent[] = $message->getSubject();
-
-                return null;
-            });
-
         return new LinkAnnouncer(
-            $chatter,
+            $this->announcementRouter(),
+            $this->announcementBus(static function (ChatMessage $message) use (&$sent): void {
+                $sent[] = $message->getSubject();
+            }),
             new LinkAnnouncementCard($this->createStub(UrlGeneratorInterface::class), new LinkExtension()),
             new MockClock(),
             new LinkBannerStore(new Filesystem(new InMemoryFilesystemAdapter()), new NullLogger(), 'secret'),

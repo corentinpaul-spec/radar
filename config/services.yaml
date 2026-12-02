@@ -46,6 +46,17 @@ when@test:
             autoconfigure: true
 
         App\Tests\Http\PreviewMockResponseFactory: ~
+        App\Tests\Http\ChatMockResponseFactory: ~
+
+        # En test, Google Chat est simulé : seul le transport des channels reçoit ce client, pas le client HTTP par
+        # défaut, dont les icônes Iconify dépendent.
+        app.chat_http_client:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            arguments: ['@App\Tests\Http\ChatMockResponseFactory']
+        notifier.transport_factory.google-chat:
+            class: Symfony\Component\Notifier\Bridge\GoogleChat\GoogleChatTransportFactory
+            arguments: ['@event_dispatcher', '@app.chat_http_client']
+            tags: ['chatter.transport_factory']
 
         # En test, l'IA est simulée : aucun appel à Ollama ni à Anthropic.
         App\Tests\Ai\FakeLinkAdvisor: ~

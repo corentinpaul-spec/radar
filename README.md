@@ -66,11 +66,11 @@ Toutes les opérations courantes passent par `make`. Lancez `make help` pour la 
 
 ## Annonces Google Chat
 
-Chaque lien ajouté est annoncé une fois dans l'espace Google Chat de l'équipe (les liens repris de l'historique ne le sont jamais). Sans configuration, rien n'est envoyé (`GOOGLE_CHAT_DSN=null://null` dans `.env`).
+Chaque lien ajouté est annoncé une fois, dans un seul channel Google Chat (les liens repris de l'historique ne le sont jamais). Tout se configure dans l'onglet « Channels », sans variable d'environnement : le premier channel déclaré devient le channel par défaut, qui reçoit toutes les annonces sans channel dédié ; il se modifie mais ne se supprime pas. Les flux RSS et chaque type de source peuvent ensuite avoir leur propre channel. Tant qu'aucun channel n'est déclaré, rien n'est envoyé. En dev, les fixtures déclarent un channel par défaut à l'adresse factice : coller celle d'un vrai espace Google Chat de test pour voir les annonces.
 
-1. Vérifier auprès de l'administrateur Workspace que les webhooks entrants sont autorisés sur l'espace.
+1. Vérifier auprès de l'administrateur Workspace que les webhooks entrants sont autorisés sur l'espace Google Chat.
 2. Créer un webhook entrant sur l'espace : son adresse a la forme `https://chat.googleapis.com/v1/spaces/SPACE/messages?key=KEY&token=TOKEN`.
-3. Renseigner, hors dépôt (`.env.local` ou variables d'environnement de production) : `GOOGLE_CHAT_DSN=googlechat://KEY:TOKEN@default/SPACE`.
+3. L'ajouter comme channel dans l'onglet « Channels » (le premier devient le channel par défaut), puis vérifier avec « Tester ».
 4. Laisser tourner le worker Messenger (`messenger:consume async`) : l'annonce part après la construction de l'aperçu.
 
 ## Identifiants de test

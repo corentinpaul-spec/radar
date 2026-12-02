@@ -26,11 +26,12 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class LinkManagerTest extends TestCase
 {
+    use AnnouncementDoubles;
+
     private Category $existing;
 
     #[\Override]
@@ -126,7 +127,8 @@ final class LinkManagerTest extends TestCase
             $clock,
             $bus,
             new LinkAnnouncer(
-                $this->createStub(ChatterInterface::class),
+                $this->announcementRouter(),
+                $this->announcementBus(static function (): void {}),
                 new LinkAnnouncementCard($this->createStub(UrlGeneratorInterface::class), new LinkExtension()),
                 $clock,
                 new LinkBannerStore(new Filesystem(new InMemoryFilesystemAdapter()), new NullLogger(), 'secret'),

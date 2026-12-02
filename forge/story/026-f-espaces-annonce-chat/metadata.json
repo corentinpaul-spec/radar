@@ -1,0 +1,73 @@
+{
+  "version": 3,
+  "title": "Annoncer chaque lien dans le bon channel Google Chat — un channel par défaut, et au besoin un channel pour les flux RSS ou par type de source",
+  "created": "2026-12-01",
+  "updated": "2026-12-02",
+  "tags": [
+    "annonce-chat",
+    "google-chat",
+    "administration",
+    "sources-automatiques"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-01",
+      "type": "Création",
+      "description": "Pitch initial rédigé : espaces Google Chat gérés par les admins, défaut général et défaut RSS, règles par type de source, test d'un espace ; Slack, Teams et Discord hors scope ; hors ligne de backlog."
+    },
+    {
+      "date": "2026-12-01",
+      "type": "Planification",
+      "description": "Plan technique validé : entités ChatSpace et AnnouncementRule, routage RSS → type → général, envoi async par transport construit depuis l'URL de l'espace, reprise de GOOGLE_CHAT_DSN par migration de données, onglet admin « Espaces »."
+    },
+    {
+      "date": "2026-12-01",
+      "type": "Implémentation",
+      "description": "6 étapes livrées (modèle ChatSpace/AnnouncementRule + migration, routage et envoi async SendAnnouncement par transport construit depuis l'espace, migration de reprise de GOOGLE_CHAT_DSN vérifiée sur DSN réel, onglet admin Espaces avec Tester et routage, tests unit/fonctionnels/E2E) ; QA : Mago zéro finding, 693 tests PHPUnit verts, E2E 67/69 (2 échecs AdminLinkTest préexistants, identiques sur main). Écarts : (1) clés étrangères SQLite non activées dans le projet : ON DELETE RESTRICT non appliqué par la base, le refus de suppression repose sur ChatSpaceManager ; (2) mock HTTP limité au transport Google Chat (fabrique notifier.transport_factory.google-chat redéfinie en when@test) au lieu du client par défaut, qui cassait les icônes Iconify à la demande ; (3) objet-valeur GoogleChatWebhook (lecture/validation de l'URL, DSN) et InvalidWebhookUrlException ajoutés ; (4) la migration de données convertit le DSN elle-même, sans dépendre du code applicatif ; (5) pas de DTO AnnouncementRouting, le formulaire de routage porte un tableau cible → espace ; (6) exceptions DuplicateChatSpaceNameException et ChatSpaceTestFailedException ajoutées ; (7) option de formulaire creation au lieu de validation_groups passés par le contrôleur ; (8) entrée Espaces aussi dans le menu utilisateur, tests d'onglets et de menu adaptés ; (9) ChatSpaceManagerTest et ChatSpaceTransportFactoryTest remplacés par GoogleChatWebhookTest et les tests fonctionnels, LinkAnnouncerWithoutSpaceTest séparé (too-many-methods), doublures dans le trait AnnouncementDoubles ; (10) E2E sans Tester, Google Chat n'étant pas simulé en dev ; (11) assertQueuedNotificationCount retiré de LinkAnnouncementTest ; (12) README mis à jour."
+    },
+    {
+      "date": "2026-12-01",
+      "type": "Review",
+      "description": "Prêt à commiter ; 0 bloquant, 0 important, 4 mineurs ouverts : [BUG] nom d'espace fait d'espaces accepté, [CONV] route Messenger orpheline pour ChatMessage, [ROBUSTESSE] exception HttpClient non attrapée par Tester, [ARCHI] refus de suppression sans clé étrangère appliquée."
+    },
+    {
+      "date": "2026-12-01",
+      "type": "Review",
+      "description": "Prêt à commiter ; 3 mineurs corrigés : [BUG] nom d'espace fait d'espaces refusé (NotBlank trim), [CONV] route Messenger orpheline de ChatMessage retirée, [ROBUSTESSE] exception HttpClient attrapée par Tester ; reste 1 mineur ouvert : [ARCHI] clés étrangères SQLite non appliquées (risque de cascade si activées sur les migrations)."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Implémentation",
+      "description": "« Espace » renommé « channel » à la demande, code et base compris : ChatSpace devient AnnouncementChannel (table announcement_channel, colonne channel_id), exceptions, routes app_admin_channel_*, URL /channels, onglet et textes « Channels » ; les deux migrations non commitées sont régénérées plutôt que suivies d'une migration de renommage, reprise de GOOGLE_CHAT_DSN revérifiée sur DSN réel. Encart « Comment ça marche » ajouté sur la page des channels. QA : Mago zéro finding, 693 tests PHPUnit verts, E2E des channels vert. Pitch et plan parlent encore d'« espaces » : à réaligner par /forge:sync."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Implémentation",
+      "description": "Channel par défaut référent, à la demande : le premier channel déclaré devient le défaut (règle general), se modifie mais ne se supprime ni ne se remplace ; flux RSS et types de source sans channel dédié suivent le défaut (le défaut RSS vide ne coupe plus les annonces) ; la page ne propose que la déclaration du défaut tant qu'il manque ; encart d'aide réécrit. Migration de reprise de GOOGLE_CHAT_DSN supprimée : aucune adresse lue dans la configuration serveur, le défaut se déclare dans l'IHM après déploiement. Pitch réaligné (règles 2 à 5, 9, 12, 13, critères), fixtures réduites au channel par défaut, sélecteur channel-row-name séparé du champ du formulaire. QA : Mago zéro finding, 697 tests PHPUnit verts, E2E des channels vert."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Review",
+      "description": "Seconde passe après le renommage en channel et le channel par défaut : prêt à commiter ; 0 bloquant, 0 important, 4 nouveaux mineurs ouverts : [DOC] commentaire de AnnouncementRule devenu faux, [ROBUSTESSE] channels sans défaut invisibles, [TEST] état sans défaut non couvert en fonctionnel, [STYLE] docblock de saved() ; reste aussi [ARCHI] clés étrangères SQLite en dette."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Review",
+      "description": "Prêt à commiter ; 4 mineurs corrigés : [DOC] commentaire de AnnouncementRule, [ROBUSTESSE] liste des channels affichée même sans défaut, [TEST] état sans défaut couvert (AdminAnnouncementChannelDefaultTest), [STYLE] docblock de saved() ; E2E stabilisé (attente du message de routage) ; reste 1 mineur ouvert : [ARCHI] clés étrangères SQLite."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Sync",
+      "description": "13 écarts réalignés dans le plan et le pitch, 14/14 critères d'acceptation et 7/7 critères de sortie cochés, 4 dettes ouvertes (dont la déclaration du channel par défaut au déploiement) ; backlog (C5.1, C5.3, ligne channels-annonce, vue-admin-liens v1.7.0) et stack (notifications) mis à jour."
+    },
+    {
+      "date": "2026-12-02",
+      "type": "Livraison",
+      "description": "Channels Google Chat d'annonce gérés dans l'administration : channel par défaut, routage par flux RSS et par type de source, envoi asynchrone, test d'un channel."
+    }
+  ],
+  "delivery": {
+    "date": "2026-12-02",
+    "release": null
+  }
+}

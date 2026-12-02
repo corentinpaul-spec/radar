@@ -31,7 +31,7 @@ final class SourceControllerTest extends SourceWebTestCase
 
         $client->request('GET', '/');
 
-        foreach (['nav-sources', 'nav-users', 'nav-links', 'nav-categories'] as $entry) {
+        foreach (['nav-sources', 'nav-channels', 'nav-users', 'nav-links', 'nav-categories'] as $entry) {
             self::assertSelectorExists(sprintf('[data-test="user-menu-admin"] [data-test="%s"]', $entry));
             self::assertSelectorCount(1, sprintf('[data-test="%s"]', $entry));
         }

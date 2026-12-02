@@ -12,6 +12,7 @@ use App\Enum\Type\SourceType;
 use App\Exception\InvalidFilterException;
 use App\Exception\LinkNotReadyException;
 use App\Exception\LinkUnclassifiedException;
+use App\Exception\NoAnnouncementChannelException;
 use App\Repository\AdminLinkRepository;
 use App\Search\AdminLinkFilter;
 use App\Security\AdminVoter;
@@ -109,7 +110,7 @@ final class AdminLinkController extends AbstractController
         try {
             $linkManager->reannounce($link);
             $this->addFlash('success', sprintf('Annonce de « %s » mise en file.', $this->linkExtension->title($link)));
-        } catch (LinkNotReadyException|LinkUnclassifiedException $exception) {
+        } catch (LinkNotReadyException|LinkUnclassifiedException|NoAnnouncementChannelException $exception) {
             $this->addFlash('error', $exception->getMessage());
         }
 

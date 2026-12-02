@@ -12,6 +12,7 @@ final class AdminTabsTest extends LinkWebTestCase
     public static function pages(): iterable
     {
         yield 'sources' => ['/sources', 'Sources'];
+        yield 'channels' => ['/channels', 'Channels'];
         yield 'comptes' => ['/admin/comptes', 'Comptes'];
         yield 'nouveau compte' => ['/admin/comptes/nouveau', 'Comptes'];
         yield 'liens' => ['/admin/liens', 'Liens'];
@@ -27,7 +28,7 @@ final class AdminTabsTest extends LinkWebTestCase
         $client->request('GET', $path);
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorCount(5, '[data-test="admin-tabs"] [data-test="admin-tab"]');
+        self::assertSelectorCount(6, '[data-test="admin-tabs"] [data-test="admin-tab"]');
         self::assertSelectorTextSame('[data-test="admin-tab"][aria-current="page"]', $active);
     }
 }

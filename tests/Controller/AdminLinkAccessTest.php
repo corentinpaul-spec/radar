@@ -24,10 +24,10 @@ final class AdminLinkAccessTest extends AdminLinkListWebTestCase
     {
         $client = $this->statusAdminClient();
 
-        foreach (['/sources', '/admin/categories'] as $path) {
+        foreach (['/sources', '/channels', '/admin/categories'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful();
-            self::assertSelectorCount(2, '[data-test="admin-tabs"] [data-test="admin-tab"]');
+            self::assertSelectorCount(3, '[data-test="admin-tabs"] [data-test="admin-tab"]');
             self::assertSelectorTextNotContains('[data-test="admin-tabs"]', 'Comptes');
             self::assertSelectorTextNotContains('[data-test="admin-tabs"]', 'Liens');
         }

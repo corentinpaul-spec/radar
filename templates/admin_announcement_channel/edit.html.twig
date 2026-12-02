@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ channel.name }} · Channels · Radar{% endblock %}
+
+{% block body %}
+    <div class="mx-auto flex max-w-2xl flex-col gap-6">
+        {% include 'admin/_tabs.html.twig' %}
+
+        <a href="{{ path('app_admin_channel_index') }}" class="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+            <twig:ux:icon name="tabler:arrow-left" class="size-4"/> Channels
+        </a>
+
+        <div class="flex flex-col gap-1">
+            <h1 class="font-display text-[26px] font-bold tracking-tight text-gray-900 dark:text-white">{{ channel.name }}</h1>
+            <p class="font-mono text-xs text-gray-500 dark:text-gray-400">{{ channel.googleSpace }}</p>
+        </div>
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-2 rounded-[20px] bg-white p-6 ring-1 ring-gray-200/70 dark:bg-gray-900 dark:ring-gray-800', 'data-test': 'channel-form', novalidate: 'novalidate'}}) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.webhookUrl) }}
+            {{ form_rest(form) }}
+            <div class="mt-3">
+                <button type="submit" data-test="channel-submit"
+                        class="inline-flex h-[46px] items-center gap-2 rounded-xl bg-gray-900 px-5 text-[15px] font-semibold text-white transition hover:-translate-y-px hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 focus:outline-none motion-reduce:hover:translate-y-0 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 dark:focus:ring-gray-700">
+                    <twig:ux:icon name="tabler:device-floppy" class="size-4"/> Enregistrer
+                </button>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

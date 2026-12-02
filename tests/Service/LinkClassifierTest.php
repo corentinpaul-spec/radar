@@ -29,12 +29,13 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class LinkClassifierTest extends TestCase
 {
+    use AnnouncementDoubles;
+
     /** @var list<ChatMessage> */
     private array $sent = [];
 
@@ -130,14 +131,6 @@ final class LinkClassifierTest extends TestCase
 
     private function manager(): LinkManager
     {
-        $chatter = $this->createStub(ChatterInterface::class);
-        $chatter
-            ->method('send')
-            ->willReturnCallback(function (ChatMessage $message): null {
-                $this->sent[] = $message;
-
-                return null;
-            });
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')->willReturn('https://radar.example/');
 
@@ -147,7 +140,10 @@ final class LinkClassifierTest extends TestCase
             new MockClock(),
             $this->createStub(MessageBusInterface::class),
             new LinkAnnouncer(
-                $chatter,
+                $this->announcementRouter(),
+                $this->announcementBus(function (ChatMessage $message): void {
+                    $this->sent[] = $message;
+                }),
                 new LinkAnnouncementCard($urlGenerator, new LinkExtension()),
                 new MockClock(),
                 new LinkBannerStore(new Filesystem(new InMemoryFilesystemAdapter()), new NullLogger(), 'secret'),

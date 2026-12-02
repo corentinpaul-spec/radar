@@ -19,12 +19,12 @@ framework:
 
         routing:
             Symfony\Component\Mailer\Messenger\SendEmailMessage: async
-            Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
             App\Message\FetchLinkPreview: async
             App\Message\RefreshLinkPreview: async
             App\Message\FetchSource: async
             App\Message\RunAiPass: async
+            App\Message\SendAnnouncement: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

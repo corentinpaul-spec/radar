@@ -20,7 +20,6 @@ final class LinkAnnouncementTest extends LinkWebTestCase
         ]);
 
         self::assertResponseRedirects('/');
-        self::assertQueuedNotificationCount(1);
         self::assertNotificationCount(1);
         $message = self::getNotifierMessage();
         self::assertNotNull($message);
@@ -58,6 +57,5 @@ final class LinkAnnouncementTest extends LinkWebTestCase
 
         self::assertResponseRedirects('/');
         self::assertNotificationCount(0);
-        self::assertQueuedNotificationCount(0);
     }
 }

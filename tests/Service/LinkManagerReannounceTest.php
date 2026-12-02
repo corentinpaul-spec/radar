@@ -23,39 +23,40 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class LinkManagerReannounceTest extends TestCase
 {
+    use AnnouncementDoubles;
+
     public function testRefusesToReannounceWhilePreviewIsPending(): void
     {
-        $chatter = $this->createMock(ChatterInterface::class);
-        $chatter->expects($this->never())->method('send');
+        $sent = [];
         $linkRepository = $this->createMock(LinkRepository::class);
         $linkRepository->expects($this->never())->method('save');
 
         $this->expectException(LinkNotReadyException::class);
 
-        $this->manager($linkRepository, $chatter)->reannounce($this->link());
+        $this->manager($linkRepository, $sent)->reannounce($this->link());
     }
 
     public function testReannouncesAndSavesTheNewDate(): void
     {
         $link = $this->link();
         $link->applyPreview(new LinkPreview(title: 'Prêt'), null, null, new \DateTimeImmutable());
-        $chatter = $this->createMock(ChatterInterface::class);
-        $chatter->expects($this->once())->method('send')->with(self::isInstanceOf(ChatMessage::class));
+        $sent = [];
         $linkRepository = $this->createMock(LinkRepository::class);
         $linkRepository->expects($this->once())->method('save')->with($link);
 
-        $this->manager($linkRepository, $chatter)->reannounce($link);
+        $this->manager($linkRepository, $sent)->reannounce($link);
 
+        self::assertCount(1, $sent);
         self::assertNotNull($link->getAnnouncedAt());
     }
 
-    private function manager(LinkRepository $linkRepository, ChatterInterface $chatter): LinkManager
+    /** @param list<ChatMessage> $sent */
+    private function manager(LinkRepository $linkRepository, array &$sent): LinkManager
     {
         $clock = new MockClock();
 
@@ -65,7 +66,10 @@ final class LinkManagerReannounceTest extends TestCase
             $clock,
             $this->createStub(MessageBusInterface::class),
             new LinkAnnouncer(
-                $chatter,
+                $this->announcementRouter(),
+                $this->announcementBus(static function (ChatMessage $message) use (&$sent): void {
+                    $sent[] = $message;
+                }),
                 new LinkAnnouncementCard($this->createStub(UrlGeneratorInterface::class), new LinkExtension()),
                 $clock,
                 new LinkBannerStore(new Filesystem(new InMemoryFilesystemAdapter()), new NullLogger(), 'secret'),
