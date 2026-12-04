@@ -56,6 +56,7 @@ final class PreviewMockResponseFactory
         $xml = match ($path) {
             '/feed/symfony' => (string) file_get_contents(__DIR__ . '/../Fixtures/feed/symfony-blog.xml'),
             '/feed/journal' => $this->journal($run),
+            '/feed/flood' => $this->flood($run),
             '/feed/broken' => '<rss><channel>',
             default => null,
         };
@@ -82,5 +83,21 @@ final class PreviewMockResponseFactory
         }
 
         return sprintf('<rss version="2.0"><channel><title>Journal %s</title>%s</channel></rss>', $run, $items);
+    }
+
+    /** `/feed/flood?run=x` : 25 articles propres à `x`, le n° 25 en tête (paru il y a 1 h), le n° 1 il y a 25 h. */
+    private function flood(string $run): string
+    {
+        $items = '';
+        foreach (range(start: 25, end: 1) as $number) {
+            $items .= sprintf(
+                '<item><link>https://example.com/article-%1$s-%2$d</link><guid>%1$s-%2$d</guid><pubDate>%3$s</pubDate></item>',
+                $run,
+                $number,
+                date(DATE_RSS, time() - ((26 - $number) * 3600)),
+            );
+        }
+
+        return sprintf('<rss version="2.0"><channel><title>Crue %s</title>%s</channel></rss>', $run, $items);
     }
 }

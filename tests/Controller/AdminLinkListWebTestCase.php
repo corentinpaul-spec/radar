@@ -69,12 +69,15 @@ abstract class AdminLinkListWebTestCase extends AdminLinkWebTestCase
     protected function statusAdminClient(?KernelBrowser $client = null): KernelBrowser
     {
         $client ??= self::createClient();
-        $admin = $this->service(UserManager::class)->create(
+        $users = $this->service(UserManager::class);
+        $admin = $users->create(
             uniqid('admin-statut-') . '@example.com',
             'mot-de-passe-statut',
             Team::Development,
             true,
         );
+        // Admin installé : son mot de passe provisoire est déjà remplacé.
+        $users->changeOwnPassword($admin, 'mot-de-passe-statut');
         $client->loginUser($admin);
 
         return $client;

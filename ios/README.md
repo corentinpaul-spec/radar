@@ -3,7 +3,7 @@
 App native qui ajoute **Radar au menu Partager** de l'iPhone. Un geste envoie le lien, sans catégorie : il arrive « à classer » dans Radar, où n'importe quel membre le classe (story `forge/story/022-f-app-iphone-partage/`).
 
 - `Radar/` : l'app, un seul écran pour coller et tester la clé personnelle.
-- `RadarShare/` : l'entrée du menu Partager (Share Extension). Elle envoie l'URL ou le texte partagé à `POST /api/extension/shared-links`.
+- `RadarShare/` : l'entrée du menu Partager (Share Extension). Elle extrait sur l'iPhone le premier lien http(s) du partage (URL, ou lien dans un texte), l'affiche trois secondes avec « Annuler », puis l'envoie seul à `POST /api/extension/shared-links` : le texte partagé ne quitte jamais l'appareil.
 - `Shared/` : la configuration, le trousseau partagé et le client de l'API, communs aux deux cibles.
 - `Config/` : les fichiers xcconfig, Info.plist et entitlements. Le build **Debug** vise `https://radar.wip`, le build **Release** `https://radar.mustiere.fr`.
 
@@ -38,8 +38,10 @@ Le Simulateur résout `radar.wip` par le proxy de Symfony CLI quand le proxy sys
 |---|---|
 | Clé valide, puis « Enregistrer et tester » | « Clé valide : Radar est prêt dans le menu Partager. » |
 | Clé révoquée dans Radar | Le test, puis le partage, demandent d'ouvrir l'app pour coller une nouvelle clé |
-| Partage d'une page Safari | « Envoyé à Radar », la feuille se ferme, et le lien apparaît « À classer » dans le fil |
+| Partage d'une page Safari | L'adresse s'affiche trois secondes avec « Annuler », puis « Envoyé à Radar », la feuille se ferme, et le lien apparaît « À classer » dans le fil |
+| « Annuler » pendant les trois secondes | La feuille se ferme, rien n'est envoyé |
 | Partage d'un texte qui contient un lien (YouTube, X) | Le premier lien du texte est envoyé |
 | Partage d'un texte sans lien | « Aucun lien trouvé dans le partage. » |
 | Lien déjà dans Radar | « Déjà dans Radar. » |
 | Pas de réseau | « Radar est injoignable : vérifiez la connexion, puis repartagez. » |
+| « Oublier la clé » dans l'app | La clé disparaît de l'iPhone ; un partage demande d'ouvrir l'app pour en coller une |

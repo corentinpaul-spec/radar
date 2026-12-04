@@ -37,8 +37,9 @@ security:
             lazy: true
             provider: app_user_provider
             user_checker: App\Security\UserChecker
-            # Page de connexion exposée sur internet : 5 tentatives par minute et par email + IP.
-            login_throttling: null
+            # Page de connexion exposée sur internet : limites par adresse, par email + adresse et par email seul.
+            login_throttling:
+                limiter: App\Security\LoginRateLimiter
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -50,8 +51,11 @@ security:
                 secret: '%kernel.secret%'
                 lifetime: 2592000
                 signature_properties: ['password']
+            # Jeton CSRF sans état (logout_path() l'ajoute au lien) : un lien posé sur un autre site arrive en
+            # `Sec-Fetch-Site: cross-site` et ne déconnecte pas.
             logout:
                 path: app_logout
+                enable_csrf: true
                 # where to redirect after logout
                 # target: app_any_route
 

@@ -56,7 +56,7 @@ Monolithe Symfony 8.1 rendu côté serveur (Twig + Symfony UX : Live Components,
 ## Ops / Infrastructure
 
 - **Conteneurisation** : image FrankenPHP (`dunglas/frankenphp:1-php8.5.12-bookworm`, mode classique, extensions `gd`, `intl`, `pcntl`, `pdo_sqlite`, `zip`) construite sur le VPS ; Compose de prod : `app` (web, `127.0.0.1:9018`), `worker` (un seul `messenger:consume scheduler_default async`, même image) et `migrate` (profil `tools`, lancé au déploiement) ; volumes `data` (base + sessions) et `storage` (médias) partagés par web et worker (`docker/Dockerfile`, `environments/prod/compose.yaml`)
-- **Hébergement de production** : VPS `srv-lwskvm` (partagé avec kadence), `https://radar.mustiere.fr` (`environments/prod/.env.script.example`)
+- **Hébergement de production** : VPS partagé avec d'autres sites, `https://radar.mustiere.fr` (hôte et compte SSH dans `environments/prod/.env.script`, non versionné ; modèle `environments/prod/.env.script.example`)
 - **CDN / reverse proxy** : Caddy de l'hôte (TLS) → `127.0.0.1:9018`, configuré et rechargé par `deploy.sh` ; proxys de confiance `PRIVATE_SUBNETS` (`deploy.sh`, `environments/prod/.env.example`)
 - **Gestion des secrets** : `environments/prod/.env` (non versionné, modèle `.env.example`), copié par `deploy.sh` en `chmod 600` (`.gitignore`, `deploy.sh`)
 - **Environnements** : dev (local) + prod (VPS), pas de staging — _source : déclaratif utilisateur_

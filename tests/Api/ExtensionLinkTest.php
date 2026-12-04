@@ -47,6 +47,18 @@ final class ExtensionLinkTest extends ExtensionApiTestCase
         self::assertStringContainsString('au plus trois catégories', self::violations($body));
     }
 
+    /** Borné à la désérialisation : la requête `IN` des catégories ne voit jamais plus de trois ids. */
+    public function testHugeCategoryListIsRefusedBeforeTheQuery(): void
+    {
+        $body = $this->api('POST', '/api/extension/links', $this->keyFor($this->member()), [
+            'url' => 'https://example.com/' . uniqid('enorme-'),
+            'categories' => range(start: 1, end: 40_000),
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('au plus trois catégories', self::violations($body));
+    }
+
     public function testBrowserPageAddressIsRejected(): void
     {
         $this->api('POST', '/api/extension/links', $this->keyFor($this->member()), [

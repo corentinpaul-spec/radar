@@ -35,7 +35,9 @@ final class AdminUserTest extends E2ETestCase
         $member->locator('input[name="_username"]')->fill($email);
         $member->locator('input[name="_password"]')->fill(self::PASSWORD);
         $member->click('button[type="submit"]');
-        $this->expect($member)->toHaveURL(self::baseUrl() . '/');
+        // Mot de passe choisi par l'admin : provisoire, le membre doit le remplacer avant d'aller plus loin.
+        $this->expect($member)->toHaveURL(self::baseUrl() . '/mon-compte/mot-de-passe');
+        $this->expect($member->locator('[data-test="account-password-required"]'))->toBeVisible();
 
         $this->row($this->page, $email)->locator('[data-test="user-deactivate"]')->click();
         $this->expect($this->row($this->page, $email)->locator('[data-test="user-state"]'))->toContainText('désactivé');

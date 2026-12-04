@@ -9,6 +9,7 @@ use App\Entity\Source;
 use App\Entity\SourceItem;
 use App\Message\FetchSource;
 use App\Message\FetchSources;
+use App\Service\SourcePublisher;
 use Symfony\Component\DomCrawler\Crawler;
 
 /** Relève de bout en bout : en test, les messages sont traités sur-le-champ (`sync://`). */
@@ -50,6 +51,33 @@ final class SourceLinkTest extends SourceWebTestCase
         // La source remplace l'utilisateur système radar dans le pied de carte
         self::assertSelectorTextSame('[data-test="link-card"] [data-test="link-source-name"]', 'Journal ' . $run);
         self::assertSelectorNotExists('[data-test="link-card"] [data-test="link-poster"]');
+    }
+
+    /** Un flux compromis ou racheté ne peut pas inonder Radar et Chat : les plus récents passent, le reste est marqué vu. */
+    public function testFetchPublishesAtMostTwentyNewArticlesAndMarksTheRestSeen(): void
+    {
+        $client = $this->loggedClient();
+        $run = uniqid();
+        $feedUrl = 'https://example.com/feed/flood?run=' . $run;
+        $this->follow($client, $feedUrl);
+        $source = $this->source($feedUrl);
+        foreach (range(start: 1, end: 25) as $number) {
+            $this->forget($source, $run . '-' . $number);
+        }
+        $links = $this->linkRepository()->count();
+
+        $this->bus()->dispatch(new FetchSource((int) $source->getId()));
+
+        self::assertSame($links + SourcePublisher::MAX_ITEMS_PER_FETCH, $this->linkRepository()->count());
+        self::assertNotNull($this->linkRepository()->findOneByNormalizedUrl(
+            'https://example.com/article-' . $run . '-6',
+        ));
+        self::assertNull($this->linkRepository()->findOneByNormalizedUrl('https://example.com/article-' . $run . '-5'));
+        self::assertSame(25, $this->entityManager()->getRepository(SourceItem::class)->count(['source' => $source]));
+
+        $this->bus()->dispatch(new FetchSource((int) $source->getId()));
+
+        self::assertSame($links + SourcePublisher::MAX_ITEMS_PER_FETCH, $this->linkRepository()->count());
     }
 
     public function testArticleAlreadySeenIsNeverPublishedAgain(): void

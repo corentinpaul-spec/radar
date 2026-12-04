@@ -17,7 +17,7 @@ final class UserPasswordType extends AbstractType
     {
         $builder->add('password', TextType::class, [
             'label' => 'Nouveau mot de passe provisoire',
-            'help' => 'Affiché en clair pour que vous puissiez le transmettre. L\'ancien cesse de fonctionner aussitôt.',
+            'help' => 'Affiché en clair pour que vous puissiez le transmettre. L\'ancien cesse de fonctionner aussitôt ; 12 caractères minimum, à changer par le membre à sa prochaine connexion.',
             'attr' => [
                 'autocomplete' => 'off',
                 'spellcheck' => 'false',

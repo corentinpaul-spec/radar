@@ -105,9 +105,25 @@ final class SecurityControllerTest extends WebTestCase
         self::assertNotNull($user);
         $client->loginUser($user);
 
-        $client->request('GET', '/logout');
+        $client->request('GET', '/logout?_csrf_token=csrf-token', server: ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
         $client->request('GET', '/');
 
         self::assertResponseRedirects('/login');
+    }
+
+    /** Un lien posé sur un autre site ne déconnecte plus : le navigateur annonce une navigation `cross-site`. */
+    public function testLogoutFromAnotherSiteIsRefused(): void
+    {
+        $client = self::createClient();
+        $userRepository = self::getContainer()->get(UserRepository::class);
+        self::assertInstanceOf(UserRepository::class, $userRepository);
+        $user = $userRepository->findOneBy(['email' => 'admin@example.com']);
+        self::assertNotNull($user);
+        $client->loginUser($user);
+
+        $client->request('GET', '/logout?_csrf_token=csrf-token', server: ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
     }
 }

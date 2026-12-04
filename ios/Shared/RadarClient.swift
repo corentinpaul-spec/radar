@@ -5,7 +5,7 @@ enum ShareOutcome: Equatable {
     case failed(String)
 }
 
-/// Toute la logique (extraction du lien, doublon, adresse refusée) vit dans Radar : l'app relaie ses messages.
+/// Doublon et adresse refusée sont jugés par Radar : l'app relaie ses messages.
 struct RadarClient {
     let key: String
 
@@ -15,12 +15,13 @@ struct RadarClient {
         return await send(request)
     }
 
-    func share(url: String?, text: String?) async -> ShareOutcome {
+    /// L'adresse seule, extraite sur l'iPhone : le texte partagé (note, message) ne quitte jamais l'appareil.
+    func share(url: String) async -> ShareOutcome {
         var request = URLRequest(url: RadarConfig.baseURL.appending(path: "api/extension/shared-links"))
         request.httpMethod = "POST"
         request.setValue("application/ld+json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/ld+json", forHTTPHeaderField: "Accept")
-        let body: [String: Any] = ["url": url as Any? ?? NSNull(), "text": text as Any? ?? NSNull()]
+        let body: [String: Any] = ["url": url]
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         return await send(request)
     }

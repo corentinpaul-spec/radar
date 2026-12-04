@@ -27,6 +27,19 @@ struct KeyView: View {
                     .accessibilityIdentifier("key-save")
                 }
 
+                if KeyStore.read() != nil {
+                    Section {
+                        Button("Oublier la clé", role: .destructive) {
+                            KeyStore.delete()
+                            key = ""
+                            status = nil
+                        }
+                        .accessibilityIdentifier("key-forget")
+                    } footer: {
+                        Text("Retire la clé de cet iPhone. Pour la rendre inutilisable partout, révoquez-la dans Radar.")
+                    }
+                }
+
                 if let status {
                     Section {
                         switch status {

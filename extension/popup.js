@@ -27,8 +27,10 @@ async function api(method, path, body = null) {
     if (401 === response.status) {
         throw new InvalidKeyError();
     }
+    // Plafond de liens par heure ou clé refusée trop souvent : le serveur dit lequel.
     if (429 === response.status) {
-        throw new Error('Trop de clés refusées depuis votre réseau : réessayez dans quelques minutes.');
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.detail ?? 'Trop de requêtes : réessayez dans quelques minutes.');
     }
 
     const data = (response.headers.get('Content-Type') ?? '').includes('json') ? await response.json() : null;
@@ -140,10 +142,36 @@ async function pickCategory(name) {
     renderDuplicate();
 }
 
+// Adresse vérifiée auprès de Radar dès l'ouverture, avant tout clic : seulement une page web publique, sans son fragment
+// (#…, qui peut porter un jeton). Jamais une adresse locale, d'intranet, de réseau privé ou de fichier.
+function publicPageAddress(value) {
+    let url;
+    try {
+        url = new URL(value);
+    } catch {
+        return null;
+    }
+    const host = url.hostname;
+    const ipv4 = host.match(/^(\d+)\.(\d+)\.\d+\.\d+$/);
+    const privateIpv4 = null !== ipv4 && (() => {
+        const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+
+        return [0, 10, 127].includes(a) || (169 === a && 254 === b) || (172 === a && b >= 16 && b <= 31)
+            || (192 === a && 168 === b) || (100 === a && b >= 64 && b <= 127);
+    })();
+    const local = !host.includes('.') || host.startsWith('[') || /\.(localhost|local|internal|lan|home\.arpa)$/.test(host);
+    if (!['http:', 'https:'].includes(url.protocol) || privateIpv4 || local) {
+        return null;
+    }
+    url.hash = '';
+
+    return url.toString();
+}
+
 async function checkDuplicate(notice = null) {
-    const url = byTest('extension-url').value.trim();
+    const url = publicPageAddress(byTest('extension-url').value.trim());
     state.duplicate = null;
-    if ('' !== url) {
+    if (null !== url) {
         const { status, data } = await api('GET', `/duplicate?url=${encodeURIComponent(url)}`);
         state.duplicate = 200 === status ? data : null;
     }

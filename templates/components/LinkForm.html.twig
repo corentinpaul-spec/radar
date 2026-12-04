@@ -57,8 +57,10 @@
                 {# Dans la modale : la ferme ; sur la page dédiée : retour au fil #}
                 <a href="{{ path('app_page') }}" data-turbo-frame="_top" data-action="link-modal#close:prevent" data-test="link-cancel"
                    class="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Annuler</a>
-                <a href="{{ path('app_link_seed') }}" data-test="link-seed-entry"
-                   class="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-gray-900 hover:underline dark:text-white">Reprendre un lien de Chat <twig:ux:icon name="tabler:arrow-right" class="size-4"/></a>
+                {% if is_granted('RADAR_PERMANENT_ADMIN') %}
+                    <a href="{{ path('app_link_seed') }}" data-test="link-seed-entry"
+                       class="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-gray-900 hover:underline dark:text-white">Reprendre un lien de Chat <twig:ux:icon name="tabler:arrow-right" class="size-4"/></a>
+                {% endif %}
             {% endif %}
             <twig:ux:icon name="tabler:loader-2" class="size-4 animate-spin text-gray-900 dark:text-white" data-loading="delay|show" hidden/>
         </div>

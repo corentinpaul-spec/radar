@@ -25,7 +25,17 @@ abstract class AdminUserWebTestCase extends SourceWebTestCase
         return sprintf('/admin/comptes/%d', (int) $user->getId());
     }
 
+    /** Membre installé : il a déjà remplacé son mot de passe provisoire. */
     protected function account(?Team $team = null, bool $admin = false): User
+    {
+        $user = $this->provisionalAccount($team, $admin);
+        $this->userManager()->changeOwnPassword($user, self::PASSWORD);
+
+        return $user;
+    }
+
+    /** Compte tout juste créé par un admin : son mot de passe est à changer. */
+    protected function provisionalAccount(?Team $team = null, bool $admin = false): User
     {
         return $this->userManager()->create(uniqid('compte-') . '@example.com', self::PASSWORD, $team, $admin);
     }

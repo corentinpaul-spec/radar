@@ -54,6 +54,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(options: ['default' => true])]
     private bool $active = true;
 
+    /** Mot de passe choisi par un admin (création, réinitialisation) : le membre le remplace à sa prochaine connexion. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $passwordChangeRequired = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -198,6 +202,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function deactivate(): void
     {
         $this->active = false;
+    }
+
+    public function isPasswordChangeRequired(): bool
+    {
+        return $this->passwordChangeRequired;
+    }
+
+    public function requirePasswordChange(): void
+    {
+        $this->passwordChangeRequired = true;
+    }
+
+    public function confirmPasswordChange(): void
+    {
+        $this->passwordChangeRequired = false;
     }
 
     /**

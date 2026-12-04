@@ -15,6 +15,8 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
  */
 final readonly class McpTokenHandler implements AccessTokenHandlerInterface
 {
+    private const int MIN_TOKEN_LENGTH = 32;
+
     public function __construct(
         #[Autowire(env: 'RADAR_MCP_TOKEN'), \SensitiveParameter]
         private string $token,
@@ -25,7 +27,12 @@ final readonly class McpTokenHandler implements AccessTokenHandlerInterface
     #[\Override]
     public function getUserBadgeFrom(#[\SensitiveParameter] string $accessToken): UserBadge
     {
-        if ('' === $this->token || '' === trim($this->adminEmail) || !hash_equals($this->token, $accessToken)) {
+        // Un secret trop court (moins de 32 caractères) vaut un secret absent : l'accès reste fermé.
+        if (
+            \strlen($this->token) < self::MIN_TOKEN_LENGTH
+            || '' === trim($this->adminEmail)
+            || !hash_equals($this->token, $accessToken)
+        ) {
             throw new BadCredentialsException('Jeton MCP invalide.');
         }
 

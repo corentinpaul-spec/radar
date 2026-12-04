@@ -31,7 +31,7 @@ final class UserCreationType extends AbstractType
             'attr' => ['data-test' => 'user-team'],
         ])->add('password', TextType::class, [
             'label' => 'Mot de passe provisoire',
-            'help' => 'Affiché en clair pour que vous puissiez le transmettre : Radar n\'envoie aucun email. 8 caractères minimum.',
+            'help' => 'Affiché en clair pour que vous puissiez le transmettre : Radar n\'envoie aucun email. 12 caractères minimum, à changer par le membre à sa première connexion.',
             'attr' => [
                 'autocomplete' => 'off',
                 'spellcheck' => 'false',

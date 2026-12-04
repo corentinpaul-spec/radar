@@ -15,9 +15,11 @@ final class McpHelpControllerTest extends AdminLinkListWebTestCase
         $client->click($crawler->filter('a[data-test="mcp-help-link"]')->link());
 
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('[data-test="mcp-config-file"]', '"url": "http://localhost/mcp"');
+        // Session isolée : ni outil intégré (shell, fichiers, web), ni autre serveur MCP que Radar.
         self::assertSelectorTextContains(
-            '[data-test="mcp-add-command"]',
-            'claude mcp add --transport http radar http://localhost/mcp',
+            '[data-test="mcp-launch-command"]',
+            'claude --tools "" --strict-mcp-config --mcp-config radar-mcp.json',
         );
         self::assertSelectorCount(13, '[data-test="mcp-tool"]');
         self::assertSelectorExists('[data-test="mcp-token-configured"]');

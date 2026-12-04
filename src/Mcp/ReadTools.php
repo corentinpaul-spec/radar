@@ -119,15 +119,15 @@ final readonly class ReadTools
                 'linkId' => $link->getId(),
                 'url' => $link->getUrl(),
                 'type' => $link->getSourceType()->value,
-                'title' => $link->getTitle(),
-                'site' => $link->getSiteName(),
-                'description' => $link->getDescription(),
+                'title' => self::oneLine($link->getTitle()),
+                'site' => self::oneLine($link->getSiteName()),
+                'description' => self::oneLine($link->getDescription()),
                 'descriptionOrigin' => $link->getDescriptionOrigin()?->value,
                 'categories' => array_map(
                     /** @return array{id: int|null, name: string} */
                     static fn(Category $category): array => [
                         'id' => $category->getId(),
-                        'name' => $category->getName(),
+                        'name' => (string) self::oneLine($category->getName()),
                     ],
                     $link->getCategories()->getValues(),
                 ),
@@ -135,7 +135,7 @@ final readonly class ReadTools
                 'families' => self::families($link),
                 'skillOrigin' => $link->getSkillOrigin()?->value,
                 'announced' => null !== $link->getAnnouncedAt(),
-                'posterContext' => $link->getContext(),
+                'posterContext' => self::oneLine($link->getContext()),
                 'postedAt' => $link->getPostedAt()->format(\DATE_ATOM),
             ],
             static fn(mixed $value): bool => null !== $value,
@@ -165,14 +165,23 @@ final readonly class ReadTools
                 'families' => self::families($link),
                 'url' => $link->getUrl(),
                 'type' => $link->getSourceType()->value,
-                'title' => $link->getTitle(),
-                'site' => $link->getSiteName(),
-                'pageDescription' => $link->getDescription(),
-                'posterContext' => $link->getContext(),
+                'title' => self::oneLine($link->getTitle()),
+                'site' => self::oneLine($link->getSiteName()),
+                'pageDescription' => self::oneLine($link->getDescription()),
+                'posterContext' => self::oneLine($link->getContext()),
                 'postedAt' => $link->getPostedAt()->format(\DATE_ATOM),
             ],
             static fn(mixed $value): bool => null !== $value,
         );
+    }
+
+    /**
+     * Texte écrit par des tiers (page partagée, membre) : sur une ligne, une consigne injectée ne se met pas en forme
+     * comme un message à part dans le contexte de Claude Code.
+     */
+    private static function oneLine(?string $text): ?string
+    {
+        return null === $text ? null : trim((string) preg_replace('/\s+/u', replacement: ' ', subject: $text));
     }
 
     /** @return list<string> */

@@ -13,10 +13,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon"
           href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%231c1917%22/><circle cx=%2264%22 cy=%2264%22 r=%2234%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2210%22/><circle cx=%2264%22 cy=%2264%22 r=%2210%22 fill=%22%23ffffff%22/></svg>">
+    {# Liées ici et non importées par le JS : AssetMapper remplacerait l'import par un module `data:` que la CSP bloque #}
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('@symfony/ux-live-component/live.min.css') }}">
     {% block stylesheets %}{% endblock %}
 
+    {# Nonce de la politique CSP (SecurityHeadersListener) ; Turbo le lit dans la meta pour les scripts qu'il insère #}
+    {% set csp_nonce = app.request.attributes.get('csp_nonce') %}
+    {% if csp_nonce %}<meta name="csp-nonce" content="{{ csp_nonce }}">{% endif %}
     {% block javascripts %}
-        {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% block importmap %}{{ importmap('app', csp_nonce ? {nonce: csp_nonce} : {}) }}{% endblock %}
     {% endblock %}
 </head>
 <body class="antialiased bg-gray-50 font-body text-gray-800 dark:bg-gray-950 dark:text-gray-200">
@@ -73,6 +79,11 @@
                 </div>
                 <ul class="py-1 text-gray-700 dark:text-gray-300">
                     <li>
+                        <a href="{{ path('app_account_password') }}" data-test="nav-account-password" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-white">
+                            <twig:ux:icon name="tabler:lock" class="size-4"/> Mon mot de passe
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ path('app_extension_key') }}" data-test="extension-key-link" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 dark:hover:text-white">
                             <twig:ux:icon name="tabler:puzzle" class="size-4"/> Extension navigateur
                         </a>
@@ -127,8 +138,8 @@
                 {% endif %}
                 <ul class="py-1">
                     <li>
-                        {# Turbo 8 précharge les liens au survol : jamais celui-ci, un GET /logout déconnecte #}
-                        <a href="{{ path('app_logout') }}" data-test="logout-link" data-turbo-prefetch="false"
+                        {# Turbo 8 précharge les liens au survol : jamais celui-ci, un GET /logout déconnecte (jeton CSRF ajouté par logout_path) #}
+                        <a href="{{ logout_path() }}" data-test="logout-link" data-turbo-prefetch="false"
                            class="flex items-center gap-2 px-4 py-2 text-sm text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-900/30">
                             <twig:ux:icon name="tabler:logout" class="size-4"/> Déconnexion
                         </a>

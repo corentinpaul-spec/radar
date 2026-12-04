@@ -1,0 +1,77 @@
+{
+  "version": 2,
+  "title": "Corriger les points de l'audit de sécurité du 2026-12-03 : dépendances, worker, clés, mots de passe, en-têtes, IA/MCP, clients et infra",
+  "created": "2026-12-03",
+  "updated": "2026-12-04",
+  "tags": [
+    "securite",
+    "dependances",
+    "authentification",
+    "extension",
+    "ios",
+    "mcp",
+    "messenger"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-03",
+      "type": "Création",
+      "description": "Plan rédigé depuis l'audit du 2026-12-03 : 8 lots (dépendances, worker, clés et API, mots de passe, en-têtes et logs, IA/MCP, clients, infra), 11 étapes, 6 questions ouvertes."
+    },
+    {
+      "date": "2026-12-03",
+      "type": "Décision",
+      "description": "Q1 à Q6 tranchées : recommandations du plan retenues telles quelles."
+    },
+    {
+      "date": "2026-12-03",
+      "type": "Implémentation",
+      "description": "Lot A livré (non commité) : symfony/* 8.1.12-8.1.13, twig/twig 3.31.1, symfony/ux-* 3.8.0-3.8.1, source-map-js 1.3.0 ; composer audit 0 avis (35 avant), npm audit 0 (1 haut avant). make lint sans finding, PHPUnit 698 verts. E2E : 67 verts, 7 ignorés, 2 erreurs dans AdminLinkTest (readyCard introuvable : les 24 liens les plus récents de la base de dev sont pending, laissés par des runs E2E précédents — pollution de données, sans lien avec la mise à jour, à confirmer sur une base réinitialisée). Écarts : (1) composer.json modifié par bump-after-update (minimums relevés aux versions corrigées) et config/reference.php régénéré ; (2) cache var/cache/test à vider après une mise à jour de vendor : SecurityHeadersTest (debug false) échouait sur un conteneur compilé périmé."
+    },
+    {
+      "date": "2026-12-03",
+      "type": "Vérification",
+      "description": "Lot A sur base de dev réinitialisée (make db-reset) et workers relancés (le consumer async local était arrêté, celui du scheduler tournait sur l'ancien code depuis le 2026-11-22) : AdminLinkTest 3/3 vert, RichCardTest 5/6 vert seul (1 ignoré). Suite complète : 66/69, les 3 erreurs sont dans RichCardTest (enrichissement > 45 s : 17 aperçus des E2E précédents encore en file à la fin du run). Fragilité préexistante déjà notée dans les stories 022 à 026, sans lien avec la mise à jour."
+    },
+    {
+      "date": "2026-12-03",
+      "type": "Implémentation",
+      "description": "Lot B livré (non commité) : Accept-Encoding: identity sur les images d'aperçu ; 20 articles au plus par relève RSS (les plus récents, le reste marqué vu) ; 30 liens par heure et par membre sur POST /liens/ajouter, /api/extension/links et /api/extension/shared-links (429) ; transport announce (SendAnnouncement, RunAiPass) consommé avant async en prod et en local. make lint sans finding, PHPUnit 707 verts, E2E ciblés verts (AddLink, Extension, Classify, Source, Pwa, AiPass, AdminAnnouncementChannel). Écarts : (1) quota porté par LinkSubmissionThrottleListener (requête, après le pare-feu) et non par LinkManager : LinkManager et les deux processors sont au plafond Mago (paramètres, méthodes, complexité) ; conséquence, le web répond une page 429 en texte au lieu d'une erreur de formulaire, et toute soumission compte, même refusée ensuite ; pas de LinkRateLimitException ; (2) pas de refus explicite de Content-Encoding : avec l'en-tête posé, Symfony ne décompresse plus et des octets gzip échouent au contrôle du type ; (3) pas de journalisation des articles écartés par le plafond RSS (6e dépendance refusée par Mago) ; (4) en test, compteurs du limiteur dans un pool array (vidé entre deux requêtes) : les tests consomment les jetons puis font une seule requête ; (5) le listener ne lit l'utilisateur que sur les routes visées, sinon la session démarre et les bandeaux publics deviennent privés (MediaControllerTest)."
+    },
+    {
+      "date": "2026-12-03",
+      "type": "Implémentation",
+      "description": "Lot C livré (non commité) : UserManager::changePassword() et deactivate() révoquent la clé de l'extension (une réactivation ne la rend plus valide) ; ExtensionCategorySelection bornée par Count(1..3) + All(Type int), un complément vide renvoie 422 sans décrire le lien ; ExtensionLink validé par API Platform (validate: false retiré) avec Count(max 3) + All(Type int) sur les catégories ; ExtensionApiThrottleListener compte les refus par couple IP + empreinte SHA-256 de l'en-tête Authorization (une clé révoquée ne bloque plus les collègues derrière le même NAT). make lint sans finding, PHPUnit 712 verts, E2E ciblés verts (Extension, ExtensionUpdate, AdminUser, Login, AddLink). Écarts : (1) extension/popup.js affiche le detail du 429 renvoyé par le serveur au lieu d'un message figé « clés refusées » (sinon le plafond de 30 liens par heure du lot B s'affichait comme un refus de clé) ; non couvert par un E2E, livré aux membres avec la version 0.3.0 du lot G ; (2) SQLite accepte ici 40 000 paramètres : le test « énorme sélection » vérifie la borne à 3, pas une erreur SQL évitée ; (3) tests de révocation dans UserManagerKeyRevocationTest (UserManagerTest au plafond de méthodes Mago) ; (4) McpThrottleListener inchangé (un seul jeton, admin permanent)."
+    },
+    {
+      "date": "2026-12-04",
+      "type": "Implémentation",
+      "description": "Lot F livré (non commité) : AiCategoryCurator::MAX_RENAMES_PER_PASS = 10 (passage Radar et rename_category du MCP) ; AiLinkReviser::MAX_REVISIONS_PER_PASS = 50 (reclassify_link et redescribe_link confondus), refus inscrits au journal comme les fusions ; ReadTools renvoie titre, site, description, contexte et noms de catégories sur une ligne ; page /aide/mcp : fichier radar-mcp.json et session isolée « claude --tools \"\" --strict-mcp-config --mcp-config radar-mcp.json » (options vérifiées dans claude --help), règles et FAQ mises à jour. make lint sans finding, PHPUnit 716 verts, E2E AiPass, Classify, Skill verts. Écarts : (1) AiLinkPass garde 30 liens par passage mais les envoie en 3 appels de 10 (BATCH_SIZE) au lieu de ramener LINK_LIMIT à 10 : le passage planifié ne tourne que deux fois par jour ouvré, 10 liens par passage auraient divisé la capacité par trois ; si l'IA échoue au 2e ou 3e lot, les lots déjà appliqués restent ; (2) recommandation de session isolée par --tools \"\" et --strict-mcp-config plutôt qu'un settings.json en allow/deny : plus simple et plus fermé ; (3) non fait, à faire par l'admin : retirer le serveur radar (production, jeton de prod) de la configuration locale du projet de dev — claude mcp remove radar -s local ; (4) connexion d'une vraie session Claude Code avec radar-mcp.json non essayée de bout en bout (format identique à .mcp.json)."
+    },
+    {
+      "date": "2026-12-04",
+      "type": "Vérification",
+      "description": "Lot F, écart (3) résolu : l'admin a retiré le serveur radar (production) de la configuration locale du projet de dev (claude mcp remove radar -s local). La curation passe désormais par la session isolée décrite sur /aide/mcp."
+    },
+    {
+      "date": "2026-12-04",
+      "type": "Implémentation",
+      "description": "Lot E phase 1 livré (non commité) : X-Content-Type-Options nosniff et Permissions-Policy sur toute réponse principale ; Content-Security-Policy-Report-Only (default-src 'self', script-src 'self' + nonce, style-src 'self' 'unsafe-inline' + Google Fonts, font-src gstatic, img-src 'self' data:, frame-src youtube-nocookie, object-src 'none', base-uri, form-action, report-uri /csp-report), frame-ancestors 'none' reste bloquant ; nonce posé par importmap() et la meta csp-nonce (Turbo) dans base et security ; /csp-report (membre connecté) journalise directive, URI bloquée, document et source tronqués sur le canal csp (stderr en prod, au niveau warning) ; canaux http_client et csp exclus du handler main de prod. make lint sans finding, PHPUnit 721 verts, E2E 66/69 (3 erreurs RichCardTest connues). Écarts : (1) nonce stable par session (HMAC du cookie de session et de kernel.secret, aléatoire sans session) au lieu d'un nonce par requête : Turbo recopie sur les scripts des pages suivantes le nonce de leur réponse alors que la politique reste celle du premier chargement (même choix que Rails pour Turbo) ; un nonce divulgué reste valable jusqu'à la fin de la session ; (2) styles/app.css et live.min.css liés par <link> dans les layouts au lieu d'être importés par le JS (app.js, autoimport de controllers.json à false) : AssetMapper remplaçait ces imports par des modules data:application/javascript que Chrome bloque malgré le nonce ; mêmes fichiers, même ordre ; (3) violations restantes en dev, toutes vérifiées comme propres au dev (barre du profiler réinsérée par Turbo, page d'exception 403 de dev) : sans la barre, 0 violation sur Source, TurboNavigation, AddLink, Filter, Modal, Extension, Skill ; (4) limiteur link_submission en pool mémoire aussi en dev (when@dev), sinon la suite E2E dépassait 30 liens par heure au 3e passage et échouait en 429 ; (5) /csp-report derrière la session : les violations de la page de connexion (anonyme) ne remontent pas ; (6) pas de test de la config Monolog de prod (vérifiée par debug:config) ; (7) GOOGLE_CHAT_DSN à retirer à la main du .env de prod ; (8) piège noté : un test en debug false garde un conteneur compilé périmé, vider var/cache/test après tout changement de service."
+    },
+    {
+      "date": "2026-12-04",
+      "type": "Implémentation",
+      "description": "Lot D livré (non commité) : page /mon-compte/mot-de-passe (mot de passe actuel, nouveau confirmé, session courante rouverte par Security::login, autres sessions et remember-me invalidés, clé d'extension révoquée), lien « Mon mot de passe » dans le menu ; colonne user.password_change_required (migration Version20261204090753, down testé), posée par UserManager::create et ::changePassword (réinitialisation admin), levée par ::changeOwnPassword ; PasswordChangeRequiredListener renvoie toute page vers la page tant que le drapeau est posé (seulement avec cookie de session : pas de session démarrée sur les réponses publiques) ; 12 caractères minimum et NotCompromisedPassword(skipOnError) sur création, réinitialisation et changement ; App\\Security\\LoginRateLimiter = DefaultLoginRateLimiter (25 par adresse, 5 par email + adresse sur 15 min) + 20 par email sur 1 h toutes adresses confondues ; UnknownUserTimingListener hache le mot de passe essayé pour un email inconnu (mesuré en local : 0,68 à 0,70 s dans les deux cas) ; logout.enable_csrf. make lint sans finding, PHPUnit 734 verts, E2E 66/69 (3 erreurs RichCardTest connues). Écarts : (1) déconnexion gardée en lien GET avec jeton (logout_path) au lieu d'un formulaire POST : le CSRF sans état vérifie Sec-Fetch-Site, un lien venu d'un autre site arrive en cross-site et ne déconnecte pas (testé) ; (2) limiteurs de connexion en pool mémoire en dev et en test, comme link_submission ; (3) contrepartie assumée du plafond par email : qui connaît l'email d'un membre peut bloquer ses connexions une heure ; (4) app:user:create passe aussi par UserManager::create : le premier compte d'une installation (deploy.sh --reset) devra changer son mot de passe à la première connexion ; (5) helpers de test : account() = membre installé, provisionalAccount() = compte tout juste créé, statusAdminClient() idem ; AdminUserTest E2E vérifie la redirection vers la page ; (6) NotCompromisedPassword actif en dev : la création d'un compte interroge api.pwnedpasswords.com (k-anonymat), y compris pendant l'E2E AdminUserTest."
+    },
+    {
+      "date": "2026-12-04",
+      "type": "Implémentation",
+      "description": "Lot G livré (non commité). Extension 0.3.0 : à l'ouverture, la vérification de doublon n'envoie qu'une adresse http(s) publique sans fragment (jamais localhost, nom sans point, IPv4 privée, IPv6 littérale, .local/.internal/.lan/.home.arpa, ni fichier) — ExtensionPrivacyTest (E2E) ; politique de confidentialité corrigée ; paquet des membres limité à l'hôte configuré (host_permissions dérivé de DEFAULT_URI, le manifest source garde radar.wip pour la recette) ; clé saisie en type=password. iOS : l'extension de partage extrait sur l'iPhone le premier lien http(s) (URL partagée, sinon NSDataDetector sur le texte) et n'envoie que lui, affiché trois secondes avec « Annuler » avant l'envoi (Q1) ; trousseau en WhenUnlockedThisDeviceOnly, l'élément d'une version précédente est mis à jour à la lecture ; bouton « Oublier la clé » ; README et recette iOS à jour. make lint sans finding, PHPUnit 735 verts, E2E extension verts (Privacy, Extension, ExtensionUpdate), build iOS Debug Simulateur réussi sans avertissement. Écarts : (1) parcours iOS (partage, Annuler, Oublier la clé, migration du trousseau) non essayé sur Simulateur ni iPhone : recette manuelle du README à jouer ; (2) SharedLink::$text toujours accepté côté serveur pour les anciennes builds, à retirer quand toutes les apps auront été réinstallées ; (3) avec ThisDeviceOnly, la clé ne suit plus une restauration sur un nouvel iPhone : la recoller."
+    },
+    {
+      "date": "2026-12-04",
+      "type": "Implémentation",
+      "description": "Lot H livré (non commité) : McpTokenHandler refuse un secret de moins de 32 caractères (comme un secret vide ; prod à 64) ; /liens/reprendre et /design-system réservés à l'admin permanent, entrée « Reprendre un lien de Chat » masquée aux autres (Q4) ; LinkMediaCleanupListener (postRemove de Link) supprime image d'aperçu et favicon que plus aucun lien n'utilise ; .mcp.json épinglé (chrome-devtools-mcp 1.15.0, @playwright/mcp 0.0.86) ; nom du serveur et compte SSH retirés de .env.script.example et de forge/stack.md (Q5) ; image en www-data (setcap CAP_NET_BIND_SERVICE sur FrankenPHP, var/ et config Caddy à www-data), service migrate en root qui rend data et storage à www-data, compte de deploy.sh --reset créé en www-data. Vérifié par une image construite en local avec un compose de test isolé (secrets jetables) : volume simulé root rendu à www-data par migrate, web et worker en uid 33, /login 200, connexion, redirection vers le changement de mot de passe, changement réussi, écritures sessions, compteurs et visuels ; environnement supprimé ensuite. make lint sans finding, PHPUnit 739 verts, E2E Search, Modal, AddLink, Login verts. Écarts : (1) pas de méthode de dépôt pour les visuels : count() natif sur la colonne (LinkRepository au plafond Mago) ; (2) jeton trop court refusé à l'appel et non au démarrage (une erreur de config ne fait pas tomber le site) ; jeton de test passé à 34 caractères ; (3) le nom du serveur reste dans l'historique git et dans des stories antérieures ; (4) vérification des ports joignables depuis le conteneur (SSRF vers l'IP publique du VPS) non faite : à faire sur le serveur."
+    }
+  ]
+}

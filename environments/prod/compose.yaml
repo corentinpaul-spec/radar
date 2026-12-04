@@ -32,12 +32,12 @@ services:
       retries: 3
       start_period: 30s
 
-  # Un seul consumer pour les deux transports : la relève horaire (scheduler) d'abord, puis aperçus,
-  # relèves et annonces Chat. Un seul : le limiteur par domaine vit dans le cache local du conteneur.
+  # Un seul consumer pour les trois transports, dans l'ordre : la relève horaire (scheduler), puis annonces Chat et
+  # passages IA, puis aperçus et relèves. Un seul : le limiteur par domaine vit dans le cache local du conteneur.
   worker:
     image: radar-app
     pull_policy: never
-    command: ["bin/console", "messenger:consume", "scheduler_default", "async", "--time-limit=3600", "--memory-limit=256M"]
+    command: ["bin/console", "messenger:consume", "scheduler_default", "announce", "async", "--time-limit=3600", "--memory-limit=256M"]
     env_file:
       - .env
     volumes: *app-volumes
@@ -49,13 +49,15 @@ services:
     logging: *default-logging
 
   # Lancé par deploy.sh, web et worker arrêtés. WAL : les lectures du web ne sont plus bloquées par les écritures du worker.
+  # Seul service en root : il rend à www-data les volumes créés quand l'image tournait en root.
   migrate:
     image: radar-app
     pull_policy: never
     profiles: [tools]
+    user: root
     healthcheck:
       disable: true
-    command: ["sh", "-c", "bin/console doctrine:migrations:migrate -n --allow-no-migration && bin/console dbal:run-sql 'PRAGMA journal_mode=WAL'"]
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate -n --allow-no-migration && bin/console dbal:run-sql 'PRAGMA journal_mode=WAL' && chown -R www-data:www-data var/data var/storage"]
     env_file:
       - .env
     volumes: *app-volumes

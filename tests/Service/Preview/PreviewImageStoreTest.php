@@ -63,6 +63,23 @@ final class PreviewImageStoreTest extends TestCase
         )];
         yield 'surface au-delà de 16 Mpx' => [new MockResponse(TestImage::png(4100, 4100))];
         yield 'erreur HTTP' => [new MockResponse('', ['http_code' => 404])];
+        yield 'compressé malgré identity, jamais décompressé (bombe gzip)' => [new MockResponse(
+            (string) gzencode(TestImage::png()),
+            ['response_headers' => ['content-encoding' => 'gzip', 'content-type' => 'image/png']],
+        )];
+    }
+
+    /** Sans `identity`, le client décompresse lui-même et le plafond de 5 Mo ne compte que les octets compressés. */
+    public function testAsksForUncompressedBytes(): void
+    {
+        $response = new MockResponse(TestImage::png());
+
+        $this->store($response, new Filesystem(new InMemoryFilesystemAdapter()))->storePreview(self::IMAGE_URL);
+
+        self::assertSame(
+            ['Accept-Encoding: identity'],
+            $response->getRequestOptions()['normalized_headers']['accept-encoding'] ?? null,
+        );
     }
 
     public function testIgnoresMissingAddress(): void

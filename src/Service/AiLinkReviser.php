@@ -17,6 +17,9 @@ use App\Exception\LinkUnclassifiedException;
  */
 final readonly class AiLinkReviser
 {
+    /** Reclassements et réécritures confondus : une page piégée ne fait pas réviser tout Radar en un passage. */
+    public const int MAX_REVISIONS_PER_PASS = 50;
+
     public function __construct(
         private LinkReviser $reviser,
         private AiLinkCurator $curator,
@@ -34,6 +37,10 @@ final readonly class AiLinkReviser
     {
         AiPassJournal::assertRunning($pass);
         $label = AiLinkCurator::label($link);
+        if (self::capReached($pass)) {
+            return $this->skip($pass, $label, self::capMessage());
+        }
+
         $proposal = AiLinkProposal::replacing($categoryNames, null);
         $names = $proposal->categoryNames;
         $error = $proposal->invalidity();
@@ -75,6 +82,10 @@ final readonly class AiLinkReviser
     {
         AiPassJournal::assertRunning($pass);
         $label = AiLinkCurator::label($link);
+        if (self::capReached($pass)) {
+            return $this->skip($pass, $label, self::capMessage());
+        }
+
         $proposal = AiLinkProposal::replacing([], $description);
         $description = $proposal->description;
         $error = $proposal->invalidity();
@@ -96,6 +107,22 @@ final readonly class AiLinkReviser
         $this->journal->record($pass, AiPassEntryType::Redescribed, $label, $detail);
 
         return true;
+    }
+
+    private static function capReached(AiPass $pass): bool
+    {
+        return (
+            ($pass->countEntries(AiPassEntryType::Reclassified) + $pass->countEntries(AiPassEntryType::Redescribed))
+            >= self::MAX_REVISIONS_PER_PASS
+        );
+    }
+
+    private static function capMessage(): string
+    {
+        return \sprintf(
+            'Plafond de %d révisions par passage atteint : à proposer plus tard.',
+            self::MAX_REVISIONS_PER_PASS,
+        );
     }
 
     /** @return list<string> */

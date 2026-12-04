@@ -15,3 +15,44 @@ framework:
             policy: sliding_window
             limit: 10
             interval: '15 minutes'
+        # Création de liens : 30 par heure et par membre, formulaire, extension et iPhone confondus (clé volée).
+        link_submission:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+        # Connexion (App\Security\LoginRateLimiter) : 5 essais par email et adresse et 25 par adresse sur 15 minutes,
+        # 20 par email sur une heure, toutes adresses confondues.
+        login_address: &login_address
+            policy: fixed_window
+            limit: 25
+            interval: '15 minutes'
+        login_email_address: &login_email_address
+            policy: fixed_window
+            limit: 5
+            interval: '15 minutes'
+        login_email: &login_email
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+
+# Les compteurs vivent dans le conteneur (vidés à chaque requête) : les tests fonctionnels et la suite E2E, lancée sur le
+# serveur de dev, ajoutent bien plus de 30 liens par heure et se connectent bien plus de 20 fois par heure avec les
+# mêmes comptes de fixtures ; un compteur persistant les ferait échouer d'une exécution à l'autre. Les plafonds sont
+# couverts par les tests (LinkRateLimitTest, LoginRateLimiterTest, LoginThrottlingTest).
+when@dev: &limiters_in_memory
+    framework:
+        cache:
+            pools:
+                cache.limiter_in_memory:
+                    adapter: cache.adapter.array
+        rate_limiter:
+            link_submission:
+                policy: sliding_window
+                limit: 30
+                interval: '1 hour'
+                cache_pool: cache.limiter_in_memory
+            login_address: { <<: *login_address, cache_pool: cache.limiter_in_memory }
+            login_email_address: { <<: *login_email_address, cache_pool: cache.limiter_in_memory }
+            login_email: { <<: *login_email, cache_pool: cache.limiter_in_memory }
+
+when@test: *limiters_in_memory

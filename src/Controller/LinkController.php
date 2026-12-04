@@ -15,6 +15,7 @@ use App\Form\LinkType;
 use App\Form\Model\HistoricalLinkSubmission;
 use App\Form\Model\LinkClassification;
 use App\Form\Model\LinkSubmission;
+use App\Security\AdminVoter;
 use App\Service\LinkClassifier;
 use App\Service\LinkManager;
 use App\Service\LinkOpeningRecorder;
@@ -27,6 +28,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class LinkController extends AbstractController
 {
@@ -72,7 +74,9 @@ final class LinkController extends AbstractController
         ]);
     }
 
+    /** Lien daté et attribué à un autre membre : réservé à l'admin permanent, qui reprend l'historique Chat. */
     #[Route(path: '/liens/reprendre', name: 'app_link_seed', methods: ['GET', 'POST'])]
+    #[IsGranted(AdminVoter::PERMANENT_ADMIN)]
     public function seed(Request $request, LinkManager $linkManager, #[CurrentUser] User $user): Response
     {
         $submission = new HistoricalLinkSubmission();

@@ -34,4 +34,13 @@ RUN composer dump-autoload --no-dev --classmap-authoritative \
     && bin/console asset-map:compile \
     && bin/console cache:warmup
 
+# Sans root : www-data. FrankenPHP garde le port 80 par la capacité CAP_NET_BIND_SERVICE ; var/ (cache, base,
+# visuels) et la configuration de Caddy lui appartiennent. Un volume nommé neuf hérite de ces droits ; un volume
+# existant est rendu à www-data par le service `migrate` (environments/prod/compose.yaml).
+RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+    && mkdir -p var/data var/storage \
+    && chown -R www-data:www-data /app/var /config/caddy /data/caddy
+
+USER www-data
+
 EXPOSE 80

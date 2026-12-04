@@ -93,7 +93,7 @@ if [ "$RESET" = 1 ]; then
   # Le mot de passe passe par l'entrée standard : ni dans la ligne de commande distante, ni dans l'environnement des conteneurs.
   step "Étape 4 bis : compte $RADAR_USER_EMAIL"
   printf '%s\n' "$RADAR_USER_PASSWORD" | ssh "$REMOTE_USER@$REMOTE_HOST" \
-    "set -euo pipefail; cd '$SITE_DIR' && $COMPOSE run --rm -T migrate bin/console app:user:create '$RADAR_USER_EMAIL' --password-stdin"
+    "set -euo pipefail; cd '$SITE_DIR' && $COMPOSE run --rm -T --user www-data migrate bin/console app:user:create '$RADAR_USER_EMAIL' --password-stdin"
 fi
 
 step "Étape 5 : démarrage du web et du worker"

@@ -30,6 +30,11 @@ services:
         factory: ['App\HttpClient\PreviewHttpClientFactory', 'create']
         arguments: ['@http_client', '@limiter.preview_host', 'RadarBot/1.0 (+%env(DEFAULT_URI)%)']
 
+    # Limites de connexion de Symfony (adresse, email + adresse), complétées par App\Security\LoginRateLimiter.
+    app.login_rate_limiter.address:
+        class: Symfony\Component\Security\Http\RateLimiter\DefaultLoginRateLimiter
+        arguments: ['@limiter.login_address', '@limiter.login_email_address', '%kernel.secret%']
+
 # DataFixtures\ n'est autoloadé qu'avec les dépendances de dev (autoload-dev) : absent de l'image de prod.
 when@dev:
     services:

@@ -38,6 +38,7 @@ final readonly class UserManager
         $user->setTeam($team);
         $user->setAdmin($admin);
         $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+        $user->requirePasswordChange();
         $this->userRepository->save($user);
 
         return $user;
@@ -66,9 +67,24 @@ final readonly class UserManager
         $this->userRepository->save($user);
     }
 
+    /**
+     * Mot de passe provisoire défini par un admin : le membre devra le changer. Révoque aussi la clé de l'extension,
+     * un compte repris ne garde pas l'accès par l'API.
+     */
     public function changePassword(User $user, #[\SensitiveParameter] string $plainPassword): void
     {
         $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+        $user->requirePasswordChange();
+        $user->revokeExtensionKey();
+        $this->userRepository->save($user);
+    }
+
+    /** Mot de passe choisi par le membre lui-même : définitif. Révoque aussi la clé de l'extension. */
+    public function changeOwnPassword(User $user, #[\SensitiveParameter] string $plainPassword): void
+    {
+        $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
+        $user->confirmPasswordChange();
+        $user->revokeExtensionKey();
         $this->userRepository->save($user);
     }
 
@@ -80,6 +96,8 @@ final readonly class UserManager
         }
 
         $user->deactivate();
+        // Une réactivation ne doit pas rendre valide une clé de moins de 90 jours.
+        $user->revokeExtensionKey();
         $this->userRepository->save($user);
     }
 

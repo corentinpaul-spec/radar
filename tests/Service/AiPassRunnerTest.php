@@ -39,7 +39,8 @@ final class AiPassRunnerTest extends AiTestCase
         self::assertNotNull($saved->getAiClassifiedAt());
     }
 
-    public function testSendsAtMostThirtyLinksMostRecentFirstInOneCall(): void
+    /** Lots de dix : une page piégée n'oriente que les neuf autres liens de son appel. */
+    public function testSendsAtMostThirtyLinksMostRecentFirstInBatchesOfTen(): void
     {
         $links = [];
         for ($i = 0; $i <= AiLinkPass::LINK_LIMIT; ++$i) {
@@ -48,9 +49,12 @@ final class AiPassRunnerTest extends AiTestCase
 
         $this->runner()->run(AiPassTrigger::Scheduled);
 
-        self::assertCount(1, $this->service(FakeLinkAdvisor::class)->calls);
-        $sent = $this->service(FakeLinkAdvisor::class)->calls[0] ?? self::fail('Aucun appel à l\'IA.');
-        self::assertCount(AiLinkPass::LINK_LIMIT, $sent);
+        $calls = $this->service(FakeLinkAdvisor::class)->calls;
+        self::assertSame(
+            array_fill(0, AiLinkPass::LINK_LIMIT / AiLinkPass::BATCH_SIZE, AiLinkPass::BATCH_SIZE),
+            array_map(count(...), $calls),
+        );
+        $sent = $calls[0] ?? self::fail('Aucun appel à l\'IA.');
         $newest = $links[AiLinkPass::LINK_LIMIT] ?? self::fail('Lien le plus récent absent.');
         $oldest = $links[0];
         self::assertSame($newest->getId(), array_first($sent)?->getId());

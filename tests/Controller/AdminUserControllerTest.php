@@ -134,7 +134,8 @@ final class AdminUserControllerTest extends AdminUserWebTestCase
         $client = $this->loggedClient();
         $account = $this->account();
 
-        $this->submit($client, ['password' => 'court'], $this->editPath($account), 'user_password');
+        // 11 caractères : un de moins que le minimum.
+        $this->submit($client, ['password' => 'onze-chars!'], $this->editPath($account), 'user_password');
 
         self::assertResponseStatusCodeSame(422);
     }

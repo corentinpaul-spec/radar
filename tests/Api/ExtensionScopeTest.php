@@ -34,7 +34,8 @@ final class ExtensionScopeTest extends ExtensionApiTestCase
         self::assertResponseStatusCodeSame(401);
     }
 
-    public function testRepeatedFailuresThrottleTheAddress(): void
+    /** Une clé révoquée qui insiste derrière le NAT du bureau ne bloque qu'elle-même, pas les collègues. */
+    public function testRepeatedFailuresThrottleThatKeyFromThatAddressOnly(): void
     {
         $key = $this->keyFor($this->member());
         $ip = self::randomIp('172');
@@ -43,10 +44,10 @@ final class ExtensionScopeTest extends ExtensionApiTestCase
             self::assertResponseStatusCodeSame(401);
         }
 
-        $this->api('GET', '/api/extension/categories', $key, ip: $ip);
+        $this->api('GET', '/api/extension/categories', 'rdr_wrong', ip: $ip);
         self::assertResponseStatusCodeSame(429);
 
-        $this->api('GET', '/api/extension/categories', $key);
+        $this->api('GET', '/api/extension/categories', $key, ip: $ip);
         self::assertResponseIsSuccessful();
     }
 

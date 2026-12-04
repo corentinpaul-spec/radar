@@ -13,14 +13,24 @@ enum KeyStore {
         ]
     }
 
+    /// Lisible téléphone déverrouillé seulement, jamais copiée vers un autre appareil par une sauvegarde.
+    private static let accessibility = kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String
+
     static func read() -> String? {
         var search = query
         search[kSecReturnData as String] = true
+        search[kSecReturnAttributes as String] = true
         search[kSecMatchLimit as String] = kSecMatchLimitOne
 
         var item: CFTypeRef?
-        guard SecItemCopyMatching(search as CFDictionary, &item) == errSecSuccess, let data = item as? Data else {
+        guard SecItemCopyMatching(search as CFDictionary, &item) == errSecSuccess,
+              let attributes = item as? [String: Any],
+              let data = attributes[kSecValueData as String] as? Data else {
             return nil
+        }
+        // Clé enregistrée par une version précédente (AfterFirstUnlock) : passée à la protection actuelle.
+        if attributes[kSecAttrAccessible as String] as? String != accessibility {
+            SecItemUpdate(query as CFDictionary, [kSecAttrAccessible as String: accessibility] as CFDictionary)
         }
         return String(data: data, encoding: .utf8)
     }
@@ -30,7 +40,7 @@ enum KeyStore {
         SecItemDelete(query as CFDictionary)
         var item = query
         item[kSecValueData as String] = Data(key.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        item[kSecAttrAccessible as String] = accessibility
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
     }
 

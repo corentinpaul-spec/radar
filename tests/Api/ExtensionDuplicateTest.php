@@ -48,6 +48,38 @@ final class ExtensionDuplicateTest extends ExtensionApiTestCase
         self::assertNotificationCount(0);
     }
 
+    /** Sans quoi un complément vide lirait n'importe quel lien par son id, sans rien modifier. */
+    public function testEmptyCompletionIsRefused(): void
+    {
+        $key = $this->keyFor($this->member());
+        $url = $this->existingLink($key, ['Agents']);
+        $duplicate = $this->api('GET', '/api/extension/duplicate?url=' . rawurlencode($url), $key);
+        self::assertIsInt($duplicate['id'] ?? null);
+
+        $body = $this->api('POST', sprintf('/api/extension/duplicate/%d/categories', $duplicate['id']), $key, [
+            'categories' => [],
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('Choisissez au moins une catégorie', self::violations($body));
+        self::assertArrayNotHasKey('freeSlots', $body);
+    }
+
+    /** Borné à la désérialisation : la requête `IN` des catégories ne voit jamais plus de trois ids. */
+    public function testHugeSelectionIsRefusedBeforeTheQuery(): void
+    {
+        $key = $this->keyFor($this->member());
+        $url = $this->existingLink($key, ['Agents']);
+        $duplicate = $this->api('GET', '/api/extension/duplicate?url=' . rawurlencode($url), $key);
+        self::assertIsInt($duplicate['id'] ?? null);
+
+        $this->api('POST', sprintf('/api/extension/duplicate/%d/categories', $duplicate['id']), $key, [
+            'categories' => range(start: 1, end: 40_000),
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testCompletionBeyondThreeCategoriesIsRefused(): void
     {
         $key = $this->keyFor($this->member());

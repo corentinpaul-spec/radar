@@ -18,7 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 /** Accès de Claude Code par MCP : jeton de `.env.test`, protocole JSON-RPC sur `/mcp`, une IP au hasard par test. */
 abstract class McpTestCase extends WebTestCase
 {
-    protected const string TOKEN = 'jeton-mcp-de-test';
+    protected const string TOKEN = 'jeton-mcp-de-test-0123456789abcdef';
 
     protected KernelBrowser $client;
 

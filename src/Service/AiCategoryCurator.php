@@ -25,6 +25,9 @@ final readonly class AiCategoryCurator
      */
     public const int MAX_MERGES_PER_DAY = 3;
 
+    /** Une page piégée dans les exemples ne fait pas renommer tout le référentiel en un passage. */
+    public const int MAX_RENAMES_PER_PASS = 10;
+
     public function __construct(
         private CategoryManager $categoryManager,
         private CategoryMerger $categoryMerger,
@@ -38,6 +41,20 @@ final readonly class AiCategoryCurator
     {
         self::assertMayReorganize($pass);
         $oldName = $category->getName();
+        if ($pass->countEntries(AiPassEntryType::CategoryRenamed) >= self::MAX_RENAMES_PER_PASS) {
+            $this->journal->record(
+                $pass,
+                AiPassEntryType::Skipped,
+                $oldName,
+                \sprintf(
+                    'Plafond de %d renommages par passage atteint : à proposer plus tard.',
+                    self::MAX_RENAMES_PER_PASS,
+                ),
+            );
+
+            return false;
+        }
+
         $name = trim($name);
         if ('' === $name || mb_strlen($name) > AiLinkProposal::CATEGORY_NAME_MAX_LENGTH) {
             $this->journal->record(

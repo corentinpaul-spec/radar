@@ -88,10 +88,13 @@ final readonly class ExtensionPackage
         );
     }
 
+    /** Le manifest source autorise aussi l'hôte de dev (recette) : le paquet des membres n'accède qu'à Radar. */
     private function packagedManifest(): string
     {
         return json_encode(
-            ['key' => $this->publicKey] + $this->manifest(),
+            ['key' => $this->publicKey]
+            + ['host_permissions' => [rtrim($this->radarUrl, characters: '/') . '/*']]
+            + $this->manifest(),
             \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR,
         );
     }

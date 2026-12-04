@@ -9,6 +9,14 @@ framework:
                 retry_strategy:
                     max_retries: 3
                     multiplier: 2
+            # Annonces Chat et passages IA : consommés avant `async`, une rafale d'aperçus ne les retarde plus.
+            announce:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: announce
+                retry_strategy:
+                    max_retries: 3
+                    multiplier: 2
             failed: 'doctrine://default?queue_name=failed'
             # sync: 'sync://'
 
@@ -23,8 +31,8 @@ framework:
             App\Message\FetchLinkPreview: async
             App\Message\RefreshLinkPreview: async
             App\Message\FetchSource: async
-            App\Message\RunAiPass: async
-            App\Message\SendAnnouncement: async
+            App\Message\RunAiPass: announce
+            App\Message\SendAnnouncement: announce
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

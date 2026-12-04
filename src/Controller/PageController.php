@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Repository\CategoryRepository;
 use App\Repository\LinkRepository;
 use App\Search\FeedQuery;
+use App\Security\AdminVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
@@ -14,6 +15,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class PageController extends AbstractController
 {
@@ -48,6 +50,7 @@ final class PageController extends AbstractController
     }
 
     #[Route(path: '/design-system', name: 'app_design_system')]
+    #[IsGranted(AdminVoter::PERMANENT_ADMIN)]
     public function designSystem(): Response
     {
         return $this->render('page/design-system.html.twig');

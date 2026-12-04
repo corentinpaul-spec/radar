@@ -5,7 +5,7 @@ proxy:
 workers:
     docker_compose: ~
     messenger_consume_async:
-        cmd: [ 'symfony', 'console', 'messenger:consume', 'async', '--silent' ]
+        cmd: [ 'symfony', 'console', 'messenger:consume', 'announce', 'async', '--silent' ]
     messenger_consume_scheduler:
         cmd: [ 'symfony', 'console', 'messenger:consume', 'scheduler_default', '--silent' ]
     tailwind:

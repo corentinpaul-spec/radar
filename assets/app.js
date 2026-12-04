@@ -1,5 +1,4 @@
 import './stimulus_bootstrap.js';
-import './styles/app.css';
 import { initFlowbite } from 'flowbite';
 
 // Flowbite ne s'initialise qu'au premier chargement : on le relance après chaque rendu Turbo

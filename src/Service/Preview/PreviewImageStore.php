@@ -68,11 +68,19 @@ final readonly class PreviewImageStore
             : $this->write(self::faviconPath($url), ImageCropper::cover($image, 64, 64), 'png');
     }
 
+    /**
+     * `Accept-Encoding` posé désactive la décompression du client : sans lui, `on_progress` ne compte que les octets
+     * compressés, et une bombe gzip de quelques Mo se décompresse en Go avant tout contrôle. Un serveur qui compresse
+     * quand même livre des octets gzip, que le contrôle du type refuse.
+     */
     private function download(string $url): ?\GdImage
     {
         try {
             $bytes = $this->httpClient->request('GET', $url, [
-                'headers' => ['Accept' => 'image/avif,image/webp,image/png,image/jpeg,image/gif'],
+                'headers' => [
+                    'Accept' => 'image/avif,image/webp,image/png,image/jpeg,image/gif',
+                    'Accept-Encoding' => 'identity',
+                ],
                 'on_progress' => static function (int $downloaded): void {
                     if ($downloaded > self::MAX_BYTES) {
                         throw new \RuntimeException('Image trop volumineuse.');

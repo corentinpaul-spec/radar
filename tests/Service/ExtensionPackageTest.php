@@ -54,6 +54,8 @@ final class ExtensionPackageTest extends TestCase
         $packaged = self::decode(self::unzip(self::package()->zip())['manifest.json'] ?? '');
 
         self::assertSame('cle-publique', $packaged['key'] ?? null);
+        // Le manifest source garde l'hôte de dev pour la recette ; le paquet des membres n'accède qu'à Radar.
+        self::assertSame(['https://radar.example/*'], $packaged['host_permissions'] ?? null);
         self::assertSame($source['version'] ?? null, $packaged['version'] ?? null);
         self::assertSame($source['version'] ?? null, self::package()->version());
         self::assertArrayNotHasKey('key', $source);
@@ -85,10 +87,10 @@ final class ExtensionPackageTest extends TestCase
         return new ExtensionPackage(self::SOURCE, $radarUrl, 'cle-publique');
     }
 
-    /** @return array{key?: string, version?: string, ...} */
+    /** @return array{key?: string, version?: string, host_permissions?: list<string>, ...} */
     private static function decode(string $json): array
     {
-        /** @var array{key?: string, version?: string, ...} */
+        /** @var array{key?: string, version?: string, host_permissions?: list<string>, ...} */
         return json_decode($json, associative: true, flags: \JSON_THROW_ON_ERROR);
     }
 
