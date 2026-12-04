@@ -10,6 +10,27 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-04 — Correctifs de l'audit de sécurité
+
+### ✨ Fonctionnel
+- **Page « Mon mot de passe »** — chaque membre change lui-même son mot de passe (12 caractères minimum, refus des mots de passe déjà fuités). Un mot de passe provisoire donné par un admin doit être changé à la première connexion, et le changement révoque la clé d'extension.
+- **Quotas** — 30 liens ajoutés par heure et par membre ; au plus 20 articles repris à chaque relève d'un flux RSS.
+- **Connexion durcie** — limite de tentatives par adresse email en plus de l'adresse IP, déconnexion protégée contre les requêtes forgées, temps de réponse identique pour un email inconnu.
+- **Extension Chrome 0.3.0** — la détection de doublon ne s'applique plus qu'aux pages publiques, et la clé est masquée à la saisie. **À réinstaller par les membres.**
+- **Partage iOS** — un seul lien est partagé (le premier trouvé, 3 secondes pour annuler), et la clé reste sur l'appareil, avec un bouton « Oublier la clé ».
+- **Pages réservées** — la reprise de l'historique Chat et le design system sont réservés à l'admin permanent.
+- **Aide MCP** — le guide lance Claude Code en session isolée (sans outils locaux).
+
+### 🔧 Technique
+- **Dépendances** — Symfony 8.1.12, Twig 3.31, UX 3.8 et source-map-js mis à jour : 0 avis composer et npm (35 auparavant).
+- **En-têtes de sécurité** — nosniff, Permissions-Policy, CSP en mode rapport avec nonce par session, et route `/csp-report`. Le passage en CSP bloquante viendra après une semaine sans violation.
+- **Plafonds IA** — au plus 10 renommages de catégories et 50 révisions de liens par passage, 10 liens par lot de classement.
+- **Messenger** — nouveau transport `announce`, consommé avant `async` par le worker.
+- **Jeton MCP** — 32 caractères minimum, sinon refusé.
+- **Image Docker** — l'application tourne en `www-data` (le service `migrate` réattribue les volumes existants).
+- **Nettoyage** — suppression des visuels devenus orphelins avec le lien, `.mcp.json` épinglé, nom du serveur et compte SSH retirés des exemples.
+- **Migration** — colonne `user.password_change_required`.
+
 ## [1.12.0] - 2026-12-02 — Channels d'annonce Google Chat
 
 ### ✨ Fonctionnel
@@ -357,7 +378,8 @@ Chaque version porte un **titre** et distingue les **évolutions fonctionnelles*
 - **Outillage qualité** — PHPUnit 13, PHPStan level 10, PHP-CS-Fixer, PHP Insights et Symfony AI Mate.
 - **Tests E2E en PHP** — Playwright PHP remplace Playwright JS : les tests tournent avec PHPUnit (testsuite `e2e`, `make playwright`).
 
-[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/gabrielmustiere/radar/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/gabrielmustiere/radar/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/gabrielmustiere/radar/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/gabrielmustiere/radar/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/gabrielmustiere/radar/compare/v1.10.0...v1.10.1
