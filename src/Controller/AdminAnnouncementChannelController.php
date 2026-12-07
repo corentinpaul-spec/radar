@@ -13,6 +13,7 @@ use App\Exception\InvalidWebhookUrlException;
 use App\Form\AnnouncementChannelType;
 use App\Form\AnnouncementRoutingType;
 use App\Form\Model\AnnouncementChannelSubmission;
+use App\Form\WeeklyTopType;
 use App\Repository\AnnouncementChannelRepository;
 use App\Security\AdminVoter;
 use App\Service\AnnouncementChannelManager;
@@ -58,6 +59,7 @@ final class AdminAnnouncementChannelController extends AbstractController
             'form' => $form,
             'defaultChannel' => $default,
             'routingForm' => null === $default ? null : $this->routingForm($default),
+            'weeklyTopForm' => $this->createForm(WeeklyTopType::class),
             'channels' => $channelRepository->findAllOrderedByName(),
         ]);
     }

@@ -46,7 +46,7 @@
                 </ol>
                 <p class="text-gray-500 dark:text-gray-400">
                     L'adresse d'un webhook n'est jamais réaffichée : à la modification, laissez le champ vide pour la garder.
-                    Un channel choisi dans le routage ne peut pas être supprimé.
+                    Un channel choisi dans le routage ou pour le top hebdo ne peut pas être supprimé.
                 </p>
             </div>
         </aside>
@@ -127,6 +127,22 @@
                     </button>
                 </div>
             {{ form_end(routingForm) }}
+        </section>
+
+        <section class="flex flex-col gap-2.5">
+            <h2 class="text-base font-bold text-gray-900 dark:text-white">Top hebdo</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                Chaque lundi à 10&nbsp;h, les 5 liens les plus aimés de la semaine précédente partent dans ce channel.
+                «&nbsp;Désactivé&nbsp;» : aucun envoi.
+            </p>
+            {{ form_start(weeklyTopForm, {action: path('app_admin_channel_weekly_top'), attr: {class: card, 'data-test': 'weekly-top-form'}}) }}
+                {{ form_rest(weeklyTopForm) }}
+                <div class="mt-3">
+                    <button type="submit" data-test="weekly-top-submit" class="{{ primary }}">
+                        <twig:ux:icon name="tabler:device-floppy" class="size-4"/> Enregistrer le top hebdo
+                    </button>
+                </div>
+            {{ form_end(weeklyTopForm) }}
         </section>
         {% endif %}
     </div>

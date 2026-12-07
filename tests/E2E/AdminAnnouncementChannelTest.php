@@ -37,7 +37,7 @@ final class AdminAnnouncementChannelTest extends E2ETestCase
         $this->expect($this->page->locator('[data-test="routing-youtube"] option:checked'))->toHaveText($name);
 
         $this->row($name)->locator('[data-test="channel-remove"]')->click();
-        $this->expect($this->page->locator('[role="alert"]'))->toContainText('sert encore au routage (Vidéo YouTube)');
+        $this->expect($this->page->locator('[role="alert"]'))->toContainText('sert encore à : Vidéo YouTube');
 
         $this->page->locator('[data-test="routing-youtube"]')->selectOption(['value' => '']);
         $this->page->locator('[data-test="routing-submit"]')->click();

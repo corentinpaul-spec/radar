@@ -14,11 +14,19 @@ enum AnnouncementTarget: string
     case X = 'x';
     case Image = 'image';
     case Article = 'article';
+    /** Top hebdo des liens les plus aimés : sa règle vaut activation, son channel est la destination. */
+    case WeeklyTop = 'weekly_top';
 
-    /** @return list<self> cibles réglables dans le routage : toutes sauf le défaut, fixé à la déclaration du premier channel */
+    /**
+     * @return list<self> cibles réglables dans le routage : ni le défaut, fixé à la déclaration du premier channel, ni le
+     *                    top hebdo, qui a son propre réglage (vide y veut dire désactivé, pas « suit le défaut »)
+     */
     public static function routable(): array
     {
-        return array_values(array_filter(self::cases(), static fn(self $target): bool => self::General !== $target));
+        return array_values(array_filter(
+            self::cases(),
+            static fn(self $target): bool => self::General !== $target && self::WeeklyTop !== $target,
+        ));
     }
 
     public static function fromSourceType(SourceType $type): self
@@ -31,6 +39,7 @@ enum AnnouncementTarget: string
         return match ($this) {
             self::General => 'Channel par défaut',
             self::Rss => 'Flux RSS',
+            self::WeeklyTop => 'Top hebdo',
             default => SourceType::from($this->value)->label(),
         };
     }

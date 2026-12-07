@@ -89,7 +89,7 @@ final class AdminAnnouncementChannelControllerTest extends AnnouncementChannelWe
         $client->followRedirect();
 
         self::assertSelectorTextContains('[role="alert"]', sprintf(
-            'Le channel « %s » sert encore au routage (Vidéo YouTube)',
+            'Le channel « %s » sert encore à : Vidéo YouTube',
             $videos->getName(),
         ));
         self::assertNotNull($this->channelRepository()->findOneByName($videos->getName()));

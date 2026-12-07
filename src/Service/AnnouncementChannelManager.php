@@ -123,14 +123,15 @@ final readonly class AnnouncementChannelManager
     }
 
     /**
-     * Le channel par défaut n'en fait pas partie : il ne se change pas.
+     * Sans cible précisée, celles du routage : le channel par défaut n'en fait pas partie, il ne se change pas.
+     * Les cibles non précisées ne bougent pas.
      *
-     * @param array<string, ?AnnouncementChannel> $routing channel de chaque cible réglable ; `null` retire la règle
+     * @param array<string, ?AnnouncementChannel> $routing channel de chaque cible ; `null` retire la règle
      */
-    public function route(array $routing): void
+    public function route(array $routing, AnnouncementTarget ...$targets): void
     {
         $rules = $this->ruleRepository->findAllIndexedByTarget();
-        foreach (AnnouncementTarget::routable() as $target) {
+        foreach ([] === $targets ? AnnouncementTarget::routable() : $targets as $target) {
             $channel = $routing[$target->value] ?? null;
             $rule = $rules[$target->value] ?? null;
             match (true) {
@@ -142,6 +143,15 @@ final readonly class AnnouncementChannelManager
         }
 
         $this->ruleRepository->flush();
+    }
+
+    /**
+     * Le top hebdo part le lundi dans ce channel ; `null` le désactive. Le channel du top ne peut pas être supprimé.
+     * Le contrôleur vérifie avant qu'un channel par défaut existe, comme pour le routage.
+     */
+    public function setWeeklyTop(?AnnouncementChannel $channel): void
+    {
+        $this->route([AnnouncementTarget::WeeklyTop->value => $channel], AnnouncementTarget::WeeklyTop);
     }
 
     /** @throws DuplicateChannelNameException */

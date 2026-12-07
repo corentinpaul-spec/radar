@@ -7,6 +7,7 @@ namespace App;
 use App\Enum\Type\AiPassTrigger;
 use App\Message\FetchSources;
 use App\Message\RunAiPass;
+use App\Message\SendWeeklyTop;
 use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule as SymfonySchedule;
@@ -22,6 +23,9 @@ final readonly class Schedule implements ScheduleProviderInterface
 {
     /** Passage de l'IA : 11 h et 16 h, heure de Paris, du lundi au vendredi. */
     public const string AI_PASS_CRON = '0 11,16 * * 1-5';
+
+    /** Top hebdo : le lundi à 10 h, heure de Paris, sur la semaine finie la veille. */
+    public const string WEEKLY_TOP_CRON = '0 10 * * 1';
 
     public function __construct(
         private CacheInterface $cache,
@@ -40,6 +44,7 @@ final readonly class Schedule implements ScheduleProviderInterface
                     new RunAiPass(AiPassTrigger::Scheduled),
                     new \DateTimeZone('Europe/Paris'),
                 ),
+                RecurringMessage::cron(self::WEEKLY_TOP_CRON, new SendWeeklyTop(), new \DateTimeZone('Europe/Paris')),
             );
     }
 }

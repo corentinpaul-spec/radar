@@ -7,6 +7,7 @@ namespace App\Tests;
 use App\Enum\Type\AiPassTrigger;
 use App\Message\FetchSources;
 use App\Message\RunAiPass;
+use App\Message\SendWeeklyTop;
 use App\Schedule;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -42,11 +43,25 @@ final class ScheduleTest extends TestCase
         );
     }
 
+    public function testWeeklyTopIsSentOnMondayAtTenInParis(): void
+    {
+        $trigger = $this->recurring(SendWeeklyTop::class)->getTrigger();
+        $paris = new \DateTimeZone('Europe/Paris');
+
+        // Mercredi 2 décembre 2026 : le lundi suivant à 10 h, puis le lundi d'après.
+        $monday = $trigger->getNextRunDate(new \DateTimeImmutable('2026-12-02 12:00', $paris));
+        self::assertEquals(new \DateTimeImmutable('2026-12-07 10:00', $paris), $monday);
+        self::assertEquals(
+            new \DateTimeImmutable('2026-12-14 10:00', $paris),
+            $trigger->getNextRunDate($monday ?? self::fail('Aucune échéance le lundi.')),
+        );
+    }
+
     /** @param class-string $class */
     private function recurring(string $class): RecurringMessage
     {
         $messages = new Schedule(new ArrayAdapter())->getSchedule()->getRecurringMessages();
-        self::assertCount(2, $messages);
+        self::assertCount(3, $messages);
         foreach ($messages as $message) {
             foreach ($message->getMessages($this->context($message)) as $generated) {
                 if ($generated instanceof $class) {

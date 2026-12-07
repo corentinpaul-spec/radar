@@ -12,7 +12,7 @@ final class ChannelInUseException extends \DomainException
     public function __construct(string $name, array $targets)
     {
         parent::__construct(sprintf(
-            'Le channel « %s » sert encore au routage (%s) : retirez-le d\'abord du routage.',
+            'Le channel « %s » sert encore à : %s. Choisissez-y un autre channel (ou désactivez le top hebdo) avant de le supprimer.',
             $name,
             implode(', ', array_map(static fn(AnnouncementTarget $target): string => $target->label(), $targets)),
         ));

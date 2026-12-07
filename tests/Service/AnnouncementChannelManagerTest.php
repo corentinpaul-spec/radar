@@ -69,6 +69,46 @@ final class AnnouncementChannelManagerTest extends TestCase
         self::assertSame('Défaut', $general->getChannel()->getName());
     }
 
+    public function testRoutingNeitherShowsNorTouchesTheWeeklyTop(): void
+    {
+        $weeklyTop = new AnnouncementRule(AnnouncementTarget::WeeklyTop, $this->channel('Top'));
+        $rules = $this->createMock(AnnouncementRuleRepository::class);
+        $rules->method('findAllIndexedByTarget')->willReturn(['weekly_top' => $weeklyTop]);
+        $rules->expects($this->never())->method('delete');
+
+        $manager = $this->manager($rules);
+        $manager->route([]);
+
+        self::assertArrayNotHasKey('weekly_top', $manager->routing());
+    }
+
+    public function testEnablingTheWeeklyTopCreatesItsRule(): void
+    {
+        $rules = $this->createMock(AnnouncementRuleRepository::class);
+        $rules->method('findAllIndexedByTarget')->willReturn([]);
+        $rules
+            ->expects($this->once())
+            ->method('persist')
+            ->with(self::callback(
+                static fn(AnnouncementRule $rule): bool => (
+                    AnnouncementTarget::WeeklyTop === $rule->getTarget()
+                    && 'Top' === $rule->getChannel()->getName()
+                ),
+            ));
+
+        $this->manager($rules)->setWeeklyTop($this->channel('Top'));
+    }
+
+    public function testDisablingTheWeeklyTopRemovesItsRule(): void
+    {
+        $weeklyTop = new AnnouncementRule(AnnouncementTarget::WeeklyTop, $this->channel('Top'));
+        $rules = $this->createMock(AnnouncementRuleRepository::class);
+        $rules->method('findAllIndexedByTarget')->willReturn(['weekly_top' => $weeklyTop]);
+        $rules->expects($this->once())->method('delete')->with($weeklyTop);
+
+        $this->manager($rules)->setWeeklyTop(null);
+    }
+
     private function manager(AnnouncementRuleRepository $rules): AnnouncementChannelManager
     {
         return new AnnouncementChannelManager(
