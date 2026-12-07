@@ -51,7 +51,7 @@ Monolithe Symfony 8.1 rendu côté serveur (Twig + Symfony UX : Live Components,
 - **Base de données** : SQLite — `var/data.db` (dev), `var/data_test.db` (test), `var/data/radar.db` en prod sur le volume `data`, en mode WAL (lectures du web non bloquées par les écritures du worker) (`.env`, `.env.dev`, `.env.test`, `environments/prod/.env.example` → `DATABASE_URL`, `environments/prod/compose.yaml`)
 - **File / queue** : table Doctrine via Messenger (voir Backend)
 - **Fichiers** : Flysystem — `league/flysystem-bundle` `^3.7` (résolu `3.7.1`), storage `media.storage` : adapter local `var/storage/media` (dev, prod), `memory` en test (`league/flysystem-memory`, dev) — visuels d'aperçu servis par la route authentifiée `/media` (`composer.json`, `config/packages/flysystem.yaml`)
-- **Mail (dev)** : Mailpit, en dev uniquement (`compose.yaml`, `.env` → `MAILER_DSN=smtp://localhost:1027`)
+- **Mail (dev)** : Mailpit, en dev uniquement (`compose.yaml`, `.env` → `MAILER_DSN=smtp://localhost:1035`)
 
 ## Ops / Infrastructure
 
