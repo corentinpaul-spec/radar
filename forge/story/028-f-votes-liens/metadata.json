@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "title": "Aimer un lien, retrouver les plus appréciés et recevoir chaque lundi le top 5 de la semaine dans Google Chat",
+  "created": "2026-12-07",
+  "updated": "2026-12-07",
+  "tags": [
+    "vote",
+    "exploration",
+    "google-chat",
+    "scheduler"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-07",
+      "type": "Création",
+      "description": "Pitch initial rédigé : « j'aime » binaire et anonyme sur tous les liens, sauf auto-vote ; tri « Plus appréciés » cumulable ; top 5 hebdo optionnel le lundi à 10 h dans Google Chat ; hors ligne de backlog."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "Planification",
+      "description": "Plan technique validé : entité LinkLike + compteur like_count dénormalisé sous verrou, bouton en Turbo Frame, LiveProp tri, cible AnnouncementTarget::WeeklyTop, cron lundi 10 h et journal weekly_top à semaine unique."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "Implémentation",
+      "description": "Sous-tâches 1 à 7 livrées (non commitées) : entité LinkLike (unique lien + membre) et compteur Link::likeCount recalculé par LinkLiker::like()/unlike(), auto-vote refusé (OwnLinkLikeException) ; bouton « j'aime » en Turbo Frame link-like-{id} (LinkLikeController) ; tri « Plus appréciés » (?tri=liked) cumulable avec les filtres ; cible AnnouncementTarget::WeeklyTop réglée par AdminWeeklyTopController ; SendWeeklyTop planifié le lundi à 10 h (Europe/Paris), WeeklyTopSender + WeeklyTopCard + WeeklyTopWindow, journal weekly_top à semaine unique ; fixtures : 5 liens à 1 « j'aime » ; E2E LinkLikeTest. Écarts au plan : (1) repositories sans countFor/findOneFor ; (2) like()/unlike() au lieu d'un booléen (règle Mago no-boolean-flag-parameter) ; (3) bouton dans le pied de carte, seul élément du pied visible sur mobile (variante Tailwind max-sm:[&>*:not(turbo-frame)]:hidden) ; (4) LinkLikeController séparé de LinkController ; (5) tri porté par LinkFilter (FeedSelection::current(?LinkSort)) au lieu d'une LiveProp dédiée ; (6) état « aimé » passé par computed.likedLinkIds, sans état aimé sur PendingLinkCard ; (7) pas de weeklyTopChannel(), route() variadique ; (8) AdminWeeklyTopController séparé, aucun channel présélectionné quand le top est désactivé ; (9) message de ChannelInUseException réécrit (« sert encore à : … ») ; (10) pas de conversion UTC : php.ini fixe Europe/Paris ; (11) requête du top dans WeeklyTopRepository::findTopLinks au lieu de LinkRepository::findWeeklyTop (LinkRepository au plafond de 10 méthodes Mago) ; (12) WeeklyTopRepository::reserve() en DBAL : une violation d'unicité via l'ORM fermerait l'EntityManager du worker ; (13) SendWeeklyTop non routé (traité par le worker du scheduler, comme FetchSources), MessageRoutingTest inchangé ; (14) safeText recopié de LinkAnnouncementCard ; (15) test RSS non écrit ; (16) fixtures en une seule boucle sur des paires (lien, membre) : kan-defect d'AppFixtures au-dessus de 1,6 avec deux boucles imbriquées."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "Vérification",
+      "description": "Mago sans finding, PHPUnit 774 verts après remise à zéro de la base de test (3 échecs AiLinkRepositoryTest/AiPassRunnerTest dus aux liens laissés par des runs interrompus : findEligible(1000) saturé). debug:scheduler : SendWeeklyTop au cron 0 10 * * 1. E2E dans une image locale radar-e2e (radar-dev + Node 22 + dépendances Chromium, non commitée ; radar-dev n'a pas Node) : 58 verts, 11 ignorés (extension sur radar.wip, flux RSS injoignable), 3 erreurs RichCardTest (pas de worker d'enrichissement dans le conteneur, fragilité connue) ; LinkLikeTest vert, capture du tri relue (carte aimée en tête, cœur plein)."
+    }
+  ]
+}
