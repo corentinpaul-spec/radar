@@ -7,6 +7,7 @@ namespace App\Search;
 use App\Entity\Category;
 use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
+use App\Enum\Type\LinkSort;
 use App\Enum\Type\Team;
 
 /**
@@ -40,6 +41,7 @@ final readonly class FeedSelection
             self::unique($chosen->types),
             $chosen->unclassified,
             self::unique($chosen->families),
+            $chosen->sort,
         );
         $this->families = [] === $this->chosen->families ? LinkFamily::byDefault() : $this->chosen->families;
         $this->narrowsFamilies =
@@ -53,9 +55,12 @@ final readonly class FeedSelection
         $this->filtered = 0 !== $this->activeCount || [] !== $this->chosen->families || !$chosen->query->isEmpty();
     }
 
-    public function current(): FeedLink
+    /** Page courante, ou la même avec un autre tri : changer de tri garde les filtres et repart de la première page. */
+    public function current(?LinkSort $sort = null): FeedLink
     {
-        return FeedLink::to($this->q, $this->chosen);
+        return null === $sort
+            ? FeedLink::to($this->q, $this->chosen)
+            : FeedLink::to($this->q, $this->chosen->withSort($sort), $sort === $this->chosen->sort);
     }
 
     /** Les catégories des autres équipes tombent. */
@@ -79,6 +84,7 @@ final readonly class FeedSelection
                 $filter->types,
                 $filter->unclassified,
                 $filter->families,
+                $filter->sort,
             ),
             self::isChosen($filter->teams, $team),
         );
@@ -97,6 +103,7 @@ final readonly class FeedSelection
                 self::toggle($filter->categories, $category),
                 $filter->types,
                 families: $filter->families,
+                sort: $filter->sort,
             ),
             self::isChosen($filter->categories, $category),
         );
@@ -134,6 +141,7 @@ final readonly class FeedSelection
                 self::toggle($filter->types, $type),
                 $filter->unclassified,
                 $filter->families,
+                $filter->sort,
             ),
             self::isChosen($filter->types, $type),
         );
@@ -152,6 +160,7 @@ final readonly class FeedSelection
                 types: $filter->types,
                 unclassified: !$filter->unclassified,
                 families: $filter->families,
+                sort: $filter->sort,
             ),
             $filter->unclassified,
         );

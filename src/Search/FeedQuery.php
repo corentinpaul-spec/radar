@@ -7,6 +7,7 @@ namespace App\Search;
 use App\Entity\Category;
 use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
+use App\Enum\Type\LinkSort;
 use App\Enum\Type\Team;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -39,6 +40,10 @@ final class FeedQuery
     #[SerializedName('famille')]
     public array $family = [];
 
+    /** `null` plutôt que `recent` : le composant garde le tri par défaut hors de l'URL. */
+    #[SerializedName('tri')]
+    public ?LinkSort $sort = null;
+
     /** @param list<Category> $categories */
     public function filter(array $categories): LinkFilter
     {
@@ -49,6 +54,7 @@ final class FeedQuery
             $this->type,
             $this->unclassified,
             [] === $this->family ? LinkFamily::byDefault() : $this->family,
+            $this->sort ?? LinkSort::Recent,
         );
     }
 }

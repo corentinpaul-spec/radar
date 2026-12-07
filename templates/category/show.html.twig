@@ -6,5 +6,5 @@
 {% block turbo_meta %}<meta name="turbo-cache-control" content="no-preview">{% endblock %}
 
 {% block body %}
-    <twig:LinkList :links="links" :category="category" :q="q" :page="page" :teams="teams" :types="types" :families="families"/>
+    <twig:LinkList :links="links" :category="category" :q="q" :page="page" :teams="teams" :types="types" :families="families" :sort="sort"/>
 {% endblock %}

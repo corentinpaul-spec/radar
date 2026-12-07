@@ -19,6 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: LinkRepository::class)]
 #[ORM\Index(name: 'IDX_LINK_POSTED_AT', fields: ['postedAt'])]
 #[ORM\Index(name: 'IDX_LINK_PREVIEW_FETCHED_AT', fields: ['previewFetchedAt'])]
+#[ORM\Index(name: 'IDX_LINK_LIKE_COUNT', fields: ['likeCount'])]
 #[ORM\UniqueConstraint(name: 'UNIQ_LINK_NORMALIZED_URL', fields: ['normalizedUrl'])]
 class Link
 {
@@ -114,6 +115,10 @@ class Link
     /** `null` pour les liens antérieurs à son suivi, les reprises de l'historique et les articles de source. */
     #[ORM\Column(name: 'channel', length: 20, nullable: true, enumType: LinkChannel::class)]
     private ?LinkChannel $channel;
+
+    /** Copie du nombre de lignes `LinkLike`, recalculée à chaque vote : le fil trie dessus sans agrégat paginé. */
+    #[ORM\Column(name: 'like_count', options: ['default' => 0])]
+    private int $likeCount = 0;
 
     /** @var Collection<int, Category> */
     #[ORM\ManyToMany(targetEntity: Category::class)]
@@ -317,6 +322,16 @@ class Link
     public function getChannel(): ?LinkChannel
     {
         return $this->channel;
+    }
+
+    public function getLikeCount(): int
+    {
+        return $this->likeCount;
+    }
+
+    public function recountLikes(int $likeCount): void
+    {
+        $this->likeCount = $likeCount;
     }
 
     public function getAnnouncedAt(): ?\DateTimeImmutable

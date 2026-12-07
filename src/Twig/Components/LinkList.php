@@ -6,15 +6,19 @@ namespace App\Twig\Components;
 
 use App\Entity\Category;
 use App\Entity\Link;
+use App\Entity\User;
 use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
+use App\Enum\Type\LinkSort;
 use App\Enum\Type\Team;
+use App\Repository\LinkLikeRepository;
 use App\Repository\LinkRepository;
 use App\Search\FeedSelection;
 use App\Search\LinkFacetOptions;
 use App\Search\LinkFilter;
 use App\Search\SearchQuery;
 use Doctrine\ORM\Tools\Pagination\WindowPage;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
@@ -22,8 +26,8 @@ use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
 /**
  * Liste de cartes (fil ou catégorie) filtrée en entonnoir : recherche de la topbar, équipes, catégories, familles et types,
- * chacun à plusieurs valeurs. `q`, `team`, `categorie`, `famille`, `type` et `page` restent dans l'URL ; les pastilles
- * de filtre sont des liens.
+ * chacun à plusieurs valeurs, triée par date ou par « j'aime ». `q`, `team`, `categorie`, `famille`, `type`, `tri` et `page`
+ * restent dans l'URL ; les pastilles de filtre et de tri sont des liens.
  *
  * @phpstan-import-type Facets from LinkFacetOptions
  */
@@ -63,6 +67,10 @@ final class LinkList
     #[LiveProp(url: new UrlMapping(as: 'a-classer'))]
     public ?bool $unclassified = null;
 
+    /** `null` : plus récents d'abord, sans `tri` dans l'URL. */
+    #[LiveProp(url: new UrlMapping(as: 'tri'))]
+    public ?LinkSort $sort = null;
+
     /**
      * Fournie au premier rendu par le contrôleur (qui a vérifié la page), recalculée aux rendus suivants.
      *
@@ -72,7 +80,9 @@ final class LinkList
 
     public function __construct(
         private readonly LinkRepository $linkRepository,
+        private readonly LinkLikeRepository $likeRepository,
         private readonly LinkFacetOptions $facetOptions,
+        private readonly Security $security,
     ) {}
 
     public function resetPage(): void
@@ -104,6 +114,7 @@ final class LinkList
                 $this->types,
                 true === $this->unclassified,
                 $this->families,
+                $this->sort ?? LinkSort::Recent,
             ),
         );
     }
@@ -112,6 +123,20 @@ final class LinkList
     public function getResults(): WindowPage
     {
         return $this->links ??= $this->linkRepository->findFiltered($this->getFilter(), $this->page ?? 1);
+    }
+
+    /** @return list<int> liens de la page que le membre connecté aime ; le template passe par `computed`, une requête par rendu */
+    public function getLikedLinkIds(): array
+    {
+        $member = $this->security->getUser();
+        if (!$member instanceof User) {
+            return [];
+        }
+
+        return $this->likeRepository->findLikedLinkIds($member, array_map(
+            static fn(Link $link): int => (int) $link->getId(),
+            $this->getResults()->getItems(),
+        ));
     }
 
     /** @return Facets */

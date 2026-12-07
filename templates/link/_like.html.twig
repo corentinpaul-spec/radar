@@ -1,0 +1,24 @@
+{# « J'aime » d'une carte, dans son propre frame : voter ne recharge que ce bouton.
+   Le posteur ne peut pas aimer son lien, et la carte doublon (modale d'ajout) n'est pas un lieu de vote : compteur seul. #}
+{% set liked = liked ?? false %}
+{% set can_like = (admin_actions ?? true) and app.user and link.postedBy.id != app.user.id %}
+<turbo-frame id="link-like-{{ link.id }}" class="relative z-10 inline-flex shrink-0">
+    {% if can_like %}
+        <form method="post" action="{{ path('app_link_like', {id: link.id}) }}" class="inline-flex">
+            <input type="hidden" name="_token" value="{{ csrf_token('link-like') }}">
+            <input type="hidden" name="liked" value="{{ liked ? 0 : 1 }}">
+            <button type="submit" data-test="link-like" aria-pressed="{{ liked ? 'true' : 'false' }}"
+                    title="{{ liked ? 'Je n\'aime plus' : 'J\'aime' }}"
+                    class="inline-flex items-center gap-1 rounded-md px-1 font-semibold {{ liked ? 'text-rose-600 dark:text-rose-400' : 'hover:text-gray-900 dark:hover:text-white' }}">
+                <twig:ux:icon name="{{ liked ? 'tabler:heart-filled' : 'tabler:heart' }}" class="size-3.5"/>
+                <span data-test="link-like-count">{{ link.likeCount }}</span>
+                <span class="sr-only">{{ liked ? 'Je n\'aime plus' : 'J\'aime' }} « {{ link|link_title }} »</span>
+            </button>
+        </form>
+    {% else %}
+        <span class="inline-flex items-center gap-1 px-1" title="{{ link.likeCount }} j'aime">
+            <twig:ux:icon name="tabler:heart" class="size-3.5"/>
+            <span data-test="link-like-count">{{ link.likeCount }}</span>
+        </span>
+    {% endif %}
+</turbo-frame>

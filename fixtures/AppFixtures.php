@@ -8,6 +8,7 @@ use App\Entity\AnnouncementChannel;
 use App\Entity\AnnouncementRule;
 use App\Entity\Category;
 use App\Entity\Link;
+use App\Entity\LinkLike;
 use App\Entity\Source;
 use App\Entity\SourceItem;
 use App\Entity\User;
@@ -320,6 +321,20 @@ class AppFixtures extends Fixture
         ],
     ];
 
+    /**
+     * « J'aime » de démo, jamais du posteur. Aucun lien ne dépasse 1 : un « j'aime » d'admin sur claude-code le met en
+     * tête du tri « Plus appréciés » (`LinkLikeTest`).
+     *
+     * @var list<array{string, string}> adresse du lien, email du membre
+     */
+    private const array LIKES = [
+        ['https://github.com/anthropics/claude-code',           'marie@example.com'],
+        ['https://x.com/ClaudeDevs/status/2113328526413996100', 'admin@example.com'],
+        ['https://code.claude.com/docs/en/best-practices',      'karim@example.com'],
+        ['https://github.com/anthropics/skills',                'marie@example.com'],
+        ['https://github.com/symfony/symfony',                  'karim@example.com'],
+    ];
+
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly LinkUrlAnalyzer $urlAnalyzer,
@@ -358,6 +373,7 @@ class AppFixtures extends Fixture
             $categories[] = $category;
         }
 
+        $links = [];
         foreach (self::LINKS as $data) {
             $link = new Link(
                 $data['url'],
@@ -374,6 +390,7 @@ class AppFixtures extends Fixture
             );
 
             $manager->persist($link);
+            $links[$data['url']] = $link;
 
             if (null === $data['preview']) {
                 $link->markPreviewUnavailable(new \DateTimeImmutable());
@@ -401,8 +418,23 @@ class AppFixtures extends Fixture
         );
         $this->sourceLinks($manager, $architecture ?? throw new \LogicException('Catégorie Architecture absente.'));
         $this->announcementChannel($manager);
+        $this->likes($manager, $links, $users);
 
         $manager->flush();
+    }
+
+    /**
+     * @param array<string, Link> $links par adresse
+     * @param array<string, User> $users par email
+     */
+    private function likes(ObjectManager $manager, array $links, array $users): void
+    {
+        foreach (self::LIKES as [$url, $email]) {
+            $link = $links[$url] ?? throw new \LogicException(sprintf('Lien %s absent.', $url));
+            $member = $users[$email] ?? throw new \LogicException(sprintf('Compte %s absent.', $email));
+            $manager->persist(new LinkLike($link, $member, new \DateTimeImmutable('-1 day')));
+            $link->recountLikes($link->getLikeCount() + 1);
+        }
     }
 
     /** Adresse factice : en dev, l'envoi échoue tant qu'on n'y colle pas celle d'un vrai espace de test. */

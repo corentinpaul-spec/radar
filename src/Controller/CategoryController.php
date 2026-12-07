@@ -34,6 +34,7 @@ final class CategoryController extends AbstractController
             'teams' => $query->team,
             'types' => $query->type,
             'families' => $query->family,
+            'sort' => $query->sort,
         ]);
     }
 }

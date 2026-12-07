@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Link;
+use App\Entity\LinkLike;
 use App\Entity\LinkOpening;
 use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
+use App\Enum\Type\LinkSort;
 use App\Enum\Type\PreviewStatus;
 use App\Enum\Type\SourceType;
 use App\Enum\Type\Team;
@@ -36,17 +38,18 @@ class LinkRepository extends ServiceEntityRepository
     /** @return WindowPage<Link> liens répondant à tous les filtres, plus récents d'abord, chacun avec toutes ses catégories */
     public function findFiltered(LinkFilter $filter, int $page = 1): WindowPage
     {
-        return $this->paginate(
-            $this
-                ->filtered($filter)
-                ->addSelect('u', 'c', 's')
-                ->join('l.postedBy', 'u')
-                ->leftJoin('l.source', 's')
-                ->leftJoin('l.categories', 'c')
-                ->orderBy('l.postedAt', 'DESC')
-                ->addOrderBy('l.id', 'DESC'),
-            $page,
-        );
+        $builder = $this
+            ->filtered($filter)
+            ->addSelect('u', 'c', 's')
+            ->join('l.postedBy', 'u')
+            ->leftJoin('l.source', 's')
+            ->leftJoin('l.categories', 'c');
+        // Ordre total : à égalité de « j'aime », le plus récent d'abord, et des pages stables.
+        if (LinkSort::Liked === $filter->sort) {
+            $builder->addOrderBy('l.likeCount', 'DESC');
+        }
+
+        return $this->paginate($builder->addOrderBy('l.postedAt', 'DESC')->addOrderBy('l.id', 'DESC'), $page);
     }
 
     public function findOneByNormalizedUrl(string $normalizedUrl): ?Link
@@ -95,6 +98,10 @@ class LinkRepository extends ServiceEntityRepository
         ): void {
             $entityManager
                 ->createQuery('DELETE FROM ' . LinkOpening::class . ' o WHERE o.link = :link')
+                ->setParameter('link', $link)
+                ->execute();
+            $entityManager
+                ->createQuery('DELETE FROM ' . LinkLike::class . ' k WHERE k.link = :link')
                 ->setParameter('link', $link)
                 ->execute();
             $entityManager->getConnection()->delete('link_category', ['link_id' => $link->getId()]);

@@ -8,6 +8,7 @@ use App\Entity\Link;
 use App\Repository\CategoryRepository;
 use App\Repository\LinkRepository;
 use App\Repository\UserRepository;
+use App\Service\LinkLiker;
 use App\Service\LinkManager;
 use App\Service\LinkOpeningRecorder;
 use App\Service\Preview\LinkBannerStore;
@@ -18,7 +19,7 @@ use League\Flysystem\FilesystemOperator;
 /** Sur la vraie base : les clés étrangères SQLite étant inactives, seul ce niveau prouve l'effacement. */
 final class LinkRemovalTest extends LinkWebTestCase
 {
-    public function testRemovesOpeningsAndCategoryLinksButKeepsTheCategory(): void
+    public function testRemovesOpeningsLikesAndCategoryLinksButKeepsTheCategory(): void
     {
         $client = $this->loggedClient();
         $categoryId = $this->createCategory(uniqid('Vide après suppression '));
@@ -27,12 +28,15 @@ final class LinkRemovalTest extends LinkWebTestCase
         $link = $this->link($url);
         $linkId = (int) $link->getId();
         $this->record($link);
+        $this->like($link);
         self::assertSame(1, $this->rows('link_opening', $linkId));
+        self::assertSame(1, $this->rows('link_like', $linkId));
         self::assertSame(1, $this->rows('link_category', $linkId));
 
         $this->manager()->remove($link);
 
         self::assertSame(0, $this->rows('link_opening', $linkId));
+        self::assertSame(0, $this->rows('link_like', $linkId));
         self::assertSame(0, $this->rows('link_category', $linkId));
         self::assertNull($this->links()->find($linkId));
         $categories = self::getContainer()->get(CategoryRepository::class);
@@ -83,6 +87,17 @@ final class LinkRemovalTest extends LinkWebTestCase
         $recorder = self::getContainer()->get(LinkOpeningRecorder::class);
         self::assertInstanceOf(LinkOpeningRecorder::class, $recorder);
         $recorder->record($link, $member);
+    }
+
+    private function like(Link $link): void
+    {
+        $users = self::getContainer()->get(UserRepository::class);
+        self::assertInstanceOf(UserRepository::class, $users);
+        $member = $users->findOneBy(['email' => 'marie@example.com']);
+        self::assertNotNull($member);
+        $liker = self::getContainer()->get(LinkLiker::class);
+        self::assertInstanceOf(LinkLiker::class, $liker);
+        $liker->like($link, $member);
     }
 
     private function rows(string $table, int $linkId): int

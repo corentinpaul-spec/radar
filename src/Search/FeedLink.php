@@ -7,6 +7,7 @@ namespace App\Search;
 use App\Entity\Category;
 use App\Enum\Type\FeedType;
 use App\Enum\Type\LinkFamily;
+use App\Enum\Type\LinkSort;
 use App\Enum\Type\Team;
 
 /** Adresse d'une pastille du tiroir de filtres, ou de la page courante : route et paramètres pour `path()`. */
@@ -29,6 +30,7 @@ final readonly class FeedLink
                 'famille' => array_map(static fn(LinkFamily $family): string => $family->value, $filter->families),
                 'type' => array_map(static fn(FeedType $type): string => $type->value, $filter->types),
                 'a-classer' => $filter->unclassified ? 1 : null,
+                'tri' => LinkSort::Recent === $filter->sort ? null : $filter->sort->value,
             ],
             static fn(mixed $value): bool => '' !== $value && [] !== $value && null !== $value,
         );

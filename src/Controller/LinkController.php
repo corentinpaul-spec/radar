@@ -15,6 +15,7 @@ use App\Form\LinkType;
 use App\Form\Model\HistoricalLinkSubmission;
 use App\Form\Model\LinkClassification;
 use App\Form\Model\LinkSubmission;
+use App\Repository\LinkLikeRepository;
 use App\Security\AdminVoter;
 use App\Service\LinkClassifier;
 use App\Service\LinkManager;
@@ -140,10 +141,11 @@ final class LinkController extends AbstractController
     }
 
     #[Route(path: '/liens/{id}', name: 'app_link_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Link $link): Response
+    public function show(Link $link, LinkLikeRepository $likeRepository, #[CurrentUser] User $user): Response
     {
         return $this->render('link/show.html.twig', [
             'link' => $link,
+            'liked' => [] !== $likeRepository->findLikedLinkIds($user, [(int) $link->getId()]),
         ]);
     }
 
@@ -175,6 +177,11 @@ final class LinkController extends AbstractController
     {
         $marker->markByMember($link, $request->request->getBoolean('skill'));
 
+        return $this->backToReferer($request);
+    }
+
+    private function backToReferer(Request $request): Response
+    {
         $referer = (string) $request->headers->get('referer');
         $sameSite = str_starts_with($referer, $request->getSchemeAndHttpHost() . '/');
 

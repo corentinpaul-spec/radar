@@ -46,6 +46,7 @@ final class PageController extends AbstractController
             'types' => $query->type,
             'unclassified' => $query->unclassified,
             'families' => $query->family,
+            'sort' => $query->sort,
         ]);
     }
 
