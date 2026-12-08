@@ -2,13 +2,14 @@
   "version": 3,
   "title": "Aimer un lien, retrouver les plus appréciés et recevoir chaque lundi le top 5 de la semaine dans Google Chat",
   "created": "2026-12-07",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "tags": [
     "vote",
     "exploration",
     "google-chat",
     "scheduler"
   ],
+  "backlog": "votes-liens",
   "changelog": [
     {
       "date": "2026-12-07",
@@ -29,6 +30,20 @@
       "date": "2026-12-07",
       "type": "Vérification",
       "description": "Mago sans finding, PHPUnit 774 verts après remise à zéro de la base de test (3 échecs AiLinkRepositoryTest/AiPassRunnerTest dus aux liens laissés par des runs interrompus : findEligible(1000) saturé). debug:scheduler : SendWeeklyTop au cron 0 10 * * 1. E2E dans une image locale radar-e2e (radar-dev + Node 22 + dépendances Chromium, non commitée ; radar-dev n'a pas Node) : 58 verts, 11 ignorés (extension sur radar.wip, flux RSS injoignable), 3 erreurs RichCardTest (pas de worker d'enrichissement dans le conteneur, fragilité connue) ; LinkLikeTest vert, capture du tri relue (carte aimée en tête, cœur plein)."
+    },
+    {
+      "date": "2026-12-08",
+      "type": "Sync",
+      "description": "Plan et pitch réalignés (15 écarts), 17/17 critères d'acceptation et 10/10 critères de sortie cochés, ligne de backlog votes-liens ajoutée, 1 non livré et 5 dettes ouvertes."
+    },
+    {
+      "date": "2026-12-08",
+      "type": "Livraison",
+      "description": "Livre le « j'aime » anonyme sur les liens, le tri « Plus appréciés » et le top 5 hebdo facultatif dans Google Chat."
     }
-  ]
+  ],
+  "delivery": {
+    "date": "2026-12-08",
+    "release": null
+  }
 }

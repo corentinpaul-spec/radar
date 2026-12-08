@@ -52,7 +52,7 @@ Côté curiosité, l'annonce d'un lien dans Google Chat ne dit rien de son accue
 8. **Top hebdo, semaine sans vote** : si aucun lien de la semaine n'a de « j'aime », aucun message n'est envoyé.
 9. **Top hebdo, liens repris de l'historique** : les liens repris de l'historique Google Chat n'entrent jamais dans le top, comme ils ne sont jamais annoncés. Un lien « à classer » compte dès son arrivée.
 10. **Top hebdo, message** : pour chaque lien, le message montre le rang, le titre, le nombre de « j'aime », les catégories et un lien vers la carte dans Radar. Il ne nomme ni le posteur ni les votants.
-11. **Top hebdo, activation** : il est désactivé par défaut. Un admin l'active ou le désactive dans l'onglet « Channels » et choisit son channel. Sans choix explicite, c'est le channel par défaut. Tant qu'aucun channel par défaut n'existe, le top hebdo ne peut pas être activé.
+11. **Top hebdo, activation** : il est désactivé par défaut. Un admin l'active ou le désactive dans l'onglet « Channels » en choisissant son channel dans la liste. Tant que le top est désactivé, aucun channel n'est présélectionné : « vide » veut dire « désactivé », pas « suit le channel par défaut ». Tant qu'aucun channel par défaut n'existe, le top hebdo ne peut pas être activé.
 12. **Top hebdo, protection du channel** : un channel choisi pour le top hebdo ne se supprime pas, comme un channel du routage des annonces. Le refus indique où il sert.
 13. **Horaire fixe** : le jour (lundi) et l'heure (10 h, Paris) ne se règlent pas.
 14. **Un seul top par semaine** : le top d'une semaine n'est envoyé qu'une fois, même si l'envoi est relancé.
@@ -61,23 +61,23 @@ Côté curiosité, l'annonce d'un lien dans Google Chat ne dit rien de son accue
 
 ## Critères d'acceptation
 
-- [ ] Un membre aime le lien d'un collègue depuis sa carte : le compteur augmente de 1 et la carte montre qu'il l'a aimé.
-- [ ] Un second clic retire son « j'aime » et le compteur diminue de 1.
-- [ ] Sur ses propres liens, le posteur ne peut pas aimer : le bouton est absent ou inactif, et une tentative directe est refusée.
-- [ ] Un article publié par une source suivie et un lien « à classer » peuvent être aimés.
-- [ ] Aucun écran ne montre qui a aimé un lien.
-- [ ] Le fil propose le tri « Plus appréciés » : les liens apparaissent du plus aimé au moins aimé, et à égalité du plus récent au plus ancien.
-- [ ] Le tri « Plus appréciés » se combine avec une recherche par mot et avec chaque filtre existant.
-- [ ] Sans choix de tri, le fil reste du plus récent au plus ancien.
-- [ ] Un membre qui n'est pas admin ne voit pas le réglage du top hebdo.
-- [ ] Un admin active le top hebdo : par défaut, il part dans le channel par défaut. L'admin peut choisir un autre channel.
-- [ ] La suppression d'un channel choisi pour le top hebdo est refusée, avec un message qui dit où il sert.
-- [ ] Le lundi à 10 h, avec le top activé, le channel choisi reçoit au plus cinq liens ajoutés la semaine précédente. Ils sont classés par « j'aime » et, à égalité, par ordre d'ajout.
-- [ ] Un lien sans « j'aime » ou repris de l'historique n'apparaît pas dans le top.
-- [ ] Le message du top ne contient le nom ni du posteur ni d'un votant. Chaque lien renvoie vers sa carte Radar.
-- [ ] Une semaine sans aucun « j'aime » ne produit aucun message.
-- [ ] Le top désactivé n'envoie rien.
-- [ ] Le top d'une semaine n'est pas envoyé deux fois.
+- [x] Un membre aime le lien d'un collègue depuis sa carte : le compteur augmente de 1 et la carte montre qu'il l'a aimé.
+- [x] Un second clic retire son « j'aime » et le compteur diminue de 1.
+- [x] Sur ses propres liens, le posteur ne peut pas aimer : le bouton est absent ou inactif, et une tentative directe est refusée.
+- [x] Un article publié par une source suivie et un lien « à classer » peuvent être aimés.
+- [x] Aucun écran ne montre qui a aimé un lien.
+- [x] Le fil propose le tri « Plus appréciés » : les liens apparaissent du plus aimé au moins aimé, et à égalité du plus récent au plus ancien.
+- [x] Le tri « Plus appréciés » se combine avec une recherche par mot et avec chaque filtre existant.
+- [x] Sans choix de tri, le fil reste du plus récent au plus ancien.
+- [x] Un membre qui n'est pas admin ne voit pas le réglage du top hebdo.
+- [x] Un admin active le top hebdo en choisissant son channel, peut en changer et peut le désactiver.
+- [x] La suppression d'un channel choisi pour le top hebdo est refusée, avec un message qui dit où il sert.
+- [x] Le lundi à 10 h, avec le top activé, le channel choisi reçoit au plus cinq liens ajoutés la semaine précédente. Ils sont classés par « j'aime » et, à égalité, par ordre d'ajout.
+- [x] Un lien sans « j'aime » ou repris de l'historique n'apparaît pas dans le top.
+- [x] Le message du top ne contient le nom ni du posteur ni d'un votant. Chaque lien renvoie vers sa carte Radar.
+- [x] Une semaine sans aucun « j'aime » ne produit aucun message.
+- [x] Le top désactivé n'envoie rien.
+- [x] Le top d'une semaine n'est pas envoyé deux fois.
 
 ## Hors scope
 
